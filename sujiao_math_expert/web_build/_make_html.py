@@ -19,43 +19,43 @@ TEMPLATE = r'''<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>苏教版(2024)小学数学应用题解题专家系统 · 单文件版</title>
 <style>
-:root{--g:#3f9142;--gd:#2f7133;--gl:#eaf4ea;--ink:#253027;--sub:#6b7a6e;--line:#dfe8df;--bg:#f5f8f5}
+:root{--g:#1a73e8;--gd:#1558c9;--gl:#eaf2fe;--ink:#1c2b3a;--sub:#64748b;--line:#dce6f2;--bg:#ffffff}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-size:15px;line-height:1.6}
-header{background:linear-gradient(135deg,#4a9d4e,#2f7133);color:#fff;padding:18px 16px 14px;border-radius:0 0 18px 18px;box-shadow:0 3px 12px rgba(47,113,51,.18)}
+header{background:linear-gradient(135deg,#2f7de1,#1558c9);color:#fff;padding:18px 16px 14px;border-radius:0;box-shadow:0 3px 12px rgba(21,88,201,.18)}
 header h1{margin:0;font-size:17px;font-weight:600;letter-spacing:.3px}
 header p{margin:5px 0 0;font-size:12px;opacity:.92}
 .badges{margin-top:9px;display:flex;flex-wrap:wrap;gap:6px}
-.badge{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:2px 9px;font-size:11px}
+.badge{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.28);border-radius:0;padding:2px 9px;font-size:11px}
 main{padding:14px;max-width:820px;margin:0 auto}
-.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.03)}
+.card{background:#fff;border:1px solid var(--line);border-radius:0;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.03)}
 .card h2{font-size:14px;margin:0 0 10px;color:var(--gd);font-weight:600}
-textarea{width:100%;min-height:96px;resize:vertical;border:1px solid var(--line);border-radius:10px;padding:11px;font-size:15px;line-height:1.6;font-family:inherit;background:#fcfefc;color:var(--ink)}
-textarea:focus{outline:2px solid #a9d3aa;border-color:transparent}
+textarea{width:100%;min-height:96px;resize:vertical;border:1px solid var(--line);border-radius:0;padding:11px;font-size:15px;line-height:1.6;font-family:inherit;background:#fbfdff;color:var(--ink)}
+textarea:focus{outline:2px solid #9cc2f5;border-color:transparent}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
-button{font-family:inherit;font-size:14px;border-radius:10px;padding:9px 15px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;transition:.15s}
+button{font-family:inherit;font-size:14px;border-radius:0;padding:9px 15px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;transition:.15s}
 button:active{transform:scale(.97)}
 .primary{background:var(--g);border-color:var(--g);color:#fff;font-weight:600;flex:1}
 .primary:hover{background:var(--gd)}
-.ghost{background:var(--gl);border-color:#cfe3cf;color:var(--gd)}
-select{border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:14px;background:#fff;color:var(--ink);font-family:inherit}
+.ghost{background:var(--gl);border-color:#c9dcf7;color:var(--gd)}
+select{border:1px solid var(--line);border-radius:0;padding:8px 10px;font-size:14px;background:#fff;color:var(--ink);font-family:inherit}
 label.chk{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:var(--sub);white-space:nowrap}
 input[type=checkbox]{accent-color:var(--g);width:16px;height:16px}
 .examples{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.example{font-size:12px;padding:5px 10px;border-radius:999px;background:var(--gl);border:1px solid #d5e8d5;color:var(--gd);cursor:pointer}
-#out{background:#fbfdfb;border:1px solid var(--line);border-radius:10px;padding:12px;min-height:100px;white-space:pre-wrap;word-break:break-word;font-family:"SFMono-Regular",Consolas,"PingFang SC","Microsoft YaHei",monospace;font-size:14px;line-height:1.75}
+.example{font-size:12px;padding:5px 10px;border-radius:0;background:var(--gl);border:1px solid #cfe0f8;color:var(--gd);cursor:pointer}
+#out{background:#fcfdff;border:1px solid var(--line);border-radius:0;padding:12px;min-height:100px;white-space:pre-wrap;word-break:break-word;font-family:"SFMono-Regular",Consolas,"PingFang SC","Microsoft YaHei",monospace;font-size:14px;line-height:1.75}
 #out .l{white-space:pre-wrap}
 #out .sec{color:var(--gd);font-weight:600;margin-top:8px}
-#out .ans{color:#b3501e;font-weight:600;margin-top:8px}
+#out .ans{color:#0b57d0;font-weight:600;margin-top:8px}
 #out .note{color:var(--sub);font-size:13px}
-#out .dim{color:#8a9a8d}
+#out .dim{color:#8a9aad}
 .status{font-size:12px;color:var(--sub);margin-top:9px;min-height:18px}
 .rules{max-height:260px;overflow:auto;font-size:12px;color:var(--sub);line-height:1.9}
-.rule-item{border-bottom:1px dashed #edf2ed;padding:2px 0}
+.rule-item{border-bottom:1px dashed #edf2f8;padding:2px 0}
 .rule-item b{color:var(--ink);font-weight:600}
 details summary{cursor:pointer;color:var(--gd);font-size:14px;font-weight:600}
 .tiny{font-size:11px;color:var(--sub)}
-footer{text-align:center;font-size:11px;color:#93a294;padding:8px 12px 24px}
+footer{text-align:center;font-size:11px;color:#93a2b5;padding:8px 12px 24px}
 @media(min-width:700px){header h1{font-size:20px}main{padding:20px}}
 </style>
 </head>
@@ -103,7 +103,7 @@ footer{text-align:center;font-size:11px;color:#93a294;padding:8px 12px 24px}
   <section class="card">
     <details>
       <summary>知识库规则（__RULE_COUNT__ 条）</summary>
-      <div class="row"><input id="rsearch" placeholder="搜索规则名 / 学段 / id" style="flex:1;border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:13px;font-family:inherit"></div>
+      <div class="row"><input id="rsearch" placeholder="搜索规则名 / 学段 / id" style="flex:1;border:1px solid var(--line);border-radius:0;padding:8px 10px;font-size:13px;font-family:inherit"></div>
       <div class="rules" id="rules"></div>
     </details>
   </section>
@@ -147,7 +147,7 @@ function showText(text){
     box.appendChild(d);
   });
 }
-function status(msg,good){$('#status').textContent=msg;$('#status').style.color=good===false?'#c0392b':'#6b7a6e'}
+function status(msg,good){$('#status').textContent=msg;$('#status').style.color=good===false?'#c5221f':'#64748b'}
 
 function run(){
   var q=$('#q').value.trim();
@@ -232,3 +232,6 @@ html = (TEMPLATE.replace('__ENGINE__', ENGINE)
 p = '专家系统_单文件网页版.html'
 open(p, 'w', encoding='utf-8').write(html)
 print('生成', p, len(html.encode('utf-8')), '字节')
+# GitHub Pages 入口与单文件产物保持同一内容
+open('index.html', 'w', encoding='utf-8').write(html)
+print('生成 index.html（Pages 入口副本）', len(html.encode('utf-8')), '字节')

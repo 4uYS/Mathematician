@@ -4,3 +4,7 @@ __pycache__/
 .DS_Store
 .vscode/
 .idea/
+# 构建中间产物（由 web_build/_build_web.py 与 _make_html.py 生成）
+sujiao_math_expert/web_build/_engine.filled.js
+sujiao_math_expert/web_build/index.html
+sujiao_math_expert/web_build/专家系统_单文件网页版.html
