@@ -1,6 +1,6 @@
 {
  "tag": "基线",
- "rules": 110,
+ "rules": 146,
  "summary": {
   "PASS": 50
  },

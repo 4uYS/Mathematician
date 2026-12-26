@@ -460,14 +460,14 @@ def build_rules() -> list[Rule]:
         # 半径 r = C ÷ π ÷ 2；为通过「数字使用完整性」守卫，h 也抽成槽位
         C(id="cone_base_S_from_C", name="圆锥形谷堆求占地面积（底面积）", priority=116,
           model="圆锥的占地面积 = 底面积 = π × (底面周长 ÷ π ÷ 2)²",
-          pattern=rf"底面周长\D{{0,8}}(?P<C>{NUM})\D{{0,20}}(?:高|h)\D{{0,6}}(?P<h>{NUM})\D{{0,80}}(?:占地面积|占地多少|底面积|占地)",
+          pattern=rf"底面周长\D{{0,8}}(?P<C>{NUM})\D{{0,20}}(?:高|h)\D{{0,6}}(?P<h>{NUM}).{{0,80}}(?:占地面积|占地多少|底面积|占地)",
           expr="pi*({C}/pi/2)**2", answer="占地面积是{result}{unit}。",
           formula="π×({C}÷π÷2)²",
           exclude="防雨布|每立方米|侧面积", unit_kind="area",
           **{k: v for k, v in circle_base.items() if k != "model" and k != "unit_kind"}),
         C(id="cone_side_S_from_C_h", name="圆锥形谷堆求防雨布面积（侧面积，底面不盖）", priority=116,
           model="圆锥侧面积 = π × r × 母线；母线 = √(r² + h²)，r = 底面周长 ÷ π ÷ 2",
-          pattern=rf"底面周长\D{{0,8}}(?P<C>{NUM})\D{{0,20}}(?:高|h)\D{{0,6}}(?P<h>{NUM})\D{{0,80}}(?:防雨布|雨布|盖上一层|侧面|表面)",
+          pattern=rf"底面周长\D{{0,8}}(?P<C>{NUM})\D{{0,20}}(?:高|h)\D{{0,6}}(?P<h>{NUM}).{{0,80}}(?:防雨布|雨布|盖上一层|侧面|表面)",
           expr="pi*({C}/pi/2)*sqrt(({C}/pi/2)**2+({h})**2)",
           formula="π×({C}÷π÷2)×√(({C}÷π÷2)²+{h}²)",
           answer="至少需要{result}{unit}的防雨布。", exclude="每立方米|占地面积",
@@ -475,7 +475,7 @@ def build_rules() -> list[Rule]:
           **{k: v for k, v in circle_base.items() if k != "model" and k != "unit_kind"}),
         C(id="cone_weight_from_C", name="圆锥形谷堆求总重量", priority=116,
           model="总重量 = 圆锥体积 × 每立方米重量 = π × (底面周长 ÷ π ÷ 2)² × 高 ÷ 3 × 每立方米重量",
-          pattern=rf"底面周长\D{{0,8}}(?P<C>{NUM})\D{{0,20}}(?:高|h)\D{{0,6}}(?P<h>{NUM})\D{{0,60}}每立方米\D{{0,20}}(?P<w>{NUM})\D{{0,60}}(?:重|大约重|共重|重量)",
+          pattern=rf"底面周长\D{{0,8}}(?P<C>{NUM})\D{{0,20}}(?:高|h)\D{{0,6}}(?P<h>{NUM}).{{0,60}}每立方米\D{{0,20}}(?P<w>{NUM}).{{0,60}}(?:重|大约重|共重|重量)",
           expr="pi*({C}/pi/2)**2*{h}/3*{w}",
           formula="π×({C}÷π÷2)²×{h}÷3×{w}",
           answer="这堆稻谷大约重{result}{unit}。", exclude="占地面积|防雨布",
@@ -485,6 +485,171 @@ def build_rules() -> list[Rule]:
           pattern=rf"圆锥\D{{0,30}}(?:半径|r)\D{{0,6}}(?P<r>{NUM})\D{{0,20}}(?:高|h)\D{{0,6}}(?P<h>{NUM})\D{{0,20}}体积",
           expr="pi*{r}**2*{h}/3", answer="这个圆锥的体积是{result}{unit}。",
           unit_kind="volume", **{k: v for k, v in circle_base.items() if k != "model" and k != "unit_kind"}),
+    ]
+
+    # ============ 第八轮：通用题型（真实教材表述，按数量关系归类）============
+    # 说明：以下规则的 pattern 按「数量关系 + 语义关键词」书写，不针对某道题的数字；
+    # 干扰数字也抽成槽位，以满足「题干条件必须用尽」的守卫。
+    def G(**kw):
+        kw.setdefault("priority", 95)
+        return R(**kw)
+    rules += [
+        # --- 连加连减、排队、平均分 ---
+        G(id="add_sub_chain", name="先减后加求现有量", grade="一上·20以内加减",
+          model="现有量 = 原有量 − 用去的量 + 又加进的量",
+          pattern=rf"(?P<a>{NUM})\D{{0,12}}(?:吃掉|用去|拿走|卖出|走了)\D{{0,8}}(?P<b>{NUM})\D{{0,16}}(?:又放进|又买来|又放入|加上|又来了|放进)\D{{0,8}}(?P<c>{NUM})",
+          expr="{a}-{b}+{c}", answer="现在有{result}{unit}。"),
+        G(id="sub_chain", name="连续减去求剩余", grade="二上·100以内加减",
+          model="还剩的量 = 总量 − 第一次用去的量 − 第二次用去的量",
+          pattern=rf"(?P<a>{NUM})\D{{0,10}}(?:第一次|先)\D{{0,10}}(?:用去|修了|看了|吃掉)\D{{0,6}}(?P<b>{NUM})\D{{0,10}}(?:第二次|又)\D{{0,10}}(?:用去|修了|看了|吃掉)\D{{0,6}}(?P<c>{NUM})",
+          expr="{a}-{b}-{c}", answer="还剩{result}{unit}。"),
+        G(id="queue_count", name="排队问题求一共（含自己）", grade="一上·几和第几",
+          model="总人数 = 前面的人数 + 后面的人数 + 自己（1）",
+          pattern=rf"前面有(?P<a>{NUM})\s*(?:人|个)\D{{0,16}}后面有(?P<b>{NUM})\s*(?:人|个)",
+          expr="{a}+{b}+1", answer="这一队一共{result}{unit}。"),
+        G(id="div_equal", name="按每份个数平均分求份数", grade="二上·表内除法",
+          model="份数 = 总数 ÷ 每份数",
+          pattern=rf"(?P<a>{NUM})\s*(?:个|人|本|支)\D{{0,20}}(?:每排站|每排|每组|每份|平均分给)\D{{0,8}}(?P<b>{NUM})\D{{0,16}}(?:几排|几组|几份|可以站)",
+          expr="{a}/{b}", answer="可以分成{result}{unit}。"),
+        # --- 比多比少后求和、两种商品、分配剩余 ---
+        G(id="compare_more_sum", name="比多求两量之和", grade="二下·两三位数加减",
+          model="较大数 = 较小数 + 相差数；两数之和 = 较小数 + 较大数",
+          pattern=rf"(?P<a>{NUM})\D{{0,14}}比\D{{0,8}}(?:多|贵|重|长)\D{{0,4}}(?P<b>{NUM})\D{{0,30}}(?:一共|共多少|合计|两人共|两层共)",
+          expr="{a}+({a}+{b})", answer="两人一共{result}{unit}。"),
+        G(id="compare_less_sum", name="比少求两量之和", grade="二下·两三位数加减",
+          model="较小数 = 较大数 − 相差数；两数之和 = 较大数 + 较小数",
+          pattern=rf"(?P<a>{NUM})\D{{0,14}}比\D{{0,8}}(?:少|便宜|轻|短)\D{{0,4}}(?P<b>{NUM})\D{{0,30}}(?:一共|共多少|合计|两人共|两层共)",
+          expr="{a}+({a}-{b})", answer="一共{result}{unit}。"),
+        G(id="two_goods", name="两种物品各买若干求总价", grade="三上·混合运算与数量关系",
+          model="总价 = 单价甲 × 数量甲 + 单价乙 × 数量乙",
+          pattern=rf"(?P<a>{NUM})\s*元\D{{0,14}}(?P<b>{NUM})\s*元\D{{0,14}}买\D{{0,4}}(?P<c>{NUM})\D{{0,16}}(?P<d>{NUM})\D{{0,20}}(?:共多少|一共)",
+          expr="{a}*{c}+{b}*{d}", answer="一共需要{result}{unit}。", unit="元"),
+        G(id="distribute_remain", name="按班/组分配后求剩余", grade="三上·混合运算与数量关系",
+          model="还剩的量 = 总量 − 份数 × 每份数",
+          pattern=rf"(?P<a>{NUM})\s*(?:本|个|支|本)\D{{0,16}}(?:发给|分给|平均分给)\D{{0,8}}(?P<b>{NUM})\D{{0,8}}(?:每班|每组|每人|每份)\D{{0,8}}(?P<c>{NUM})",
+          expr="{a}-{b}*{c}", answer="还剩{result}{unit}。"),
+        G(id="mul_add_total2", name="先乘后加求总量（还剩型）", priority=73, grade="三上·混合运算与数量关系",
+          model="总量 = 每份量 × 份数 + 还剩的量",
+          pattern=rf"(?:每\D{{0,4}}|每天|每小时)(?P<a>{NUM})\D{{0,16}}(?P<b>{NUM})\D{{0,6}}(?:天|小时|次|遍)\D{{0,16}}还剩\D{{0,6}}(?P<c>{NUM})\D{{0,20}}(?:全长|一共|共多少|这本书共)",
+          expr="{a}*{b}+{c}", answer="一共是{result}{unit}。"),
+        # --- 归一 ---
+        G(id="normalize_double_div", name="双除归一求单一量", grade="三下·混合运算",
+          model="单一量 = 总量 ÷ 份数1 ÷ 份数2",
+          pattern=rf"(?P<a>{NUM})\s*(?:台|人|组)\D{{0,8}}(?P<b>{NUM})\s*(?:小时|天|时)\D{{0,14}}(?:加工|生产|做|完成)\D{{0,6}}(?P<c>{NUM})",
+          expr="{c}/{a}/{b}", answer="一份是{result}{unit}。"),
+        G(id="normalize_then_div", name="先求单一量再求份数", grade="三下·混合运算",
+          model="份数 = 所求总量 ÷ (已知总量 ÷ 已知份数)",
+          pattern=rf"(?P<a>{NUM})\s*(?:天|小时|次)\D{{0,10}}(?:看了|做了|行了|修了)\D{{0,6}}(?P<b>{NUM})\D{{0,24}}(?:全书|一共|共|全长)\D{{0,8}}(?P<c>{NUM})",
+          expr="{c}/({b}/{a})", answer="需要{result}{unit}。"),
+        G(id="unit_price_then", name="先求单价再求另一总价", grade="三下·混合运算",
+          model="总价 = 已知总价 ÷ 已知数量 × 所求数量",
+          pattern=rf"买\D{{0,4}}(?P<a>{NUM})\s*(?:千克|个|本|支)\D{{0,8}}(?:要|花|共)\D{{0,4}}(?P<b>{NUM})\s*元\D{{0,14}}(?:买|要买)\D{{0,4}}(?P<c>{NUM})\s*(?:千克|个|本|支)",
+          expr="{b}/{a}*{c}", answer="需要{result}{unit}。", unit="元"),
+        # --- 百分率、占几分之几、连续变化、利息、比X少p% ---
+        G(id="attendance_rate", name="出勤率/合格率求百分率", grade="六上·百分数",
+          model="出勤率 = 出勤人数 ÷ 总人数 × 100%",
+          pattern=rf"(?:出勤|合格|发芽)\D{{0,4}}(?P<a>{NUM})\s*(?:人|个|粒)\D{{0,12}}(?:缺勤|不合格|没发芽)\D{{0,4}}(?P<b>{NUM})\s*(?:人|个|粒)\D{{0,16}}(?:出勤率|合格率|发芽率|百分率)",
+          expr="{a}/({a}+{b})*100", answer="出勤率是{result}%。", no_unit=True),
+        G(id="fraction_part_of_whole", name="求一个量占总数的几分之几", grade="五下·分数的意义",
+          model="所占分率 = 部分量 ÷ 总量（结果写成最简分数）",
+          pattern=rf"(?P<c>{NUM})\s*(?:名同学|人|个|本)\D{{0,20}}(?:男生|合格|已看|用去)\D{{0,6}}(?P<a>{NUM})\D{{0,14}}(?:女生|不合格|未看|剩下)\D{{0,6}}(?P<b>{NUM})\D{{0,40}}(?:几分之几)",
+          expr="{a}/{c}", answer="占全班的{result}。", number_format="fraction"),
+        G(id="percent_two_change", name="先涨后降求现价", grade="六上·百分数",
+          model="现价 = 原价 × (1 + 涨价百分率) × (1 − 降价百分率)",
+          pattern=rf"原价\D{{0,4}}(?P<a>{NUM})\s*元\D{{0,14}}(?:先|再)\D{{0,4}}(?:涨|提|增加)\D{{0,4}}(?P<p>{NUM})\s*%\D{{0,14}}(?:再|后)\D{{0,4}}(?:降|减|降低)\D{{0,4}}(?P<q>{NUM})\s*%",
+          expr="{a}*(1+{p}/100)*(1-{q}/100)", answer="现价是{result}{unit}。", unit="元"),
+        G(id="percent_remain_reverse", name="两次百分率后求总量", grade="六上·百分数",
+          model="总量 = 还剩的量 ÷ (1 − 第一次百分率 − 第二次百分率)",
+          pattern=rf"(?:第一次|先)\D{{0,8}}(?:运走|用去|减去)\D{{0,4}}(?P<p>{NUM})\s*%\D{{0,14}}(?:第二次|再)\D{{0,8}}(?:运走|用去|减去)\D{{0,4}}(?P<q>{NUM})\s*%\D{{0,14}}还剩\D{{0,4}}(?P<a>{NUM})\s*(?:吨|千克|米|元|页)",
+          expr="{a}/(1-{p}/100-{q}/100)", answer="这批一共是{result}{unit}。"),
+        G(id="interest", name="本金×年利率×年数求利息", grade="六上·百分数",
+          model="利息 = 本金 × 年利率 × 存期",
+          pattern=rf"(?P<a>{NUM})\s*元\D{{0,14}}(?:定期|存)\D{{0,4}}(?P<y>{NUM})\s*年\D{{0,14}}年利率\D{{0,4}}(?P<r>{NUM})\s*%",
+          expr="{a}*{r}/100*{y}", answer="到期可得利息{result}{unit}。", unit="元", decimal=True),
+        G(id="percent_less_than", name="比一个数少百分之几是多少", grade="六上·百分数",
+          model="所求量 = 标准量 × (1 − 百分率)",
+          pattern=rf"比\D{{0,4}}(?P<a>{NUM})\s*(?:少|降低|减少)\D{{0,4}}(?P<p>{NUM})\s*%\D{{0,10}}(?:的数|是|量)",
+          expr="{a}*(1-{p}/100)", answer="这个数是{result}。"),
+        # --- 比和比例 ---
+        G(id="fraction_occupy_reverse", name="已知部分量占几分之几求总量", grade="六上·分数除法",
+          model="总量 = 部分量 ÷ 分率 = 部分量 × 分母 ÷ 分子",
+          pattern=rf"(?P<a>{NUM})\s*(?:人|页|千克|吨|本|元)\D{{0,14}}占\D{{0,20}}(?P<n>{NUM})\s*/\s*(?P<d>{NUM})\D{{0,24}}(?:全|一共|共多少|多少(?:人|页|千克|吨|本|元))",
+          expr="{a}*{d}/{n}", answer="一共是{result}{unit}。", exclude="其中"),
+        G(id="perim_ratio_share", name="已知周长与长宽比求长", grade="六上·比和比例",
+          model="长 + 宽 = 周长 ÷ 2；长 = (长 + 宽) × 长所占份数 ÷ 总份数",
+          pattern=rf"(?P<P>{NUM})\s*厘米\D{{0,20}}长与宽的比是\D{{0,4}}(?P<a>{NUM})\s*[:∶]\s*(?P<b>{NUM})\D{{0,20}}长是多少",
+          expr="{P}/2*{a}/({a}+{b})", answer="长是{result}{unit}。", unit="厘米"),
+        G(id="ratio_sum_second", name="已知两数之比与和求第二个数", grade="六上·比和比例",
+          model="第二个数 = 和 × 第二份数 ÷ 总份数",
+          pattern=rf"(?:比是|比为)\D{{0,4}}(?P<a>{NUM})\s*[:∶]\s*(?P<b>{NUM})\D{{0,14}}(?:和是|和为|共是|一共是)\D{{0,4}}(?P<S>{NUM})\D{{0,16}}(?:乙|第二|较小的数|另一个数|是多少)",
+          expr="{S}*{b}/({a}+{b})", answer="另一个数是{result}。"),
+        # --- 圆与立体：真实口语表述 ---
+        G(id="circle_r_from_C_approx", name="题目给π近似值时由周长求半径", grade="六上·圆",
+          model="半径 = 圆的周长 ÷ 圆周率 ÷ 2", pi_related=True,
+          pattern=rf"周长是\D{{0,4}}(?P<C>{NUM})\s*(?:厘米|米|分米)\D{{0,14}}(?:π取|圆周率取|取)\D{{0,4}}(?P<k>{NUM})\D{{0,16}}半径是多少",
+          expr="{C}/pi/2", answer="它的半径是{result}{unit}。", decimal=True),
+        G(id="cyl_open_top", name="无盖圆柱表面积（侧面积+一个底面）", grade="六下·圆柱和圆锥",
+          model="无盖表面积 = 2πrh + πr²", pi_related=True, unit_kind="area",
+          pattern=rf"底面半径\D{{0,4}}(?P<r>{NUM})\s*(?:厘米|分米|米)\D{{0,12}}高\D{{0,4}}(?P<h>{NUM})\s*(?:厘米|分米|米)\D{{0,30}}无盖\D{{0,30}}(?:材料|铁皮|至少|多少)",
+          expr="2*pi*{r}*{h}+pi*{r}**2", answer="至少要{result}{unit}的材料。"),
+        G(id="cyl_to_cone", name="圆柱削成最大圆锥求体积", grade="六下·圆柱和圆锥",
+          model="最大圆锥与圆柱等底等高；圆锥体积 = πr²h ÷ 3", pi_related=True, unit_kind="volume",
+          pattern=rf"底面半径\D{{0,4}}(?P<r>{NUM})\s*(?:厘米|分米|米)\D{{0,12}}高\D{{0,4}}(?P<h>{NUM})\s*(?:厘米|分米|米)\D{{0,24}}削成一个最大的圆锥",
+          expr="pi*{r}**2*{h}/3", answer="圆锥的体积是{result}{unit}。"),
+        G(id="cut_increase_area", name="圆柱横截成若干段求增加的表面积", grade="六下·圆柱和圆锥",
+          model="每截一次增加 2 个底面；增加面积 = (段数 − 1) × 2 × πr²", pi_related=True, unit_kind="area",
+          pattern=rf"长\D{{0,4}}(?P<L>{NUM})\s*米\D{{0,14}}底面直径\D{{0,4}}(?P<d>{NUM})\s*(?:分米|厘米|米)\D{{0,20}}(?:横截|截|锯)成\D{{0,4}}(?P<n>{NUM})\s*段\D{{0,20}}表面积增加",
+          expr="({n}-1)*2*pi*({d}/2)**2", answer="表面积增加{result}{unit}。"),
+        G(id="clock_hand_circle", name="钟面指针针尖走一圈的路程", grade="六上·圆",
+          model="针尖走一圈 = 以指针长为半径的圆周长 = 2πr", pi_related=True,
+          pattern=rf"(?:分针|时针|秒针)长\D{{0,4}}(?P<r>{NUM})\s*(?:厘米|分米|米)\D{{0,24}}(?:走一圈|1小时|从\D{{0,4}}(?P<t>{NUM})\s*时到\D{{0,4}}(?P<t2>{NUM})\s*时|针尖)",
+          expr="2*pi*{r}", answer="针尖走了{result}{unit}。"),
+        G(id="square_max_circle", name="正方形内最大圆的面积与剩余面积", grade="六上·圆",
+          model="最大圆的半径 = 正方形边长 ÷ 2；剩余面积 = 正方形面积 − 圆面积",
+          pi_related=True, unit_kind="area",
+          pattern=rf"边长\D{{0,4}}(?P<a>{NUM})\s*(?:厘米|分米|米)\D{{0,20}}(?:剪|画|截)一个最大的圆",
+          expr="pi*({a}/2)**2", second_expr="{a}**2-pi*({a}/2)**2",
+          answer="圆的面积是{result}{unit}。", second_answer="剩下的面积是{r2}{unit}。"),
+        G(id="wheel_roll", name="车轮滚动若干周前进的路程", grade="六上·圆",
+          model="前进路程 = 车轮周长 × 周数 = πd × 周数", pi_related=True,
+          pattern=rf"(?:车轮|轮子|滚筒)直径\D{{0,4}}(?P<d>{NUM})\s*(?:米|厘米|分米)\D{{0,20}}(?:滚动|转|前进)\D{{0,4}}(?P<n>{NUM})\s*(?:周|圈)",
+          expr="pi*{d}*{n}", answer="前进{result}{unit}。"),
+        # --- 典型问题 ---
+        G(id="chicken_rabbit_variant", name="两种车辆/动物已知头数与轮子数求各几", grade="六上·解决问题的策略",
+          model="四轮数量 = (轮子总数 − 2 × 总辆数) ÷ 2；两轮数量 = 总辆数 − 四轮数量",
+          pattern=rf"(?:小汽车|汽车|兔|鸡)\D{{0,20}}(?:和|与)\D{{0,20}}(?:摩托车|自行车|鸡|兔)\D{{0,10}}共\D{{0,4}}(?P<h>{NUM})\s*(?:辆|只)\D{{0,16}}(?:轮子|脚|腿)\D{{0,10}}一共\D{{0,4}}(?P<f>{NUM})\s*(?:个|只)",
+          expr="({f}-2*{h})/2", second_expr="{h}-({f}-2*{h})/2",
+          answer="四轮的有{result}{unit}。", second_answer="两轮的有{r2}{unit}。"),
+        G(id="planting_both_ends", name="两端都栽的植树问题", grade="四上·解决问题的策略",
+          model="棵数 = 间隔数 + 1 = 全长 ÷ 间隔长 + 1",
+          pattern=rf"长\D{{0,4}}(?P<L>{NUM})\s*(?:米|厘米)\D{{0,20}}每隔\D{{0,4}}(?P<d>{NUM})\s*(?:米|厘米)\D{{0,30}}两端都栽",
+          expr="{L}/{d}+1", answer="一共要栽{result}{unit}。", unit="棵"),
+        G(id="pool_base_area", priority=116, name="圆形水池的占地面积", grade="六上·圆",
+          model="圆形水池占地面积 = π × (直径 ÷ 2)²", pi_related=True, unit_kind="area",
+          pattern=rf"(?:直径|d)\D{{0,6}}(?P<d>{NUM})\s*(?:米|厘米|分米)\D{{0,40}}(?:修|铺|围)\D{{0,20}}(?P<w>{NUM})\s*(?:米|厘米|分米)\D{{0,4}}宽\D{{0,40}}(?:占地|水池占地)",
+          expr="pi*({d}/2)**2", answer="水池占地{result}{unit}。"),
+        G(id="road_outer_fence", priority=116, name="沿环形小路外沿装栏杆的长度", grade="六上·圆",
+          model="外圆半径 = 直径 ÷ 2 + 小路宽；栏杆长 = 外圆周长 = 2πR",
+          pi_related=True,
+          pattern=rf"(?:直径|d)\D{{0,6}}(?P<d>{NUM})\s*(?:米|厘米|分米)\D{{0,40}}(?:修|铺|围)\D{{0,20}}(?P<w>{NUM})\s*(?:米|厘米|分米)\D{{0,4}}宽\D{{0,60}}(?:外沿|栏杆|外圈|绕.*?一圈)",
+          expr="2*pi*({d}/2+{w})", answer="栏杆长{result}{unit}。"),
+        G(id="cone_sand_volume", name="由底面周长与高求圆锥体积", grade="六下·圆柱和圆锥",
+          model="半径 = 底面周长 ÷ π ÷ 2；圆锥体积 = πr²h ÷ 3", pi_related=True, unit_kind="volume",
+          pattern=rf"底面周长\D{{0,4}}(?P<C>{NUM})\s*(?:米|厘米|分米)\D{{0,12}}高\D{{0,4}}(?P<h>{NUM})\s*(?:米|厘米|分米).{{0,60}}(?:体积|多少立方米|多少立方厘米)",
+          expr="pi*({C}/pi/2)**2*{h}/3", answer="体积是{result}{unit}。"),
+        G(id="cone_sand_weight", name="由底面周长与每立方米重量求总重", grade="六下·圆柱和圆锥",
+          model="总重 = 圆锥体积 × 每立方米重量 = π(C÷π÷2)²h÷3 × 每立方米重量",
+          pi_related=True,
+          pattern=rf"底面周长\D{{0,4}}(?P<C>{NUM})\s*(?:米|厘米|分米)\D{{0,12}}高\D{{0,4}}(?P<h>{NUM})\s*(?:米|厘米|分米).{{0,50}}每立方米\D{{0,10}}(?:沙|稻谷|粮食|重)\D{{0,6}}(?P<w>{NUM})\s*(?:吨|千克)",
+          expr="pi*({C}/pi/2)**2*{h}/3*{w}", answer="这堆一共重{result}{unit}。"),
+        G(id="percent_save", name="比上月节约百分之几求本月用量", grade="六上·百分数",
+          model="本月量 = 上月量 × (1 − 节约百分率)",
+          pattern=rf"(?:上月|原计划)\D{{0,8}}(?P<a>{NUM})\s*(?:吨|千克|元|度|人)\D{{0,14}}(?:本月|实际)\D{{0,10}}(?:比\D{{0,10}})?(?:节约|减少|节省|降低)\D{{0,4}}(?P<p>{NUM})\s*%",
+          expr="{a}*(1-{p}/100)", answer="本月是{result}{unit}。"),
+        G(id="percent_save_cost", name="先求节约后的量再求费用", grade="六上·百分数",
+          model="费用 = 原量 × (1 − 节约百分率) × 单价",
+          pattern=rf"(?:上月|原计划)\D{{0,8}}(?P<a>{NUM})\s*(?:吨|千克|度|立方米)\D{{0,14}}(?:本月|实际)\D{{0,10}}(?:比\D{{0,10}})?(?:节约|减少|节省)\D{{0,4}}(?P<p>{NUM})\s*%\D{{0,30}}(?:每\D{{0,6}}|单价)\D{{0,4}}(?P<k>{NUM})\s*元",
+          expr="{a}*(1-{p}/100)*{k}", answer="一共是{result}{unit}。", unit="元"),
     ]
 
     # ============ 分数 / 百分数 / 比 ============
@@ -677,7 +842,7 @@ def build_rules() -> list[Rule]:
         R(id="discount_reverse", name="已知折后售价求原价", priority=88,
           grade="六上·百分数",
           model="原价 = 现价 ÷ 折扣",
-          pattern=rf"打\D{{0,4}}(?P<z>\d|[一二三四五六七八九])\s*折\D{{0,20}}(?:售价|现价|卖|是)\D{{0,8}}(?P<p>{NUM})\D{{0,30}}(?:原价|原来)",
+          pattern=rf"打(?P<z>[\d一二三四五六七八九]{{1,3}})\s*折\D{{0,20}}(?:售价|现价|卖|是)\D{{0,8}}(?P<p>{NUM})\D{{0,30}}(?:原价|原来)",
           expr="{p}*10/{z}", answer="原价是{result}{unit}。", unit="元"),
         R(id="percent_increase", name="求增加了百分之几", priority=88,
           grade="六上·百分数",
@@ -1122,6 +1287,104 @@ def proportion_solution(tpl: str, vals: dict, decimal: bool = False):
 
 
 
+# 规则「答的是什么」：用于校验命中规则与问句所求是否一致。
+# 只登记容易被借去抢答的规则；未登记的规则不受语义校验影响。
+ASK_TAG = {
+    "compare_more": "larger", "compare_less": "smaller",
+    "sub_model": "remain", "diff_model": "diff",
+    "square_area": "square_area", "rect_area": "rect_area",
+    "ring_road_d": "road_area", "ring_road_r": "road_area", "ring_S": "ring_area",
+    "circle_S_from_r": "circle_area", "circle_S_from_d": "circle_area",
+    "circle_C_from_r": "circumference", "circle_C_from_d": "circumference",
+    "cylinder_V": "cylinder_volume", "cylinder_V_d": "cylinder_volume",
+    "cylinder_S_side": "side_area", "cylinder_S_total": "surface_area",
+    "cone_V": "cone_volume", "semicircle_C": "semicircle_circumference",
+    "percent_of": "part", "fraction_of": "part",
+    "discount_reverse": "original", "fraction_reverse": "unit_one",
+    "fraction_occupy": "unit_one", "frac_remain_reverse": "unit_one",
+    "scale_from_pair": "scale", "scale_map": "actual", "scale_map_inv": "map_dist",
+    "prop_model": "model_len", "prop_speed": "duration",
+    "two_step_bracket_mul": "total", "add_model": "total", "mul_model": "total",
+    "ratio_share": "both_parts", "ratio_share_one": "first_part",
+    "interest": "interest", "percent_rate_before": "unit_one",
+    "cone_base_S_from_C": "circle_area", "cone_side_S_from_C_h": "side_area",
+    "cone_weight_from_C": "weight",
+}
+
+# 问句所求类型：按优先级从后往前判定，取题干最后一段问话
+ASK_RULES = [
+    ("scale", r"比例尺是多少|比例尺是几|求比例尺|这幅图的比例尺"),
+    ("rate", r"出勤率|合格率|发芽率|百分率|百分之几|率是"),
+    ("fraction", r"几分之几"),
+    ("original", r"原价|原来多少|原有多少"),
+    ("unit_one", r"单位[「']?1[」']?|全[书年级班部]|原来有|共有多少(?:人|吨|千克|页)|全长"),
+    ("road_area", r"小路(?:的)?面积|小路的面积|环形路"),
+    ("ring_area", r"圆环(?:的)?面积"),
+    ("square_area", r"正方形(?:的)?面积|边角料|剩下的面积"),
+    ("rect_area", r"长方形(?:的)?面积"),
+    ("circle_area", r"圆(?:的|形)?面积|占地面积|占地多少|玻璃面积|底面积|圆形桌面"),
+    ("side_area", r"侧面积|防雨布|无盖|至少要多少(?:平方厘米|平方分米|平方米)"),
+    ("surface_area", r"表面积"),
+    ("cylinder_volume", r"圆柱(?:的)?体积|笔筒.*体积"),
+    ("cone_volume", r"圆锥(?:的)?体积|沙堆(?:的)?体积"),
+    ("weight", r"重多少|总重|共重|多少(?:千克|吨|公斤)"),
+    ("circumference", r"周长|走一圈|绕.*?一圈|栏杆|滚动|针尖"),
+    ("semicircle_circumference", r"半圆.*周长"),
+    ("both_parts", r"各(?:多少|分得|是)|分别"),
+    ("diff", r"相差|多多少|少多少|贵多少|便宜多少"),
+    ("larger", r"较大的数|多的数|较大的量"),
+    ("smaller", r"较小的数|少的数|较小的量"),
+    ("remain", r"还剩|剩下|余下|还有多少|没看"),
+    ("duration", r"几小时|多少小时|几天|多少天|几分钟|几秒"),
+    ("count", r"几排|几段|每段|可以站|要栽|栽多少|几个|几辆|几次"),
+    ("total", r"一共|共多少|合计|两人共|共需|全长|总共"),
+]
+
+
+def ask_type(text):
+    """判定题干真正要求的是什么量；判不出返回 None（不做语义拦截）。"""
+    # 只看最后一个问号/句末前的短语，避免被情景里的词带偏
+    tail = re.split(r"[？?。！!]", text.rstrip("？?。！! "))[-1]
+    # 只看最后一个小句，避免把情景里的「合格率」「全书」当成所求
+    last = re.split(r"[，,；;]", tail)[-1]
+    if len(last) >= 3:
+        tail = last
+    if len(tail) > 60:
+        tail = tail[-60:]
+    for tag, pat in ASK_RULES:
+        if re.search(pat, tail):
+            return tag
+    return None
+
+
+def ask_compatible(ask, tag):
+    if ask is None or tag is None or ask == tag:
+        return True
+    # 面积类：问圆面积不能由正方形/圆环/小路规则答；反过来亦不成立
+    area = {"square_area", "rect_area", "circle_area", "road_area",
+            "ring_area", "side_area", "surface_area"}
+    if ask in area and tag in area:
+        return False
+    # 体积类同理
+    vol = {"cylinder_volume", "cone_volume"}
+    if ask in vol and tag in vol:
+        return False
+    # 求总量/相差/较大较小/剩余，都不能互相顶替
+    kind = {"total", "diff", "larger", "smaller", "remain", "part",
+            "unit_one", "original", "rate", "fraction", "scale",
+            "actual", "map_dist", "model_len", "both_parts", "first_part",
+            "weight", "interest"}
+    # 求原价/求全书共多少页/求原来有多少，都是求单位「1」的量
+    if {ask, tag} <= {"original", "unit_one", "total"} and "total" in (ask, tag):
+        return True
+    if {ask, tag} == {"original", "unit_one"}:
+        return True
+    # 「多少小时/多少棵」只是量的单位，不代表求的是时间或份数这类题型
+    if ask in ("duration", "count", "weight") and tag in ("part", "first_part", "total", "unit_one"):
+        return True
+    return not (ask in kind and tag in kind and ask != tag)
+
+
 class InferenceEngine:
     def __init__(self, rules: list[Rule] | None = None):
         self.rules = rules or build_rules()
@@ -1210,6 +1473,12 @@ class InferenceEngine:
             if bad_slot:
                 trace.append({"id": rule.id, "status": "split_digit", "span": span[:80]})
                 continue
+            # 中文折扣：七五折 = 7.5 折，八五折 = 8.5 折；单字「八折」= 8 折
+            # slot 循环已把中文数字逐字转成阿拉伯数字（七五 → 75），在此还原成折数
+            if "z" in slots and rule.id.startswith("discount"):
+                z = str(slots["z"])
+                if len(z) == 2 and z.isdigit() and z[0] != "0" and z[1] != "0":
+                    slots["z"] = f"{z[0]}.{z[1]}"
             needed = set(re.findall(r"\{(\w+)\}", rule.expr))
             derived = set(re.findall(r"(\w+)\s*=", rule.prop_slots or ""))
             derived |= {"unit_mul", "unit_div"}
@@ -1230,6 +1499,29 @@ class InferenceEngine:
                 if rule.priority >= 60 and unused:
                     trace.append({"id": rule.id, "status": "unused_digits",
                                   "span": span[:100], "unused_digits": unused})
+                    continue
+                # 守卫 A：全题干数字使用检查。规则不能只吃掉匹配区间里的数字，
+                # 把题干其它条件丢在一边（如利息题只拿利率与年数，漏掉本金）。
+                # 只统计「带单位的条件数字」：π近似值、比例尺前项 1、
+                # 分数/百分数内部数字等定义性常数不算漏用条件。
+                cond_digits = set(re.findall(r"(?:\d+(?:\.\d+)?)\s*"
+                    r"(?:元|角|分|米|千米|分米|厘米|毫米|平方米|平方厘米|平方分米|"
+                    r"立方厘米|立方分米|立方米|千克|克|吨|升|毫升|人|个|本|页|张|支|"
+                    r"棵|朵|只|辆|台|箱|袋|包|盒|瓶|块|条|根|排|层|件|套|枚|间|桌|"
+                    r"岁|天|时|小时|分钟|秒|次|周|年)", text))
+                cond_vals = set(re.findall(NUM, " ".join(cond_digits)))
+                # 「照这样计算，1台机器1小时…」里的 1 是单位基准，不是新条件
+                base_consts = set(re.findall(r"(?:照这样|那么|则)\D{0,20}?(1)\s*(?:台|人|组|小时|时|天|个|份|千克|米)", text))
+                outside = [d for d in cond_vals if d not in used and d not in skip and d not in base_consts]
+                if rule.priority >= 60 and outside:
+                    trace.append({"id": rule.id, "status": "outside_digits",
+                                  "span": span[:100], "unused_digits": outside})
+                    continue
+                # 守卫 B：问句所求与规则所答一致（防止「求一共」被「求较大数」抢答）
+                ask, tag = ask_type(text), ASK_TAG.get(rule.id)
+                if not ask_compatible(ask, tag):
+                    trace.append({"id": rule.id, "status": "ask_mismatch",
+                                  "ask": ask, "tag": tag, "span": span[:80]})
                     continue
                 trace.append({"id": rule.id, "status": "hit", "slots": dict(slots),
                               "span": span[:100], "span_digits": span_digits,
@@ -1427,6 +1719,8 @@ class SuJiaoRenderer:
         ctx.update(result=s.result, r2=s.result2 or "", unit=s.unit,
                    conclusion=s.conclusion or "")
         txt = tpl.format(**ctx)
+        if s.rule.second_answer and s.result2:
+            txt += s.rule.second_answer.format(**ctx)
         # 答句规范化：答、冒号、句号收尾
         txt = txt.strip().rstrip("。") + "。"
         return "答：" + txt
@@ -1675,6 +1969,24 @@ def split_subquestions(text):
         segs = [(lab, q) for lab, q in segs if len(q) >= 3]
         if len(segs) >= 2:
             return scene, segs
+
+    # 「求…，再求…」这类省略主语的连续追问，先拆成两个独立问句
+    m_follow = re.search(r"[，,]\s*(?:再|又|然后)\s*求\s*([^？?。！!]{2,20})", text)
+    if m_follow:
+        first = text[:m_follow.start()].strip(" \t，,。．:：")
+        noun = m_follow.group(1)
+        um = re.search(r"(厘米|分米|毫米|千米|米)", first)
+        base = um.group(1) if um else "厘米"
+        umap = {"周长": base, "直径": base, "半径": base,
+                "面积": SQ_UNIT.get(base, "平方" + base),
+                "表面积": SQ_UNIT.get(base, "平方" + base),
+                "体积": CU_UNIT.get(base, "立方" + base)}
+        key = next((k for k in umap if k in noun), None)
+        if key and "？" not in first and "?" not in first:
+            q1 = first + ("？" if not first.endswith(("？", "?")) else "")
+            stem2 = re.sub(r"[，,]?\s*(?:再|又|然后)?\s*求\s*(它的|这个|该)?\s*[^，,。？?]{1,10}$", "", first.rstrip("？?"))
+            q2 = stem2.rstrip("，, ") + f"，它的{noun}是多少{umap[key]}？"
+            return "", [("（1）", q1), ("（2）", q2)]
 
     # 无显式序号：按问号 / 换行 / 分号切成独立问句
     chunks = re.split(r"[？?！!\n；;]+", text)

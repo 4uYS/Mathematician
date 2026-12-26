@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""生成完全自包含的单文件 HTML：内嵌 WASM 二进制 + 110 条规则 + 引擎 + UI + 自检题库。"""
+"""生成完全自包含的单文件 HTML：内嵌 WASM 二进制 + 146 条规则 + 引擎 + UI + 自检题库。"""
 import json, base64, re
 
 ENGINE = open('_engine.filled.js', encoding='utf-8').read()

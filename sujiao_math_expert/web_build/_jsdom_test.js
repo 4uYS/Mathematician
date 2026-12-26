@@ -15,8 +15,8 @@ function click(s) { $(s).dispatchEvent(new w.MouseEvent('click', { bubbles: true
 function setCheck(s, v) { $(s).checked = v; $(s).dispatchEvent(new w.Event('change', { bubbles: true })); }
 
 ck('WASM 引擎已实例化', !!w.SJ && w.SJ.wasmBytes === 720, w.SJ ? w.SJ.wasmBytes + ' B' : 'no SJ');
-ck('规则库 110 条', w.SJ && w.SJ.ruleCount === 110, w.SJ ? String(w.SJ.ruleCount) : '');
-ck('规则列表已渲染', d.querySelectorAll('#rules .rule-item').length === 110);
+ck('规则库 146 条', w.SJ && w.SJ.ruleCount === 146, w.SJ ? String(w.SJ.ruleCount) : '');
+ck('规则列表已渲染', d.querySelectorAll('#rules .rule-item').length === 146);
 ck('示例按钮已渲染', d.querySelectorAll('#examples .example').length === 8);
 ck('初始状态提示', /已加载/.test($('#status').textContent), $('#status').textContent);
 
@@ -66,15 +66,15 @@ $('#mode').dispatchEvent(new w.Event('change', { bubbles: true }));
 $('#rsearch').value = '解比例';
 $('#rsearch').dispatchEvent(new w.Event('input', { bubbles: true }));
 const n = d.querySelectorAll('#rules .rule-item').length;
-ck('规则搜索过滤', n > 0 && n < 110, String(n));
+ck('规则搜索过滤', n > 0 && n < 146, String(n));
 $('#rsearch').value = '';
 $('#rsearch').dispatchEvent(new w.Event('input', { bubbles: true }));
 
-// ⑧ 一键自检（161 题）
+// ⑧ 一键自检（211 题）
 click('#selftest');
 const st = $('#status').textContent;
-ck('一键自检 161/161', /161\/161/.test(st) && /全部通过/.test(st), st);
-ck('自检报告含 WASM 字节', $('#out').textContent.includes('720 字节') && $('#out').textContent.includes('161 题'));
+ck('一键自检 211/211', /211\/211/.test(st) && /全部通过/.test(st), st);
+ck('自检报告含 WASM 字节', $('#out').textContent.includes('720 字节') && $('#out').textContent.includes('211 题'));
 
 
 // ⑤ 第五轮风险项：语义答句、单位换算、π舍入、数字格式、无数字追问

@@ -125,14 +125,12 @@ function vFmt(v, decimal, policy) {
     return cs + 'π^(' + p + ')';
   };
   if (v.length === 1) return one(v[0]);
-  let out = '';
-  for (let i = 0; i < v.length; i++) {
-    let s = one(v[i]);
-    if (i === 0) { out = s; continue; }
-    if (s.startsWith('−')) { out += s; }
-    else out += '+' + s;
-  }
-  return out;
+  // 与 Python 版一致：正项在前（含 π 的正项优先），负项追加在后
+  const terms = v.map(one);
+  const pos = terms.filter(t => !t.startsWith('−'));
+  const neg = terms.filter(t => t.startsWith('−'));
+  pos.sort((a, b) => (b.includes('π') ? 1 : 0) - (a.includes('π') ? 1 : 0));
+  return pos.join('+') + neg.join('');
 }
 function vRat(v) { return v.length === 1 && v[0][0] === 0 ? v[0][1] : null; }
 
@@ -390,6 +388,74 @@ function fmtTpl(tpl, ctx) {
 const STRUCTURE_HINT = rx(CONST.STRUCTURE_HINT);
 
 /* ============ 6. 推理机 ============ */
+/* ============ 第八轮：规则所答语义 vs 问句所求 ============ */
+const ASK_TAG = {
+  compare_more:'larger', compare_less:'smaller', sub_model:'remain', diff_model:'diff',
+  square_area:'square_area', rect_area:'rect_area', ring_road_d:'road_area',
+  ring_road_r:'road_area', ring_S:'ring_area', circle_S_from_r:'circle_area',
+  circle_S_from_d:'circle_area', circle_C_from_r:'circumference', circle_C_from_d:'circumference',
+  cylinder_V:'cylinder_volume', cylinder_V_d:'cylinder_volume', cylinder_S_side:'side_area',
+  cylinder_S_total:'surface_area', cone_V:'cone_volume', semicircle_C:'semicircle_circumference',
+  percent_of:'part', fraction_of:'part', discount_reverse:'original',
+  fraction_reverse:'unit_one', fraction_occupy:'unit_one', frac_remain_reverse:'unit_one',
+  scale_from_pair:'scale', scale_map:'actual', scale_map_inv:'map_dist',
+  prop_model:'model_len', prop_speed:'duration', two_step_bracket_mul:'total',
+  add_model:'total', mul_model:'total', ratio_share:'both_parts',
+  ratio_share_one:'first_part', interest:'interest', percent_rate_before:'unit_one',
+  cone_base_S_from_C:'circle_area', cone_side_S_from_C_h:'side_area',
+  cone_weight_from_C:'weight'
+};
+const ASK_RULES = [
+  ['scale', /比例尺是多少|比例尺是几|求比例尺|这幅图的比例尺/],
+  ['rate', /出勤率|合格率|发芽率|百分率|百分之几|率是/],
+  ['fraction', /几分之几/],
+  ['original', /原价|原来多少|原有多少/],
+  ['unit_one', /单位[「']?1[」']?|全[书年级班部]|原来有|共有多少(?:人|吨|千克|页)|全长/],
+  ['road_area', /小路(?:的)?面积|小路的面积|环形路/],
+  ['ring_area', /圆环(?:的)?面积/],
+  ['square_area', /正方形(?:的)?面积|边角料|剩下的面积/],
+  ['rect_area', /长方形(?:的)?面积/],
+  ['circle_area', /圆(?:的|形)?面积|占地面积|占地多少|玻璃面积|底面积|圆形桌面/],
+  ['side_area', /侧面积|防雨布|无盖|至少要多少(?:平方厘米|平方分米|平方米)/],
+  ['surface_area', /表面积/],
+  ['cylinder_volume', /圆柱(?:的)?体积|笔筒.*体积/],
+  ['cone_volume', /圆锥(?:的)?体积|沙堆(?:的)?体积/],
+  ['weight', /重多少|总重|共重|多少(?:千克|吨|公斤)/],
+  ['circumference', /周长|走一圈|绕.*?一圈|栏杆|滚动|针尖/],
+  ['semicircle_circumference', /半圆.*周长/],
+  ['both_parts', /各(?:多少|分得|是)|分别/],
+  ['diff', /相差|多多少|少多少|贵多少|便宜多少/],
+  ['larger', /较大的数|多的数|较大的量/],
+  ['smaller', /较小的数|少的数|较小的量/],
+  ['remain', /还剩|剩下|余下|还有多少|没看/],
+  ['duration', /几小时|多少小时|几天|多少天|几分钟|几秒/],
+  ['count', /几排|几段|每段|可以站|要栽|栽多少|几个|几辆|几次/],
+  ['total', /一共|共多少|合计|两人共|共需|全长|总共/]
+];
+function askType(text) {
+  let tail = String(text || '').replace(/[？?。！! \t]+$/, '').split(/[？?。！!]/).pop();
+  const last = tail.split(/[，,；;]/).pop();
+  if (last.length >= 3) tail = last;
+  if (tail.length > 60) tail = tail.slice(-60);
+  for (const [tag, re] of ASK_RULES) if (re.test(tail)) return tag;
+  return null;
+}
+function askCompatible(ask, tag) {
+  if (ask === null || tag === undefined || tag === null || ask === tag) return true;
+  const area = new Set(['square_area','rect_area','circle_area','road_area','ring_area','side_area','surface_area']);
+  if (area.has(ask) && area.has(tag)) return false;
+  const vol = new Set(['cylinder_volume','cone_volume']);
+  if (vol.has(ask) && vol.has(tag)) return false;
+  if ((ask === 'original' && tag === 'unit_one') || (ask === 'unit_one' && tag === 'original')) return true;
+  if ((ask === 'total' && tag === 'unit_one') || (ask === 'unit_one' && tag === 'total')) return true;
+  if (['duration','count','weight'].includes(ask) &&
+      ['part','first_part','total','unit_one'].includes(tag)) return true;
+  const kind = new Set(['total','diff','larger','smaller','remain','part','unit_one','original',
+    'rate','fraction','scale','actual','map_dist','model_len','both_parts','first_part',
+    'weight','interest']);
+  return !(kind.has(ask) && kind.has(tag) && ask !== tag);
+}
+
 function matchRuleWithTrace(text) {
   const digits = numsOf(text), digitTokens = new Set(digits);
   const trace = [];
@@ -418,6 +484,12 @@ function matchRuleWithTrace(text) {
       if (base !== k && !(base in slots)) slots[base] = cv;
     }
     if (bad) { trace.push({id:rule.id,status:'split_digit'}); continue; }
+    // 中文折扣：七五折 = 7.5 折（CN_DIGIT 逐字转换后是 75）
+    if ('z' in slots && String(rule.id).startsWith('discount')) {
+      const z = String(slots.z);
+      if (z.length === 2 && /^\d\d$/.test(z) && z[0] !== '0' && z[1] !== '0')
+        slots.z = z[0] + '.' + z[1];
+    }
     const needed = [...String(rule.expr).matchAll(/\{(\w+)\}/g)].map(m => m[1]);
     const derived = new Set([...String(rule.prop_slots || '').matchAll(/(\w+)\s*=/g)].map(m => m[1]));
     derived.add('unit_mul'); derived.add('unit_div');
@@ -435,6 +507,19 @@ function matchRuleWithTrace(text) {
     const unused = spanDigits.filter(d => !used.has(d) && !piConsts.has(d));
     if (rule.priority >= 60 && unused.length) {
       trace.push({id:rule.id,status:'unused_digits',span:span.slice(0,100),unused_digits:unused}); continue;
+    }
+    // 守卫 A：题干里带单位的条件数字必须被槽位用尽（常数除外）
+    const condTok = String(text).match(/(?:\d+(?:\.\d+)?)\s*(?:元|角|分|米|千米|分米|厘米|毫米|平方米|平方厘米|平方分米|立方厘米|立方分米|立方米|千克|克|吨|升|毫升|人|个|本|页|张|支|棵|朵|只|辆|台|箱|袋|包|盒|瓶|块|条|根|排|层|件|套|枚|间|桌|岁|天|时|小时|分钟|秒|次|周|年)/g) || [];
+    const condVals = new Set(numsOf(condTok.join(' ')));
+    const baseConsts = new Set([...String(text).matchAll(/(?:照这样|那么|则)\D{0,20}?(1)\s*(?:台|人|组|小时|时|天|个|份|千克|米)/g)].map(x => x[1]));
+    const outside = [...condVals].filter(d => !used.has(d) && !piConsts.has(d) && !baseConsts.has(d));
+    if (rule.priority >= 60 && outside.length) {
+      trace.push({id:rule.id,status:'outside_digits',span:span.slice(0,100),unused_digits:outside}); continue;
+    }
+    // 守卫 B：问句所求与规则所答一致
+    const ask = askType(text), tag = ASK_TAG[rule.id];
+    if (!askCompatible(ask, tag)) {
+      trace.push({id:rule.id,status:'ask_mismatch',ask,tag,span:span.slice(0,80)}); continue;
     }
     trace.push({id:rule.id,status:'hit',slots:Object.assign({},slots),span:span.slice(0,100),
                 span_digits:spanDigits,used_digits:[...used],unused_digits:unused});
@@ -581,8 +666,10 @@ function answerOf(s) {
   const ctx = Object.assign({}, s.slots, { result: s.result, r2: s.result2 || '', unit: s.unit,
                                            conclusion: s.conclusion || '' });
   const tpl = pickVariant(s.rule.answer_variants, s.problem, s.rule.answer);
-  let txt = fmtTpl(tpl, ctx).trim().replace(/。+$/, '') + '。';
-  return '答：' + txt;
+  let txt = fmtTpl(tpl, ctx).trim().replace(/。+$/, '');
+  if (s.rule.second_answer && s.result2)
+    txt += '。' + fmtTpl(s.rule.second_answer, ctx).trim().replace(/。+$/, '');
+  return '答：' + txt + '。';
 }
 function equationLines(s) {
   if (!s.rule.equation) return [];
@@ -746,6 +833,24 @@ function splitSubquestions(text) {
     const scene = text.slice(0, marks[0].index).trim(' \t\n；;，,。．:：');
     const good = segs.filter(x => x[1].length >= 3);
     if (good.length >= 2) return [scene, good];
+  }
+  // 「求…，再求…」这类省略主语的连续追问，先拆成两个独立问句
+  const mf = /[，,]\s*(?:再|又|然后)\s*求\s*([^？?。！!]{2,20})/.exec(text);
+  if (mf) {
+    const first = text.slice(0, mf.index).trim(' \t，,。．:：');
+    const noun = mf[1];
+    const um = /(厘米|分米|毫米|千米|米)/.exec(first);
+    const base = um ? um[1] : '厘米';
+    const umap = {周长:base, 直径:base, 半径:base,
+                  面积:(CONST.SQ_UNIT && CONST.SQ_UNIT[base]) || '平方' + base,
+                  表面积:(CONST.SQ_UNIT && CONST.SQ_UNIT[base]) || '平方' + base,
+                  体积:(CONST.CU_UNIT && CONST.CU_UNIT[base]) || '立方' + base};
+    const key = Object.keys(umap).find(k => noun.includes(k));
+    if (key && !/[？?]/.test(first)) {
+      const stem2 = first.replace(/？|\?/, '').replace(/[，,]?\s*(?:再|又|然后)?\s*求\s*(它的|这个|该)?\s*[^，,。？?]{1,10}$/, '');
+      return ['', [['（1）', first + '？'],
+                   ['（2）', stem2.trim('，, ') + `，它的${noun}是多少${umap[key]}？`]]];
+    }
   }
   const chunks = text.split(/[？?！!\n；;]+/).map(c => c.trim(' \t，,。．:：')).filter(Boolean);
   const qs = chunks.filter(c => c.length >= 6 && /多少|几|求|吗|够|是多少|几倍|几分之几/.test(c) && /\d/.test(c));
