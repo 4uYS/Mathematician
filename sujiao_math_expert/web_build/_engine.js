@@ -423,7 +423,7 @@ const ASK_RULES = [
   ['weight', /重多少|总重|共重|多少(?:千克|吨|公斤)/],
   ['circumference', /周长|走一圈|绕.*?一圈|栏杆|滚动|针尖/],
   ['semicircle_circumference', /半圆.*周长/],
-  ['both_parts', /各(?:多少|分得|是)|分别/],
+  ['both_parts', /各(?:有多少|有|多少|分得|是)|分别|各需|各要/],
   ['diff', /相差|多多少|少多少|贵多少|便宜多少/],
   ['larger', /较大的数|多的数|较大的量/],
   ['smaller', /较小的数|少的数|较小的量/],
@@ -489,6 +489,17 @@ function matchRuleWithTrace(text) {
       const z = String(slots.z);
       if (z.length === 2 && /^\d\d$/.test(z) && z[0] !== '0' && z[1] !== '0')
         slots.z = z[0] + '.' + z[1];
+    }
+    // 语义常量槽位（鸡2足、兔4足、三轮车3轮…）
+    if (rule.implied) {
+      for (const [key, assigns] of Object.entries(rule.implied)) {
+        if (!rx(key).test(text)) continue;
+        for (const item of String(assigns).split(';')) {
+          if (!item.includes('=')) continue;
+          const [k, v] = item.split('=');
+          if (!(k.trim() in slots)) slots[k.trim()] = v.trim();
+        }
+      }
     }
     const needed = [...String(rule.expr).matchAll(/\{(\w+)\}/g)].map(m => m[1]);
     const derived = new Set([...String(rule.prop_slots || '').matchAll(/(\w+)\s*=/g)].map(m => m[1]));
@@ -617,11 +628,17 @@ function engineSolve(text, policy) {
   const dec = !!rule.decimal || rule.number_format === 'decimal';
   let ar = applyResult(val, rule, policy);
   let result = ar.result, numeric = ar.numeric;
-  let result2 = null;
+  let result2 = null, result3 = null;
   if (rule.second_expr) {
     try {
       const v2 = evalNode(parseExpr(fmtTpl(rule.second_expr, vals)), policy);
       result2 = applyResult(v2, rule, policy).result;
+    } catch (_) {}
+  }
+  if (rule.third_expr) {
+    try {
+      const v3 = evalNode(parseExpr(fmtTpl(rule.third_expr, vals)), policy);
+      result3 = applyResult(v3, rule, policy).result;
     } catch (_) {}
   }
   let prop = null;
@@ -645,7 +662,7 @@ function engineSolve(text, policy) {
   let conv = null;
   if (rule.unit_scale && dv[2] !== null && dv[3] !== null &&
       ratText(dv[2]) !== ratText(dv[3])) conv = [String(slots[rule.unit_scale.split(':')[0]] || ''), unit];
-  return { problem: text, rule, slots, vals, ast, val, result, result2, unit, policy,
+  return { problem: text, rule, slots, vals, ast, val, result, result2, result3, unit, policy,
            numeric, dec, prop, conclusion, compareText, trace, conv };
 }
 
@@ -663,12 +680,15 @@ function pickVariant(variants, text, fallback) {
   return fallback;
 }
 function answerOf(s) {
-  const ctx = Object.assign({}, s.slots, { result: s.result, r2: s.result2 || '', unit: s.unit,
+  const ctx = Object.assign({}, s.slots, { result: s.result, r2: s.result2 || '',
+                                           r3: s.result3 || '', unit: s.unit,
                                            conclusion: s.conclusion || '' });
   const tpl = pickVariant(s.rule.answer_variants, s.problem, s.rule.answer);
   let txt = fmtTpl(tpl, ctx).trim().replace(/。+$/, '');
   if (s.rule.second_answer && s.result2)
     txt += '。' + fmtTpl(s.rule.second_answer, ctx).trim().replace(/。+$/, '');
+  if (s.rule.third_answer && s.result3)
+    txt += '。' + fmtTpl(s.rule.third_answer, ctx).trim().replace(/。+$/, '');
   return '答：' + txt + '。';
 }
 function equationLines(s) {
@@ -700,7 +720,7 @@ function stepPlan(s) {
                       .replace(/（/g, '(').replace(/）/g, ')');
       val = vFmt(evalNode(parseExpr(sym), s.policy), !!s.dec, s.policy);
     } catch (_) { val = text; }
-    if (i === items.length - 1) val = s.result;
+    if (i === items.length - 1 && !(s.rule.second_expr || s.rule.third_expr)) val = s.result;
     return [nm.trim(), text, val];
   });
 }
@@ -759,11 +779,16 @@ function render(s, mode, answerOnly, verify) {
     if (s.unit) out[out.length - 1] += `（${s.unit}）`;
     if (s.policy.use_approx_sign && s.numeric) out[out.length - 1] = out[out.length - 1].replace('= ', '≈ ', 1);
   }
-  if (s.result2 !== null && s.rule.second_expr) {
+  if (s.result2 !== null && s.rule.second_expr && !(mode === 'step' && stepPlan(s))) {
     out.push('');
     let e2 = '';
     try { e2 = display(parseExpr(fmtTpl(s.rule.second_expr, s.vals)), s.policy); } catch (_) {}
     out.push(`${e2} = ${s.result2}` + (s.unit ? `（${s.unit}）` : ''));
+  }
+  if (s.result3 !== null && s.rule.third_expr && !(mode === 'step' && stepPlan(s))) {
+    let e3 = '';
+    try { e3 = display(parseExpr(fmtTpl(s.rule.third_expr, s.vals)), s.policy); } catch (_) {}
+    out.push(`${e3} = ${s.result3}` + (s.unit ? `（${s.unit}）` : ''));
   }
   if (s.compareText) out.push(s.compareText + '。');
   out.push('', answerOf(s));

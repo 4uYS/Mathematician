@@ -15,9 +15,9 @@ function click(s) { $(s).dispatchEvent(new w.MouseEvent('click', { bubbles: true
 function setCheck(s, v) { $(s).checked = v; $(s).dispatchEvent(new w.Event('change', { bubbles: true })); }
 
 ck('WASM 引擎已实例化', !!w.SJ && w.SJ.wasmBytes === 720, w.SJ ? w.SJ.wasmBytes + ' B' : 'no SJ');
-ck('规则库 146 条', w.SJ && w.SJ.ruleCount === 146, w.SJ ? String(w.SJ.ruleCount) : '');
-ck('规则列表已渲染', d.querySelectorAll('#rules .rule-item').length === 146);
-ck('示例按钮已渲染', d.querySelectorAll('#examples .example').length === 8);
+ck('规则库 168 条', w.SJ && w.SJ.ruleCount === 168, w.SJ ? String(w.SJ.ruleCount) : '');
+ck('规则列表已渲染', d.querySelectorAll('#rules .rule-item').length === 168);
+ck('示例按钮已渲染', d.querySelectorAll('#examples .example').length === 11);
 ck('初始状态提示', /已加载/.test($('#status').textContent), $('#status').textContent);
 
 // ① 圆题保留 π
@@ -66,15 +66,15 @@ $('#mode').dispatchEvent(new w.Event('change', { bubbles: true }));
 $('#rsearch').value = '解比例';
 $('#rsearch').dispatchEvent(new w.Event('input', { bubbles: true }));
 const n = d.querySelectorAll('#rules .rule-item').length;
-ck('规则搜索过滤', n > 0 && n < 146, String(n));
+ck('规则搜索过滤', n > 0 && n < 168, String(n));
 $('#rsearch').value = '';
 $('#rsearch').dispatchEvent(new w.Event('input', { bubbles: true }));
 
-// ⑧ 一键自检（211 题）
+// ⑧ 一键自检（237 题）
 click('#selftest');
 const st = $('#status').textContent;
-ck('一键自检 211/211', /211\/211/.test(st) && /全部通过/.test(st), st);
-ck('自检报告含 WASM 字节', $('#out').textContent.includes('720 字节') && $('#out').textContent.includes('211 题'));
+ck('一键自检 237/237', /237\/237/.test(st) && /全部通过/.test(st), st);
+ck('自检报告含 WASM 字节', $('#out').textContent.includes('720 字节') && $('#out').textContent.includes('237 题'));
 
 
 // ⑤ 第五轮风险项：语义答句、单位换算、π舍入、数字格式、无数字追问
@@ -124,5 +124,19 @@ ck('第七轮 结果 12.56|16|3768', r7.result === '12.56|16|3768', r7.result);
 ck('第七轮 答句含三问', r7.answer.includes('（1）') && r7.answer.includes('（2）') && r7.answer.includes('（3）') && !r7.answer.includes('暂未覆盖'));
 ck('第七轮 无近似毛刺', !/\.0000000005/.test(o7));
 ck('第七轮 情景剥离', o7.includes('【情景处理】'));
+
+// ⑨ 第九轮复杂题：多人行程 / 鸡兔同笼变式 / 三所求量
+const q9 = '环形跑道一周400米，小明每秒跑6米，小华每秒跑4米，两人同时同地反向出发，多少秒后第一次相遇？';
+const r9 = w.SJ.solve(q9);
+ck('第九轮 环形相遇规则', r9.rule === 'circle_meet_opposite', r9.rule);
+ck('第九轮 环形相遇 40 秒', r9.result === '40' && r9.answer.includes('40秒'), r9.answer);
+const q9b = '甲乙丙三人同时从A地出发去B地，AB相距12千米，甲每小时6千米，乙每小时4千米，丙每小时3千米，三人各需多少小时到达？';
+$('#q').value = q9b; click('#go');
+const o9b = $('#out').textContent;
+ck('第九轮 三所求量答句', /甲需要2小时/.test(o9b) && /乙需要3小时/.test(o9b) && /丙需要4小时/.test(o9b));
+ck('第九轮 分步列式', o9b.includes('【解】') && o9b.includes('数量关系式'));
+const q9c = '鸡兔同笼，共有35个头，94只脚，鸡和兔各有多少只？';
+const r9c = w.SJ.solve(q9c);
+ck('第九轮 鸡兔同笼两量', r9c.answer.includes('12') && r9c.answer.includes('23'), r9c.answer);
 console.log('\n失败项：' + fail);
 process.exit(fail ? 1 : 0);

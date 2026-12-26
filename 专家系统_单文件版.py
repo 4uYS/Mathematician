@@ -21,7 +21,7 @@
 用法（把本文件单独放到任何目录都能运行）：
   python 专家系统_单文件版.py -q "一个圆的半径是3厘米，它的周长是多少厘米？"
   python 专家系统_单文件版.py -i                        # 交互模式
-  python 专家系统_单文件版.py --list                    # 查看 146 条规则
+  python 专家系统_单文件版.py --list                    # 查看 168 条规则
   python 专家系统_单文件版.py -q "题目" --answer-only   # 只输出答句
   python 专家系统_单文件版.py -q "题目" --step          # 分步列式
   python 专家系统_单文件版.py -q "题目" --equation      # 列方程解
@@ -35,6 +35,7 @@
   python 专家系统_单文件版.py --custom4                 # 24 道分小问式答题检测
   python 专家系统_单文件版.py --custom5                 # 24 道风险清单针对性检测
   python 专家系统_单文件版.py --custom8                 # 50 道人工独立编制题检测
+  python 专家系统_单文件版.py --custom9                 # 26 道复杂题检测
 
 在 Jupyter / Notebook / 手机 Python 运行器里直接点「运行」也能用：
   程序会自动忽略内核注入的 kernel-*.json 参数，然后用 input() 等待输入自定义题目；
@@ -345,6 +346,9 @@ class Rule:
     set_sentence: str | None = None   # 「解：设……为x」
     second_expr: str | None = None   # 需要求第二个量时（如和倍、按比例分配）
     second_answer: str | None = None
+    third_expr: str | None = None    # 复杂题的第三个所求量（多对象）
+    third_answer: str | None = None
+    implied: dict | None = None       # 语义常量槽位：{关键词正则: "槽位=值;槽位=值"}
     verify: str | None = None         # 验算模板
     grade: str = ""                  # 适配学段/册次
     formula: str | None = None       # 苏教版书写用的列式模板（与计算式分离）
@@ -503,6 +507,145 @@ def build_rules() -> list[Rule]:
           pattern=rf"圆锥\D{{0,30}}(?:半径|r)\D{{0,6}}(?P<r>{NUM})\D{{0,20}}(?:高|h)\D{{0,6}}(?P<h>{NUM})\D{{0,20}}体积",
           expr="pi*{r}**2*{h}/3", answer="这个圆锥的体积是{result}{unit}。",
           unit_kind="volume", **{k: v for k, v in circle_base.items() if k != "model" and k != "unit_kind"}),
+    ]
+
+    # ============ 第九轮：复杂题（多对象 / 多条件 / 多步中间量）============
+    # 设计原则：按「数量关系」归类，不按某道题的措辞造 pattern；
+    # 干扰条件也抽成槽位，使「题干条件必须用尽」的守卫仍然成立。
+    def X(**kw):
+        kw.setdefault("priority", 120)
+        return R(**kw)
+
+    # 两类对象的腿数/轮数等语义常量（题干用中文名称而非数字给出时注入槽位）
+    MIX_IMPLIED = {
+        r"三轮车": "a=3", r"小汽车|汽车": "b=4",
+        r"自行车|摩托车": "b=2", r"蜘蛛": "b=8", r"蜻蜓": "a=6",
+        r"鸡": "a=2", r"兔": "b=4",
+    }
+    rules += [
+        # ---------- 多人 / 多对象行程 ----------
+        X(id="circle_meet_opposite", name="环形跑道反向出发第一次相遇", grade="六上·解决问题的策略",
+          model="环形反向相遇：相遇时间 = 跑道一周长 ÷ (速度甲 + 速度乙)",
+          pattern=rf"(?:环形|跑道|操场)\D{{0,10}}(?:一周|周长|长)\D{{0,6}}(?P<L>{NUM})\s*米\D{{0,60}}(?P<v1>{NUM})\s*米\D{{0,30}}(?P<v2>{NUM})\s*米\D{{0,50}}(?:反向|背向|相反方向)",
+          expr="{L}/({v1}+{v2})", answer="经过{result}{unit}第一次相遇。",
+          steps="速度和:{v1}+{v2};相遇时间:{L}÷({v1}+{v2})"),
+        X(id="circle_chase_same", name="环形跑道同向出发第一次追上", grade="六上·解决问题的策略",
+          model="环形同向追及：追上时间 = 跑道一周长 ÷ (快速度 − 慢速度)",
+          pattern=rf"(?:环形|跑道|操场)\D{{0,10}}(?:一周|周长|长)\D{{0,6}}(?P<L>{NUM})\s*米\D{{0,60}}(?P<v1>{NUM})\s*米\D{{0,30}}(?P<v2>{NUM})\s*米\D{{0,50}}(?:同向|同一方向).{{0,40}}(?:追上|赶上)",
+          expr="{L}/({v1}-{v2})", answer="经过{result}{unit}第一次追上。",
+          steps="速度差:{v1}−{v2};追上时间:{L}÷({v1}−{v2})"),
+        X(id="multi_meet_distance", name="直线往返第二次相遇共行路程", grade="六上·解决问题的策略",
+          model="直线往返第 n 次相遇，两人共行 (2n−1) 个全程；第二次相遇共行 3 个全程（两车速度不影响共行路程）",
+          pattern=rf"(?:相距|两地相距)\D{{0,8}}(?P<S>{NUM})\s*千米\D{{0,60}}(?P<v1>{NUM})\s*千米\D{{0,30}}(?P<v2>{NUM})\s*千米\D{{0,60}}(?:第二次|第2次)相遇",
+          expr="{S}*3", answer="两人一共行了{result}{unit}。",
+          steps="第二次相遇共行全程数:2×2−1;共行路程:{S}×3"),
+        X(id="meet_delayed", name="一方先出发的相向相遇", grade="五下·解决问题的策略",
+          model="先出发者独行路程 = 速度甲 × 先出发时间；相遇时间 = (总路程 − 独行路程) ÷ 速度和",
+          pattern=rf"相距\D{{0,8}}(?P<S>{NUM})\s*千米\D{{0,60}}(?P<v1>{NUM})\s*千米\D{{0,30}}(?P<v2>{NUM})\s*千米\D{{0,40}}(?:先出发|先走|先行)\D{{0,4}}(?P<t>{NUM})\s*小时",
+          expr="({S}-{v1}*{t})/({v1}+{v2})", answer="乙出发后{result}{unit}两车相遇。",
+          steps="先出发独行:{v1}×{t};剩余路程:{S}−{v1}×{t};速度和:{v1}+{v2};相遇时间:({S}−{v1}×{t})÷({v1}+{v2})"),
+        X(id="meet_midpoint_gap", name="相遇点与两地中点的距离", grade="六上·解决问题的策略",
+          model="相遇点距中点 = 总路程 × (快速度 − 慢速度) ÷ [2 × (速度和)]",
+          pattern=rf"相距\D{{0,8}}(?P<S>{NUM})\s*千米\D{{0,60}}(?P<v1>{NUM})\s*千米\D{{0,30}}(?P<v2>{NUM})\s*千米\D{{0,60}}(?:相遇点|距.{0,8}中点)",
+          expr="{S}*({v1}-{v2})/(2*({v1}+{v2}))", answer="相遇点距两地中点{result}{unit}。",
+          steps="相遇时间:{S}÷({v1}+{v2});快者所行:{S}÷({v1}+{v2})×{v1};距中点:{S}÷({v1}+{v2})×{v1}−{S}÷2"),
+        X(id="chase_headstart", name="先行一段后追及", grade="五下·解决问题的策略",
+          model="追及时间 = 先行者速度 × 先行时间 ÷ (追者速度 − 先行者速度)",
+          pattern=rf"(?P<v1>{NUM})\s*米\D{{0,20}}(?:先走|先行|先出发)\D{{0,4}}(?P<t>{NUM})\s*分钟\D{{0,30}}(?P<v2>{NUM})\s*米\D{{0,40}}(?:追上|赶上|去追)",
+          expr="{v1}*{t}/({v2}-{v1})", answer="哥哥{result}{unit}后追上弟弟。",
+          steps="先行路程:{v1}×{t};速度差:{v2}−{v1};追及时间:{v1}×{t}÷({v2}−{v1})"),
+        X(id="train_bridge", name="火车过桥（车头上桥到车尾离桥）", grade="四下·解决问题的策略",
+          model="全车通过路程 = 桥长 + 车长；时间 = (桥长 + 车长) ÷ 速度",
+          pattern=rf"火车长\D{{0,4}}(?P<L1>{NUM})\s*米\D{{0,30}}(?:每秒|速度)\D{{0,4}}(?P<v>{NUM})\s*米\D{{0,40}}长\D{{0,4}}(?P<L2>{NUM})\s*米",
+          expr="({L1}+{L2})/{v}", answer="共需{result}{unit}。",
+          steps="全车通过路程:{L1}+{L2};所需时间:({L1}+{L2})÷{v}"),
+        X(id="boat_downstream", name="顺水行船求时间", grade="五下·解决问题的策略",
+          model="顺水速度 = 船在静水中速度 + 水速；时间 = 路程 ÷ 顺水速度",
+          pattern=rf"(?:静水|船速)\D{{0,10}}(?P<vb>{NUM})\s*千米\D{{0,20}}(?:水流|水速)\D{{0,10}}(?P<vw>{NUM})\s*千米\D{{0,20}}顺水\D{{0,6}}(?P<S>{NUM})\s*千米",
+          expr="{S}/({vb}+{vw})", answer="顺水行需要{result}{unit}。", exclude="逆水",
+          steps="顺水速度:{vb}+{vw};所需时间:{S}÷({vb}+{vw})"),
+        X(id="boat_upstream", name="逆水行船求时间", grade="五下·解决问题的策略",
+          model="逆水速度 = 船在静水中速度 − 水速；时间 = 路程 ÷ 逆水速度",
+          pattern=rf"(?:静水|船速)\D{{0,10}}(?P<vb>{NUM})\s*千米\D{{0,20}}(?:水流|水速)\D{{0,10}}(?P<vw>{NUM})\s*千米\D{{0,20}}逆水\D{{0,6}}(?P<S>{NUM})\s*千米",
+          expr="{S}/({vb}-{vw})", answer="逆水行需要{result}{unit}。", exclude="顺水",
+          steps="逆水速度:{vb}−{vw};所需时间:{S}÷({vb}−{vw})"),
+        X(id="round_trip_avg_speed", name="原路往返的平均速度", grade="六上·比和比例",
+          model="往返平均速度 = 2 × 去时速度 × 回时速度 ÷ (去时速度 + 回时速度)（调和平均，不是算术平均）",
+          pattern=rf"上山\D{{0,8}}(?P<v1>{NUM})\s*米\D{{0,20}}下山\D{{0,8}}(?P<v2>{NUM})\s*米\D{{0,40}}(?:平均速度|往返)",
+          expr="2*{v1}*{v2}/({v1}+{v2})", answer="往返平均速度是每分钟{result}米。", no_unit=True,
+          steps="速度和:{v1}+{v2};平均速度:2×{v1}×{v2}÷({v1}+{v2})"),
+        X(id="three_travelers_time", name="三人同路程各自所需时间（三个所求量）", grade="四下·解决问题的策略",
+          model="每人的时间 = 路程 ÷ 各自速度",
+          pattern=rf"(?:相距|AB相距)\D{{0,8}}(?P<S>{NUM})\s*千米\D{{0,30}}(?P<v1>{NUM})\s*千米\D{{0,20}}(?P<v2>{NUM})\s*千米\D{{0,20}}(?P<v3>{NUM})\s*千米\D{{0,40}}(?:各需|各要|分别)",
+          expr="{S}/{v1}", second_expr="{S}/{v2}", third_expr="{S}/{v3}",
+          answer="甲需要{result}{unit}到达。", second_answer="乙需要{r2}{unit}到达。",
+          third_answer="丙需要{r3}{unit}到达。",
+          steps="甲的时间:{S}÷{v1};乙的时间:{S}÷{v2};丙的时间:{S}÷{v3}"),
+        X(id="meet_before_gap", name="相向而行未相遇前相距某距离", grade="五下·解决问题的策略",
+          model="已行路程 = 总路程 − 还相距的路程；时间 = 已行路程 ÷ 速度和",
+          pattern=rf"(?P<v1>{NUM})\s*千米\D{{0,20}}(?P<v2>{NUM})\s*千米\D{{0,30}}相距\D{{0,4}}(?P<S>{NUM})\s*千米\D{{0,40}}相距\D{{0,4}}(?P<d>{NUM})\s*千米",
+          expr="({S}-{d})/({v1}+{v2})", answer="经过{result}{unit}两车相距{d}千米。",
+          steps="已行路程:{S}−{d};速度和:{v1}+{v2};所需时间:({S}−{d})÷({v1}+{v2})"),
+
+        # ---------- 二元混合模型（鸡兔同笼族，按数量关系统一）----------
+        X(id="mix_implied_units", name="两类对象按每份量混合（腿数/轮数由名称给出）", grade="六上·解决问题的策略",
+          model="假设全按每份 a 算；所求份数 = (总量 − a × 总份数) ÷ (b − a)，另一类 = 总份数 − 所求份数",
+          pattern=rf"(?:三轮车|小汽车|汽车|自行车|摩托车|蜘蛛|蜻蜓|鸡|兔)\D{{0,30}}(?:共|一共)\D{{0,6}}(?P<n>{NUM})\s*(?:辆|只|个)\D{{0,30}}(?:(?:共|一共)\D{{0,8}}(?:轮子|腿|脚)\D{{0,8}}|(?:轮子|腿|脚)\D{{0,8}}(?:一共|共|有)\D{{0,8}})(?P<T>{NUM})",
+          expr="({T}-{a}*{n})/({b}-{a})", second_expr="{n}-({T}-{a}*{n})/({b}-{a})",
+          implied=MIX_IMPLIED,
+          answer="按每份 {b} 的有{result}{unit}，按每份 {a} 的有{r2}{unit}。",
+          steps="假设全按 {a} 算:{a}×{n};总量差:{T}−{a}×{n};每份差:{b}−{a};所求份数:({T}−{a}×{n})÷({b}−{a})"),
+        X(id="mix_price_two", name="两种单价/面值混合求各几", grade="六上·解决问题的策略",
+          model="所求份数 = (总钱数 − 低价 × 总份数) ÷ (高价 − 低价)",
+          pattern=rf"(?P<a>{NUM})\s*元\D{{0,6}}(?:和|与)\D{{0,4}}(?P<b>{NUM})\s*元\D{{0,20}}(?:共|一共)\D{{0,4}}(?P<n>{NUM})\s*(?:本|张|个|支|件)\D{{0,20}}(?:共|一共|花)\D{{0,6}}(?P<T>{NUM})\s*元",
+          expr="({T}-{a}*{n})/({b}-{a})", second_expr="{n}-({T}-{a}*{n})/({b}-{a})",
+          answer="每份 {b} 元的有{result}{unit}，每份 {a} 元的有{r2}{unit}。",
+          steps="假设全按 {a} 元算:{a}×{n};差额:{T}−{a}×{n};每份差:{b}−{a};所求份数:({T}−{a}×{n})÷({b}−{a})"),
+        X(id="mix_score_deduct", name="答对得分答错扣分求答对数", grade="六上·解决问题的策略",
+          model="假设全答错应扣 b × 总题数；答对数 = (实得分 + b × 总题数) ÷ (答对得分 + 答错扣分)",
+          pattern=rf"(?:共|一共)\D{{0,4}}(?P<n>{NUM})\s*题\D{{0,30}}(?:答对|做对)\D{{0,8}}(?:得|加)\D{{0,4}}(?P<a>{NUM})\s*分\D{{0,30}}(?:答错|做错)\D{{0,8}}(?:扣|减)\D{{0,4}}(?P<b>{NUM})\s*分\D{{0,40}}得\D{{0,4}}(?P<T>{NUM})\s*分",
+          expr="({T}+{b}*{n})/({a}+{b})", answer="他答对了{result}{unit}。",
+          steps="全答错的得分:−{b}×{n};与实得分的差:{T}+{b}×{n};每题分差:{a}+{b};答对题数:({T}+{b}×{n})÷({a}+{b})"),
+        X(id="mix_damage_fee", name="搬运损坏赔偿求损坏数（角与元换算）", grade="六上·解决问题的策略",
+          model="损坏数 = (每只运费 × 总数 ÷ 10 − 实得运费) ÷ [(每只运费 + 每只赔偿) ÷ 10]",
+          pattern=rf"(?P<n>{NUM})\s*只\D{{0,30}}(?:运费|每只)\D{{0,6}}(?P<a>{NUM})\s*角\D{{0,40}}(?:赔|损坏)\D{{0,10}}(?P<b>{NUM})\s*角\D{{0,40}}(?:共得|得了|得到)\D{{0,8}}(?P<T>{NUM})\s*元",
+          expr="({a}*{n}/10-{T})/(({a}+{b})/10)", answer="损坏了{result}{unit}。",
+          steps="全完好应得(元):{a}×{n}÷10;少得(元):{a}×{n}÷10−{T};每损坏一只少得(元):({a}+{b})÷10;损坏数:({a}×{n}÷10−{T})÷(({a}+{b})÷10)"),
+        X(id="mix_daily_work", name="晴雨两类日产量混合求天数", grade="六上·解决问题的策略",
+          model="所求天数 = (总产量 − 低日产量 × 总天数) ÷ (高日产量 − 低日产量)",
+          pattern=rf"(?:晴天|雨天)\D{{0,8}}(?:采|做|生产)\D{{0,4}}(?P<a>{NUM})\s*(?:个|千克|吨)\D{{0,20}}(?:晴天|雨天)\D{{0,8}}(?:采|做|生产)\D{{0,4}}(?P<b>{NUM})\s*(?:个|千克|吨)\D{{0,20}}(?:一连|共|一共)\D{{0,4}}(?P<n>{NUM})\s*(?:天|次)\D{{0,20}}(?:共|一共)\D{{0,6}}(?P<T>{NUM})",
+          expr="({T}-{b}*{n})/({a}-{b})", answer="{result}{unit}是晴天。",
+          steps="假设全是低产量:{b}×{n};差额:{T}−{b}×{n};每天差:{a}−{b};所求天数:({T}−{b}×{n})÷({a}−{b})"),
+        X(id="mix_count_diff", name="两类数量相差若干求各几", grade="六上·解决问题的策略",
+          model="设较少量为 x，较多量为 x + 相差数；由总脚数列式：较少量 = (总脚数 − 4 × 相差数) ÷ 6",
+          pattern=rf"(?:兔|鸡)\D{{0,6}}比\D{{0,6}}(?:兔|鸡)\D{{0,4}}多\D{{0,4}}(?P<d>{NUM})\s*(?:只|个)\D{{0,20}}(?:共|一共)\D{{0,6}}(?:脚|腿)\D{{0,4}}(?P<T>{NUM})",
+          expr="({T}-4*{d})/6", second_expr="({T}-4*{d})/6+{d}",
+          answer="鸡有{result}{unit}，兔有{r2}{unit}。",
+          steps="多出的兔的脚:4×{d};剩下的脚:{T}−4×{d};一组鸡兔的脚:2+4;鸡的只数:({T}−4×{d})÷(2+4)"),
+
+        # ---------- 多对象工程 / 分配 / 植树 ----------
+        X(id="work_three", name="三人合作完成工程", grade="六上·比和比例",
+          model="合作时间 = 1 ÷ (甲效率 + 乙效率 + 丙效率)",
+          pattern=rf"(?:甲|第一)\D{{0,10}}(?:单独|独做)\D{{0,4}}(?P<a>{NUM})\s*天\D{{0,20}}(?:乙|第二)\D{{0,10}}(?:单独|独做)\D{{0,4}}(?P<b>{NUM})\s*天\D{{0,20}}(?:丙|第三)\D{{0,10}}(?:单独|独做)\D{{0,4}}(?P<c>{NUM})\s*天\D{{0,40}}(?:合作|合做|一起)",
+          expr="1/(1/{a}+1/{b}+1/{c})", answer="三人合作{result}{unit}完成。",
+          steps="三人效率和:1÷{a}+1÷{b}+1÷{c};合作时间:1÷(1÷{a}+1÷{b}+1÷{c})"),
+        X(id="transport_two", name="两车同时运货求次数", grade="六上·比和比例",
+          model="同时运次数 = 1 ÷ (甲每次运的分率 + 乙每次运的分率)",
+          pattern=rf"(?P<a>{NUM})\s*次\D{{0,30}}(?P<b>{NUM})\s*次\D{{0,30}}(?:同时运|一起运|合作|合运)",
+          expr="1/(1/{a}+1/{b})", answer="两车同时运{result}{unit}运完。"),
+        X(id="three_share_relation", name="三人按相差与倍数关系分配（三个所求量）", grade="六上·解决问题的策略",
+          model="以中间量为标准：标准量 = (总量 − 相差数) ÷ (倍数 + 2)；较大量 = 标准量 + 相差数；倍数量 = 标准量 × 倍数",
+          pattern=rf"(?:共有|一共)\D{{0,8}}(?P<T>{NUM})\s*(?:张|本|元|个)\D{{0,30}}比\D{{0,10}}多\D{{0,4}}(?P<d>{NUM})\s*(?:张|本|元|个)\D{{0,30}}(?:是|等于)\D{{0,10}}(?:的)?\D{{0,4}}(?P<k>{NUM})\s*倍",
+          expr="({T}-{d})/({k}+2)", second_expr="({T}-{d})/({k}+2)+{d}",
+          third_expr="({T}-{d})/({k}+2)*{k}",
+          answer="标准量是{result}{unit}。", second_answer="较多的是{r2}{unit}。",
+          third_answer="倍数量是{r3}{unit}。",
+          steps="去掉相差数后的总量:{T}−{d};总份数:{k}+2;标准量:({T}−{d})÷({k}+2)"),
+        X(id="planting_two_sides", name="道路两边两端都栽的植树问题", grade="四上·解决问题的策略",
+          model="一边的棵数 = 全长 ÷ 间隔长 + 1；两边共栽 = (全长 ÷ 间隔长 + 1) × 2",
+          pattern=rf"长\D{{0,4}}(?P<L>{NUM})\s*米\D{{0,20}}在两边\D{{0,20}}每隔\D{{0,4}}(?P<d>{NUM})\s*米\D{{0,30}}(?:两端都栽|两端都种)",
+          expr="({L}/{d}+1)*2", answer="一共要栽{result}{unit}。", unit="棵",
+          steps="一边的间隔数:{L}÷{d};一边的棵数:{L}÷{d}+1;两边的棵数:({L}÷{d}+1)×2"),
     ]
 
     # ============ 第八轮：通用题型（真实教材表述，按数量关系归类）============
@@ -1236,6 +1379,7 @@ class Solution:
     prop_note: str | None = None         # 教材口径说明
     match_trace: list | None = None       # 规则命中槽位 / 数字使用记录
     convert_info: tuple | None = None     # (源单位, 目标单位, 换算说明)
+    result3: str | None = None            # 复杂题的第三个所求量
 
 
 # ---------------------------------------------------------------------------
@@ -1348,7 +1492,7 @@ ASK_RULES = [
     ("weight", r"重多少|总重|共重|多少(?:千克|吨|公斤)"),
     ("circumference", r"周长|走一圈|绕.*?一圈|栏杆|滚动|针尖"),
     ("semicircle_circumference", r"半圆.*周长"),
-    ("both_parts", r"各(?:多少|分得|是)|分别"),
+    ("both_parts", r"各(?:有多少|有|多少|分得|是)|分别|各需|各要"),
     ("diff", r"相差|多多少|少多少|贵多少|便宜多少"),
     ("larger", r"较大的数|多的数|较大的量"),
     ("smaller", r"较小的数|少的数|较小的量"),
@@ -1497,6 +1641,17 @@ class InferenceEngine:
                 z = str(slots["z"])
                 if len(z) == 2 and z.isdigit() and z[0] != "0" and z[1] != "0":
                     slots["z"] = f"{z[0]}.{z[1]}"
+            # 语义常量槽位：题干出现「鸡」「兔」「三轮车」等词时注入腿数/轮数，
+            # 让通用二元混合模型不必为每种对象单写一条规则
+            if rule.implied:
+                for key, assigns in rule.implied.items():
+                    if not re.search(key, text):
+                        continue
+                    for item in str(assigns).split(";"):
+                        if "=" not in item:
+                            continue
+                        k, v = item.split("=", 1)
+                        slots.setdefault(k.strip(), v.strip())
             needed = set(re.findall(r"\{(\w+)\}", rule.expr))
             derived = set(re.findall(r"(\w+)\s*=", rule.prop_slots or ""))
             derived |= {"unit_mul", "unit_div"}
@@ -1595,7 +1750,7 @@ class InferenceEngine:
                 lambda e: sp.Float(float(e), 12))
         result = fmt(expr_out)
 
-        result2 = None
+        result2 = result3 = None
         if rule.second_expr:
             e2 = build(rule.second_expr)
             e2_out, _ = pp.apply(e2) if rule.pi_related else (simplify(e2), False)
@@ -1604,6 +1759,14 @@ class InferenceEngine:
                     lambda e: e.is_Rational and not e.is_Integer,
                     lambda e: sp.Float(float(e), 12))
             result2 = fmt(e2_out)
+        if rule.third_expr:
+            e3 = build(rule.third_expr)
+            e3_out, _ = pp.apply(e3) if rule.pi_related else (simplify(e3), False)
+            if dec:
+                e3_out = e3_out.replace(
+                    lambda e: e.is_Rational and not e.is_Integer,
+                    lambda e: sp.Float(float(e), 12))
+            result3 = fmt(e3_out)
 
         prop_lines = prop_check = prop_note = None
         if rule.proportion:
@@ -1630,7 +1793,7 @@ class InferenceEngine:
         return Solution(text, rule, slots, expr_out, raw_expr, result, result2, unit, pp,
                         numeric, conclusion=conclusion, compare_text=compare_text,
                         prop_lines=prop_lines, prop_check=prop_check, prop_note=prop_note,
-                        match_trace=trace, convert_info=conv)
+                        match_trace=trace, convert_info=conv, result3=result3)
 
 
 # ---------------------------------------------------------------------------
@@ -1693,6 +1856,11 @@ def stepwise(expr) -> list[str]:
         s = fmt(e)
         if s == chain[-1]:
             break
+        # 由「÷整数」化简出的倒数系数会显示成「×0.1 / ×0.5」，
+        # 苏教版递等式不这样写；跳过该中间行，继续算到下一步
+        if ("×" in s and re.search(r"×\d*\.\d", s)
+                and "÷" in chain[-1] and "×" not in chain[-1]):
+            continue
         chain.append(s)
     return chain
 
@@ -1720,7 +1888,9 @@ def step_plan(s):
             val = fmt(simplify(e))
         except Exception:
             val = s.result if i == len(s.rule.steps.split(";")) - 1 else ex
-        if i == len(s.rule.steps.split(";")) - 1:
+        # 只有单一所求量时，最后一步才用主结果兜底；
+        # 有 second/third 的复杂题每步是独立中间量，必须各用自己的值
+        if i == len(s.rule.steps.split(";")) - 1 and not (s.rule.second_expr or s.rule.third_expr):
             val = s.result
         out.append((nm.strip(), ex.format(**s.slots), val))
     return out
@@ -1734,11 +1904,13 @@ class SuJiaoRenderer:
     def _answer(self, s: Solution) -> str:
         tpl = pick_variant(s.rule.answer_variants, s.problem, s.rule.answer)
         ctx = {k: str(v) for k, v in s.slots.items()}
-        ctx.update(result=s.result, r2=s.result2 or "", unit=s.unit,
-                   conclusion=s.conclusion or "")
+        ctx.update(result=s.result, r2=s.result2 or "", r3=s.result3 or "",
+                   unit=s.unit, conclusion=s.conclusion or "")
         txt = tpl.format(**ctx)
         if s.rule.second_answer and s.result2:
             txt += s.rule.second_answer.format(**ctx)
+        if s.rule.third_answer and s.result3:
+            txt += s.rule.third_answer.format(**ctx)
         # 答句规范化：答、冒号、句号收尾
         txt = txt.strip().rstrip("。") + "。"
         return "答：" + txt
@@ -1849,12 +2021,18 @@ class SuJiaoRenderer:
             if s.pi_policy.use_approx_sign and s.numeric:
                 out[-1] = out[-1].replace("= ", "≈ ", 1)
 
-        if s.result2 is not None and s.rule.second_expr:
+        if (s.result2 is not None and s.rule.second_expr
+                and not (mode == "step" and step_plan(s))):
             out.append("")
             vals2 = {k: to_number(v) for k, v in s.slots.items()}
             e2 = parse_expr(s.rule.second_expr.format(**vals2), evaluate=False,
                             local_dict={"pi": PI})
             out.append(f"{fmt(e2)} = {s.result2}" + (f"（{s.unit}）" if s.unit else ""))
+        if (s.result3 is not None and s.rule.third_expr
+                and not (mode == "step" and step_plan(s))):
+            e3 = parse_expr(s.rule.third_expr.format(**vals2), evaluate=False,
+                            local_dict={"pi": PI})
+            out.append(f"{fmt(e3)} = {s.result3}" + (f"（{s.unit}）" if s.unit else ""))
 
         if s.compare_text:
             out.append(s.compare_text + "。")
@@ -2777,7 +2955,29 @@ def run_custom4_detect(verbose=False, report=None):
 
 CUSTOM5_JSON = '{\n "meta": {\n  "title": "第五轮风险清单针对性检测集",\n  "note": "按用户二~四部分的负例/错配、单位换算、π舍入、数字格式、多小问、规则命中建议构造；expect 为人工核算结果，None 表示应诚实拒绝；multi 表示分小问逐问结果用 | 分隔。 第23题为分小问共享情景反推比例尺的 bug 回归。 第24题为圆锥形谷堆三小问共享情景的 bug 回归。",\n  "total": 24\n },\n "questions": [\n  {\n   "id": 1,\n   "category": "差-比多多少",\n   "question": "5 比 3 多多少？",\n   "expect": "2",\n   "unit": "",\n   "must": [\n    "相差"\n   ],\n   "forbid": [\n    "还剩"\n   ],\n   "multi": false\n  },\n  {\n   "id": 2,\n   "category": "差-比少多少",\n   "question": "5 比 3 少多少？",\n   "expect": "2",\n   "unit": "",\n   "must": [\n    "相差"\n   ],\n   "forbid": [\n    "还剩"\n   ],\n   "multi": false\n  },\n  {\n   "id": 3,\n   "category": "求较小",\n   "question": "小明有15张邮票，小华比小明少5张，小华有多少张？",\n   "expect": "10",\n   "unit": "",\n   "must": [],\n   "forbid": [\n    "还剩"\n   ],\n   "multi": false\n  },\n  {\n   "id": 4,\n   "category": "求较大",\n   "question": "小明有15张邮票，小华比小明多5张，小华有多少张？",\n   "expect": "20",\n   "unit": "",\n   "must": [],\n   "forbid": [\n    "还剩"\n   ],\n   "multi": false\n  },\n  {\n   "id": 5,\n   "category": "反向比多",\n   "question": "果园里有梨树120棵，比桃树多30棵，桃树有多少棵？",\n   "expect": "90",\n   "unit": "",\n   "must": [],\n   "forbid": [\n    "还剩"\n   ],\n   "multi": false\n  },\n  {\n   "id": 6,\n   "category": "跨句负例",\n   "question": "果园里有梨树120棵。桃树比梨树多30棵。另一块地有苹果树45棵，梨树有多少棵？",\n   "expect": "None",\n   "unit": "",\n   "must": [],\n   "forbid": [],\n   "multi": false\n  },\n  {\n   "id": 7,\n   "category": "百分率负例",\n   "question": "先涨价25%再减少20%，现价是原价的百分之几？",\n   "expect": "100",\n   "unit": "",\n   "must": [],\n   "forbid": [],\n   "multi": false\n  },\n  {\n   "id": 8,\n   "category": "单位换算-米到厘米",\n   "question": "大楼高60米，模型高度与实际高度的比是1:100，模型高多少厘米？",\n   "expect": "60",\n   "unit": "厘米",\n   "must": [],\n   "forbid": [],\n   "multi": false\n  },\n  {\n   "id": 9,\n   "category": "单位换算-千米到厘米",\n   "question": "比例尺1:1000，实际距离2千米，图上距离多少厘米？",\n   "expect": "200",\n   "unit": "厘米",\n   "must": [],\n   "forbid": [],\n   "multi": false\n  },\n  {\n   "id": 10,\n   "category": "单位换算-米到厘米",\n   "question": "比例尺1:1000，实际距离50米，图上距离多少厘米？",\n   "expect": "5",\n   "unit": "厘米",\n   "must": [],\n   "forbid": [],\n   "multi": false\n  },\n  {\n   "id": 11,\n   "category": "问第二部分-消毒液",\n   "question": "学校配制消毒液，消毒水和水的比是1:10，要配制1100毫升，需要水多少毫升？",\n   "expect": "1000",\n   "unit": "毫升",\n   "must": [\n    "需要水"\n   ],\n   "forbid": [],\n   "multi": false\n  },\n  {\n   "id": 12,\n   "category": "问第二部分-女生",\n   "question": "某班男生和女生人数比是4:5，全班45人，女生有多少人？",\n   "expect": "25",\n   "unit": "人",\n   "must": [\n    "女生"\n   ],\n   "forbid": [],\n   "multi": false\n  },\n  {\n   "id": 13,\n   "category": "问第二部分-二班",\n   "question": "把60本书按2:3分配给两个班，二班分得多少本？",\n   "expect": "36",\n   "unit": "本",\n   "must": [\n    "二班"\n   ],\n   "forbid": [],\n   "multi": false\n  },\n  {\n   "id": 14,\n   "category": "π等于3.14",\n   "question": "一个圆的半径是1厘米，π=3.14，它的面积是多少平方厘米？",\n   "expect": "3.14",\n   "unit": "平方厘米",\n   "must": [],\n   "forbid": [\n    "保留 π"\n   ],\n   "multi": false\n  },\n  {\n   "id": 15,\n   "category": "圆周率是3.14",\n   "question": "一个圆的半径是1厘米，圆周率是3.14，它的面积是多少平方厘米？",\n   "expect": "3.14",\n   "unit": "平方厘米",\n   "must": [],\n   "forbid": [\n    "保留 π"\n   ],\n   "multi": false\n  },\n  {\n   "id": 16,\n   "category": "精确到十分位",\n   "question": "一个圆的直径是2厘米，π取3.14，精确到十分位，它的面积是多少平方厘米？",\n   "expect": "3.1",\n   "unit": "平方厘米",\n   "must": [],\n   "forbid": [\n    "保留 π"\n   ],\n   "multi": false\n  },\n  {\n   "id": 17,\n   "category": "利息小数",\n   "question": "小明把5000元存入银行，年利率2.75%，存3年，到期可得利息多少元？",\n   "expect": "412.5",\n   "unit": "元",\n   "must": [],\n   "forbid": [\n    "/"\n   ],\n   "multi": false\n  },\n  {\n   "id": 18,\n   "category": "往返小数",\n   "question": "一辆货车从甲地到乙地每小时行60千米，行了3小时，返回时每小时行80千米，返回需要几小时？",\n   "expect": "2.25",\n   "unit": "小时",\n   "must": [],\n   "forbid": [\n    "/"\n   ],\n   "multi": false\n  },\n  {\n   "id": 19,\n   "category": "行程小数",\n   "question": "甲乙两地相距150千米，一辆汽车每小时行60千米，几小时可以到达？",\n   "expect": "2.5",\n   "unit": "小时",\n   "must": [],\n   "forbid": [\n    "/"\n   ],\n   "multi": false\n  },\n  {\n   "id": 20,\n   "category": "无数字追问",\n   "question": "一个圆半径3厘米，求周长？面积？",\n   "expect": "6π|9π",\n   "unit": "厘米|平方厘米",\n   "must": [\n    "（1）",\n    "（2）"\n   ],\n   "forbid": [],\n   "multi": true\n  },\n  {\n   "id": 21,\n   "category": "共享情景数字",\n   "question": "（1）3支钢笔12元，照这样计算，买8支钢笔需要多少元？（2）埃菲尔铁塔高320米，模型高度与原塔高度的比是1:10，模型高多少米？",\n   "expect": "32|32",\n   "unit": "元|米",\n   "must": [\n    "（1）",\n    "（2）"\n   ],\n   "forbid": [],\n   "multi": true\n  },\n  {\n   "id": 22,\n   "category": "分步列式-圆",\n   "question": "一个圆的直径是6厘米，它的面积是多少平方厘米？",\n   "expect": "9π",\n   "unit": "平方厘米",\n   "must": [],\n   "forbid": [],\n   "multi": false\n  },\n  {\n   "id": 23,\n   "category": "共享情景反推比例尺分小问",\n   "question": "港珠澳大桥全长约55千米。学校科技节制作“超级工程”展板，小红在展板上把港珠澳大桥画成一条长22厘米的线段。（1）小红画的这幅图的比例尺是多少？（2）展板上量得某段连接线长6厘米，这段连接线的实际长度是多少千米？",\n   "expect": "250000|15",\n   "unit": "|千米",\n   "must": [\n    "（1）",\n    "（2）",\n    "1∶250000",\n    "15千米"\n   ],\n   "forbid": [\n    "暂未覆盖"\n   ],\n   "multi": true\n  },\n  {\n   "id": 24,\n   "category": "圆锥谷堆三小问共享情景",\n   "question": "秋天到了，小明家收割了一堆稻谷，堆成了一个近似圆锥形。爸爸用卷尺量了量，这堆稻谷的底面周长是 12.56 米，高是 1.5 米。（1）这堆稻谷的占地面积是多少平方米？（2）如果要在稻谷堆的表面盖上一层防雨布（底面不盖），至少需要多少平方米的防雨布？（得数保留整数）（3）如果每立方米稻谷重 600 千克，这堆稻谷大约重多少千克？",\n   "expect": "12.56|16|3768",\n   "unit": "平方米|平方米|千克",\n   "must": [\n    "（1）",\n    "（2）",\n    "（3）",\n    "12.56",\n    "16",\n    "3768",\n    "平方米",\n    "千克"\n   ],\n   "forbid": [\n    "暂未覆盖"\n   ],\n   "multi": true\n  }\n ]\n}'
 CUSTOM8_JSON = '{\n "meta": {\n  "title": "第八轮人工独立编制应用题（50题）",\n  "total": 50,\n  "note": "题干按苏教版各册真实课文表述与生活口语书写，不参考任何 pattern/槽位/expr；含多余数字、背景铺垫、倒装、单位混用、省略主语、跨小问依赖与 π 近似要求。答案由人工独立核算。"\n },\n "questions": [\n  {\n   "id": 1,\n   "tag": "A1",\n   "category": "A",\n   "question": "盘子里有7个草莓，小明吃掉2个，妈妈又放进5个，现在盘子里有几个草莓？",\n   "expect": "10",\n   "note": "人工独立编制并核算，不参考规则库措辞"\n  },\n  {\n   "id": 2,\n   "tag": "A2",\n   "category": "A",\n   "question": "一(1)班排队，小红前面有4人，后面有6人，这一队一共多少人？",\n   "expect": "11",\n   "note": "人工独立编制并核算，不参考规则库措辞"\n  },\n  {\n   "id": 3,\n   "tag": "A3",\n   "category": "A",\n   "question": "一根彩带长18米，第一次用去5米，第二次用去4米，还剩多少米？",\n   "expect": "9",\n   "note": "人工独立编制并核算，不参考规则库措辞"\n  },\n  {\n   "id": 4,\n   "tag": "A4",\n   "category": "A",\n   "question": "每盒装6支铅笔，4盒一共多少支？",\n   "expect": "24",\n   "note": "人工独立编制并核算，不参考规则库措辞"\n  },\n  {\n   "id": 5,\n   "tag": "A5",\n   "category": "A",\n   "question": "24个同学做操，每排站6人，可以站几排？",\n   "expect": "4",\n   "note": "人工独立编制并核算，不参考规则库措辞"\n  },\n  {\n   "id": 6,\n   "tag": "A6",\n   "category": "A",\n   "question": "妈妈买了3袋苹果，每袋8个，吃了5个，还剩几个？",\n   "expect": "19",\n   "note": "人工独立编制并核算，不参考规则库措辞"\n  },\n  {\n   "id": 7,\n   "tag": "A7",\n   "category": "A",\n   "question": "小明有15张邮票，小红比他多7张，两人一共有多少张？",\n   "expect": "37",\n   "note": "人工独立编制并核算，不参考规则库措辞"\n  },\n  {\n   "id": 8,\n   "tag": "A8",\n   "category": "A",\n   "question": "书架上层有32本，下层比上层少9本，两层共多少本？",\n   "expect": "55",\n   "note": "人工独立编制并核算，不参考规则库措辞"\n  },\n  {\n   "id": 9,\n   "tag": "A9",\n   "category": "A",\n   "question": "一支铅笔2元，一块橡皮3元，买4支铅笔和2块橡皮共多少元？",\n   "expect": "14",\n   "note": "人工独立编制并核算，不参考规则库措辞"\n  },\n  {\n   "id": 10,\n   "tag": "A10",\n   "category": "A",\n   "question": "学校买来60本笔记本，发给8个班每班6本，还剩多少本？",\n   "expect": "12",\n   "note": "人工独立编制并核算，不参考规则库措辞"\n  },\n  {\n   "id": 11,\n   "tag": "B1",\n   "category": "B",\n   "question": "修一条路，每天修45米，修了6天，还剩120米，这条路全长多少米？",\n   "expect": "390",\n   "note": "人工独立编制并核算，不参考规则库措辞"\n  },\n  {\n   "id": 12,\n   "tag": "B2",\n   "category": "B",\n   "question": "3台机器5小时加工300个零件，照这样计算，1台机器1小时加工多少个？",\n   "expect": "20",\n   "note": "人工独立编制并核算，不参考规则库措辞"\n  },\n  {\n   "id": 13,\n   "tag": "B3",\n   "category": "B",\n   "question": "小明看一本书，5天看了60页，照这样，全书180页需要多少天看完？",\n   "expect": "15",\n   "note": "人工独立编制并核算，不参考规则库措辞"\n  },\n  {\n   "id": 14,\n   "tag": "B4",\n   "category": "B",\n   "question": "买5千克苹果要40元，买8千克要多少元？",\n   "expect": "64",\n   "note": "人工独立编制并核算，不参考规则库措辞"\n  },\n  {\n   "id": 15,\n   "tag": "B5",\n   "category": "B",\n   "question": "一辆汽车3小时行180千米，照这样的速度，从甲地到乙地300千米要几小时？",\n   "expect": "5",\n   "note": "人工独立编制并核算，不参考规则库措辞"\n  },\n  {\n   "id": 16,\n   "tag": "C1",\n   "category": "C",\n   "question": "一本书，已经看了全书的3/5，正好是90页，这本书共多少页？",\n   "expect": "150",\n   "note": "人工独立编制并核算，不参考规则库措辞"\n  },\n  {\n   "id": 17,\n   "tag": "C2",\n   "category": "C",\n   "question": "一桶油用去2/5后还剩18千克，这桶油原来多少千克？",\n   "expect": "30",\n   "note": "人工独立编制并核算，不参考规则库措辞"\n  },\n  {\n   "id": 18,\n   "tag": "C3",\n   "category": "C",\n   "question": "六年级有女生96人，占全年级人数的4/7，全年级多少人？",\n   "expect": "168",\n   "note": "人工独立编制并核算，不参考规则库措辞"\n  },\n  {\n   "id": 19,\n   "tag": "C4",\n   "category": "C",\n   "question": "一件商品原价200元，先涨价10%，再降价10%，现价多少元？",\n   "expect": "198",\n   "note": "人工独立编制并核算，不参考规则库措辞"\n  },\n  {\n   "id": 20,\n   "tag": "C5",\n   "category": "C",\n   "question": "某班今天出勤48人，缺勤2人，出勤率是多少？",\n   "expect": "96%",\n   "note": "人工独立编制并核算，不参考规则库措辞"\n  },\n  {\n   "id": 21,\n   "tag": "C6",\n   "category": "C",\n   "question": "一批货物，第一次运走25%，第二次运走30%，还剩90吨，这批货物共多少吨？",\n   "expect": "200",\n   "note": "人工独立编制并核算，不参考规则库措辞"\n  },\n  {\n   "id": 22,\n   "tag": "C7",\n   "category": "C",\n   "question": "王叔叔把8000元存入银行，定期2年，年利率2.25%，到期可得利息多少元？",\n   "expect": "360",\n   "note": "人工独立编制并核算，不参考规则库措辞"\n  },\n  {\n   "id": 23,\n   "tag": "C8",\n   "category": "C",\n   "question": "一本书打七五折后售价45元，原价多少元？",\n   "expect": "60",\n   "note": "人工独立编制并核算，不参考规则库措辞"\n  },\n  {\n   "id": 24,\n   "tag": "C9",\n   "category": "C",\n   "question": "甲数是36，是乙数的3/4，乙数是多少？",\n   "expect": "48",\n   "note": "人工独立编制并核算，不参考规则库措辞"\n  },\n  {\n   "id": 25,\n   "tag": "C10",\n   "category": "C",\n   "question": "六年级(3)班有45名同学，其中男生25人，女生20人，男生人数占全班的几分之几？",\n   "expect": "5/9",\n   "note": "人工独立编制并核算，不参考规则库措辞"\n  },\n  {\n   "id": 26,\n   "tag": "C11",\n   "category": "C",\n   "question": "比80少25%的数是多少？",\n   "expect": "60",\n   "note": "人工独立编制并核算，不参考规则库措辞"\n  },\n  {\n   "id": 27,\n   "tag": "D1",\n   "category": "D",\n   "question": "用60厘米长的铁丝焊一个长方形框架，长与宽的比是3:2，长是多少厘米？",\n   "expect": "18",\n   "note": "人工独立编制并核算，不参考规则库措辞"\n  },\n  {\n   "id": 28,\n   "tag": "D2",\n   "category": "D",\n   "question": "甲乙两数的比是5:3，和是64，乙是多少？",\n   "expect": "24",\n   "note": "人工独立编制并核算，不参考规则库措辞"\n  },\n  {\n   "id": 29,\n   "tag": "D3",\n   "category": "D",\n   "question": "学校把270棵树按4:5分给五、六年级，六年级分得多少棵？",\n   "expect": "150",\n   "note": "人工独立编制并核算，不参考规则库措辞"\n  },\n  {\n   "id": 30,\n   "tag": "D4",\n   "category": "D",\n   "question": "一幅地图上量得两地距离4.5厘米，实际距离90千米，这幅图的比例尺是多少？",\n   "expect": "2000000",\n   "note": "人工独立编制并核算，不参考规则库措辞"\n  },\n  {\n   "id": 31,\n   "tag": "D5",\n   "category": "D",\n   "question": "比例尺1:500000的地图上，甲乙两地相距6厘米，实际相距多少千米？",\n   "expect": "30",\n   "note": "人工独立编制并核算，不参考规则库措辞"\n  },\n  {\n   "id": 32,\n   "tag": "D6",\n   "category": "D",\n   "question": "解比例：3.2∶x = 8∶15，求 x。",\n   "expect": "6",\n   "note": "人工独立编制并核算，不参考规则库措辞"\n  },\n  {\n   "id": 33,\n   "tag": "E1",\n   "category": "E",\n   "question": "一个圆形花坛的直径是6米，绕着它走一圈要走多少米？",\n   "expect": "6π",\n   "note": "人工独立编制并核算，不参考规则库措辞"\n  },\n  {\n   "id": 34,\n   "tag": "E2",\n   "category": "E",\n   "question": "给一个半径4分米的圆形桌面配一块同样大的玻璃，玻璃面积是多少平方分米？",\n   "expect": "16π",\n   "note": "人工独立编制并核算，不参考规则库措辞"\n  },\n  {\n   "id": 35,\n   "tag": "E3",\n   "category": "E",\n   "question": "一个圆的周长是18.84厘米（π取3.14），它的半径是多少厘米？",\n   "expect": "3",\n   "note": "人工独立编制并核算，不参考规则库措辞"\n  },\n  {\n   "id": 36,\n   "tag": "E4",\n   "category": "E",\n   "question": "一个半圆形零件，半径2厘米，它的周长是多少厘米？",\n   "expect": "2π+4",\n   "note": "人工独立编制并核算，不参考规则库措辞"\n  },\n  {\n   "id": 37,\n   "tag": "E5",\n   "category": "E",\n   "question": "一个圆柱底面半径3厘米，高10厘米，做这样一个无盖圆柱形笔筒，至少要多少平方厘米材料？",\n   "expect": "69π",\n   "note": "人工独立编制并核算，不参考规则库措辞"\n  },\n  {\n   "id": 38,\n   "tag": "E6",\n   "category": "E",\n   "question": "把一个底面半径2分米、高6分米的圆柱削成一个最大的圆锥，圆锥体积是多少立方分米？",\n   "expect": "8π",\n   "note": "人工独立编制并核算，不参考规则库措辞"\n  },\n  {\n   "id": 39,\n   "tag": "E7",\n   "category": "E",\n   "question": "一根圆柱形木料长2米，底面直径4分米，把它横截成3段，表面积增加多少平方分米？",\n   "expect": "16π",\n   "note": "人工独立编制并核算，不参考规则库措辞"\n  },\n  {\n   "id": 40,\n   "tag": "E8",\n   "category": "E",\n   "question": "一个时钟的分针长10厘米，从1时到2时，针尖走了多少厘米？",\n   "expect": "20π",\n   "note": "人工独立编制并核算，不参考规则库措辞"\n  },\n  {\n   "id": 41,\n   "tag": "E9",\n   "category": "E",\n   "question": "边长4厘米的正方形内剪一个最大的圆，圆的面积是多少平方厘米？剩下的边角料面积呢？",\n   "expect": "4π|16−4π",\n   "note": "人工独立编制并核算，不参考规则库措辞"\n  },\n  {\n   "id": 42,\n   "tag": "E10",\n   "category": "E",\n   "question": "一个车轮直径0.5米，滚动100周前进多少米？",\n   "expect": "50π",\n   "note": "人工独立编制并核算，不参考规则库措辞"\n  },\n  {\n   "id": 43,\n   "tag": "F1",\n   "category": "F",\n   "question": "停车场有小汽车和摩托车共24辆，轮子一共78个，小汽车和摩托车各多少辆？",\n   "expect": "15|9",\n   "note": "人工独立编制并核算，不参考规则库措辞"\n  },\n  {\n   "id": 44,\n   "tag": "F2",\n   "category": "F",\n   "question": "甲乙两城相距360千米，两车同时从两地相向开出，客车每小时60千米，货车每小时40千米，几小时相遇？",\n   "expect": "3.6",\n   "note": "人工独立编制并核算，不参考规则库措辞"\n  },\n  {\n   "id": 45,\n   "tag": "F3",\n   "category": "F",\n   "question": "一项工程，甲队单独做10天完成，乙队单独做15天完成，两队合作几天完成？",\n   "expect": "6",\n   "note": "人工独立编制并核算，不参考规则库措辞"\n  },\n  {\n   "id": 46,\n   "tag": "F4",\n   "category": "F",\n   "question": "在一条长100米的小路一边每隔5米栽一棵树（两端都栽），一共要栽多少棵？",\n   "expect": "21",\n   "note": "人工独立编制并核算，不参考规则库措辞"\n  },\n  {\n   "id": 47,\n   "tag": "F5",\n   "category": "F",\n   "question": "公园有一个圆形水池，直径10米，围绕水池修一条1米宽的小路。（1）水池占地多少平方米？（2）小路面积是多少平方米？（3）沿小路外沿装一圈栏杆，栏杆长多少米？",\n   "expect": "25π|11π|12π",\n   "note": "人工独立编制并核算，不参考规则库措辞"\n  },\n  {\n   "id": 48,\n   "tag": "F6",\n   "category": "F",\n   "question": "一种圆锥形沙堆，底面周长12.56米，高1.5米（π取3.14）。（1）沙堆的占地面积是多少平方米？（2）沙堆的体积是多少立方米？（3）每立方米沙重1.4吨，这堆沙重多少吨？",\n   "expect": "12.56|6.28|8.792",\n   "note": "人工独立编制并核算，不参考规则库措辞"\n  },\n  {\n   "id": 49,\n   "tag": "F7",\n   "category": "F",\n   "question": "小明家上月用水12吨，本月比上月节约25%。（1）本月用水多少吨？（2）如果每吨水3元，本月水费多少元？",\n   "expect": "9|27",\n   "note": "人工独立编制并核算，不参考规则库措辞"\n  },\n  {\n   "id": 50,\n   "tag": "F8",\n   "category": "F",\n   "question": "一个圆的半径是5厘米，求它的周长，再求它的面积。",\n   "expect": "10π|25π",\n   "note": "人工独立编制并核算，不参考规则库措辞"\n  }\n ]\n}'
+CUSTOM9_JSON = '{\n "meta": {\n  "title": "第九轮复杂题（多人行程 / 鸡兔同笼变式 / 多对象工程，26题）",\n  "total": 26,\n  "note": "三个及以上对象 / 三个及以上条件 / 多步中间量 / 变式数量关系；题干按苏教版真实练习表述书写，不参考规则库措辞。答案人工独立核算。"\n },\n "questions": [\n  {\n   "id": 1,\n   "tag": "A1",\n   "category": "A",\n   "question": "环形跑道一周400米，小明每秒跑6米，小华每秒跑4米，两人同时同地反向出发，多少秒后第一次相遇？",\n   "expect": "40",\n   "note": "人工独立编制的复杂题，答案人工核算"\n  },\n  {\n   "id": 2,\n   "tag": "A2",\n   "category": "A",\n   "question": "环形跑道一周400米，小明每秒跑6米，小华每秒跑4米，两人同时同地同向出发，多少秒后小明第一次追上小华？",\n   "expect": "200",\n   "note": "人工独立编制的复杂题，答案人工核算"\n  },\n  {\n   "id": 3,\n   "tag": "A3",\n   "category": "A",\n   "question": "甲乙两人从相距90千米的两地同时相向出发，甲每小时10千米，乙每小时8千米，到达对方出发点后立即返回，两人第二次相遇时一共行了多少千米？",\n   "expect": "270",\n   "note": "人工独立编制的复杂题，答案人工核算"\n  },\n  {\n   "id": 4,\n   "tag": "A4",\n   "category": "A",\n   "question": "甲乙两车从相距360千米的两地相向开出，甲每小时60千米，乙每小时40千米，甲先出发1小时后乙才出发，乙出发后几小时两车相遇？",\n   "expect": "3",\n   "note": "人工独立编制的复杂题，答案人工核算"\n  },\n  {\n   "id": 5,\n   "tag": "A5",\n   "category": "A",\n   "question": "甲乙两车从相距360千米的两地相向开出，甲每小时60千米，乙每小时40千米，相遇点距两地中点多少千米？",\n   "expect": "36",\n   "note": "人工独立编制的复杂题，答案人工核算"\n  },\n  {\n   "id": 6,\n   "tag": "A6",\n   "category": "A",\n   "question": "弟弟每分钟走60米，先走5分钟后哥哥以每分钟80米去追，哥哥几分钟后追上弟弟？",\n   "expect": "15",\n   "note": "人工独立编制的复杂题，答案人工核算"\n  },\n  {\n   "id": 7,\n   "tag": "A7",\n   "category": "A",\n   "question": "一列火车长100米，以每秒20米的速度通过一座长200米的大桥，从车头上桥到车尾离桥共需多少秒？",\n   "expect": "15",\n   "note": "人工独立编制的复杂题，答案人工核算"\n  },\n  {\n   "id": 8,\n   "tag": "A8",\n   "category": "A",\n   "question": "一艘船在静水中每小时行20千米，水流速度每小时4千米，顺水行48千米要几小时？",\n   "expect": "2",\n   "note": "人工独立编制的复杂题，答案人工核算"\n  },\n  {\n   "id": 9,\n   "tag": "A9",\n   "category": "A",\n   "question": "一艘船在静水中每小时行20千米，水流速度每小时4千米，逆水行48千米要几小时？",\n   "expect": "3",\n   "note": "人工独立编制的复杂题，答案人工核算"\n  },\n  {\n   "id": 10,\n   "tag": "A10",\n   "category": "A",\n   "question": "小明上山每分钟走40米，下山每分钟走60米，原路返回，他往返的平均速度是每分钟多少米？",\n   "expect": "48",\n   "note": "人工独立编制的复杂题，答案人工核算"\n  },\n  {\n   "id": 11,\n   "tag": "A11",\n   "category": "A",\n   "question": "甲乙丙三人同时从A地出发去B地，AB相距12千米，甲每小时6千米，乙每小时4千米，丙每小时3千米，三人各需多少小时到达？",\n   "expect": "2|3|4",\n   "note": "人工独立编制的复杂题，答案人工核算"\n  },\n  {\n   "id": 12,\n   "tag": "A12",\n   "category": "A",\n   "question": "客车每小时60千米，货车每小时40千米，两车同时从相距360千米的两地相向开出，几小时后两车相距60千米（未相遇前）？",\n   "expect": "3",\n   "note": "人工独立编制的复杂题，答案人工核算"\n  },\n  {\n   "id": 13,\n   "tag": "B1",\n   "category": "B",\n   "question": "鸡兔同笼，共有35个头，94只脚，鸡和兔各有多少只？",\n   "expect": "12|23",\n   "note": "人工独立编制的复杂题，答案人工核算"\n  },\n  {\n   "id": 14,\n   "tag": "B2",\n   "category": "B",\n   "question": "停车场有三轮车和小汽车共20辆，轮子一共有72个，三轮车和小汽车各有多少辆？",\n   "expect": "12|8",\n   "note": "人工独立编制的复杂题，答案人工核算"\n  },\n  {\n   "id": 15,\n   "tag": "B3",\n   "category": "B",\n   "question": "蜘蛛和蜻蜓共18只，共有腿128条（蜘蛛8条腿，蜻蜓6条腿），蜘蛛和蜻蜓各几只？",\n   "expect": "10|8",\n   "note": "人工独立编制的复杂题，答案人工核算"\n  },\n  {\n   "id": 16,\n   "tag": "B4",\n   "category": "B",\n   "question": "一次数学竞赛共20题，答对一题得5分，答错一题扣3分，小明全部作答得了76分，他答对了几题？",\n   "expect": "17",\n   "note": "人工独立编制的复杂题，答案人工核算"\n  },\n  {\n   "id": 17,\n   "tag": "B5",\n   "category": "B",\n   "question": "搬运1000只玻璃杯，每只运费3角，损坏一只不但不给运费还要赔5角，最后共得运费260元，损坏了多少只？",\n   "expect": "50",\n   "note": "人工独立编制的复杂题，答案人工核算"\n  },\n  {\n   "id": 18,\n   "tag": "B6",\n   "category": "B",\n   "question": "鸡兔同笼共30只，鸡的脚比兔的脚多12只，鸡和兔各多少只？",\n   "expect": "22|8",\n   "note": "人工独立编制的复杂题，答案人工核算"\n  },\n  {\n   "id": 19,\n   "tag": "B7",\n   "category": "B",\n   "question": "买3元和5元的笔记本共12本，一共花了46元，两种笔记本各买了多少本？",\n   "expect": "5|7",\n   "note": "人工独立编制的复杂题，答案人工核算"\n  },\n  {\n   "id": 20,\n   "tag": "B8",\n   "category": "B",\n   "question": "有2元和5元的人民币共20张，共64元，两种人民币各多少张？",\n   "expect": "8|12",\n   "note": "人工独立编制的复杂题，答案人工核算"\n  },\n  {\n   "id": 21,\n   "tag": "B9",\n   "category": "B",\n   "question": "松鼠采松果，晴天每天采20个，雨天每天采12个，一连8天共采了128个，这8天中有几天是晴天？",\n   "expect": "4",\n   "note": "人工独立编制的复杂题，答案人工核算"\n  },\n  {\n   "id": 22,\n   "tag": "B10",\n   "category": "B",\n   "question": "鸡兔同笼，兔比鸡多5只，共有脚92只，鸡和兔各多少只？",\n   "expect": "12|17",\n   "note": "人工独立编制的复杂题，答案人工核算"\n  },\n  {\n   "id": 23,\n   "tag": "C1",\n   "category": "C",\n   "question": "甲、乙、丙三人合做一项工程，甲单独做10天，乙单独做15天，丙单独做30天，三人合作几天完成？",\n   "expect": "5",\n   "note": "人工独立编制的复杂题，答案人工核算"\n  },\n  {\n   "id": 24,\n   "tag": "C2",\n   "category": "C",\n   "question": "一堆货物，甲车单独运要6次，乙车单独运要12次，两车同时运，几次运完？",\n   "expect": "4",\n   "note": "人工独立编制的复杂题，答案人工核算"\n  },\n  {\n   "id": 25,\n   "tag": "C3",\n   "category": "C",\n   "question": "小明、小红、小华三人共有邮票96张，小明比小红多8张，小华是小红的2倍，三人各有多少张？",\n   "expect": "22|30|44",\n   "note": "人工独立编制的复杂题，答案人工核算"\n  },\n  {\n   "id": 26,\n   "tag": "C4",\n   "category": "C",\n   "question": "一条公路长240米，在两边每隔6米栽一棵树（两端都栽），一共要栽多少棵树？",\n   "expect": "82",\n   "note": "人工独立编制的复杂题，答案人工核算"\n  }\n ]\n}'
 CUSTOM5_DATA = json.loads(CUSTOM5_JSON)
+
+
+def run_custom9_detect(verbose=False, report=None):
+    """第九轮：26 道人工独立编制的复杂题。"""
+    d = json.loads(CUSTOM9_JSON)
+    p = w = m = 0
+    for c in d["questions"]:
+        r = solve(c["question"])
+        parts = c["expect"].split("|")
+        ans = r.get("answer") or ""
+        good = r.get("ok") and (str(r.get("result")) == c["expect"] or
+                                (ans and all(x in ans for x in parts)))
+        if good and r.get("text"):
+            if "答：" not in r["text"]: good = False
+            if r.get("multi") and len([l for l in r["text"].splitlines()
+                                       if l.startswith("答：")]) != 1: good = False
+        if good: p += 1
+        elif r.get("ok"): w += 1; print(f"  #{c['id']:>2} WRONG rule={r.get('rule')} result={r.get('result')} expect={c['expect']}")
+        else: m += 1; print(f"  #{c['id']:>2} MISS  {c['question'][:40]}")
+    print(f"[第九轮复杂题检测] {d['meta']['total']} 题 | PASS {p} / WRONG {w} / MISS {m}")
+    return w + m
 
 
 def run_custom8_detect(verbose=False, report=None):
@@ -3530,6 +3730,7 @@ def main(argv=None):
     ap.add_argument("--custom4", action="store_true", help="运行 24 道分小问式答题检测")
     ap.add_argument("--custom5", action="store_true", help="运行 24 道风险清单针对性检测")
     ap.add_argument("--custom8", action="store_true", help="运行 50 道人工独立编制题检测")
+    ap.add_argument("--custom9", action="store_true", help="运行 26 道复杂题检测")
     ap.add_argument("--report", help="配合 --detect 写出 Markdown 明细报告路径")
     ap.add_argument("--verbose", action="store_true", help="检测时打印逐题明细")
     ap.add_argument("command", nargs="?", choices=["serve"], help="serve：启动网页界面")
@@ -3565,7 +3766,9 @@ def main(argv=None):
         rc |= run_custom5_detect(args.verbose, args.report)
     if args.custom8:
         rc |= run_custom8_detect(args.verbose, args.report)
-    if args.self_test or args.detect or args.mutate or args.custom or args.custom3 or args.custom4 or args.custom5 or args.custom8:
+    if args.custom9:
+        rc |= run_custom9_detect(args.verbose, args.report)
+    if args.self_test or args.detect or args.mutate or args.custom or args.custom3 or args.custom4 or args.custom5 or args.custom8 or args.custom9:
         return rc
 
     mode = "equation" if args.equation else ("step" if args.step else "auto")

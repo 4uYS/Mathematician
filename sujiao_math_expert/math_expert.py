@@ -327,6 +327,9 @@ class Rule:
     set_sentence: str | None = None   # 「解：设……为x」
     second_expr: str | None = None   # 需要求第二个量时（如和倍、按比例分配）
     second_answer: str | None = None
+    third_expr: str | None = None    # 复杂题的第三个所求量（多对象）
+    third_answer: str | None = None
+    implied: dict | None = None       # 语义常量槽位：{关键词正则: "槽位=值;槽位=值"}
     verify: str | None = None         # 验算模板
     grade: str = ""                  # 适配学段/册次
     formula: str | None = None       # 苏教版书写用的列式模板（与计算式分离）
@@ -485,6 +488,145 @@ def build_rules() -> list[Rule]:
           pattern=rf"圆锥\D{{0,30}}(?:半径|r)\D{{0,6}}(?P<r>{NUM})\D{{0,20}}(?:高|h)\D{{0,6}}(?P<h>{NUM})\D{{0,20}}体积",
           expr="pi*{r}**2*{h}/3", answer="这个圆锥的体积是{result}{unit}。",
           unit_kind="volume", **{k: v for k, v in circle_base.items() if k != "model" and k != "unit_kind"}),
+    ]
+
+    # ============ 第九轮：复杂题（多对象 / 多条件 / 多步中间量）============
+    # 设计原则：按「数量关系」归类，不按某道题的措辞造 pattern；
+    # 干扰条件也抽成槽位，使「题干条件必须用尽」的守卫仍然成立。
+    def X(**kw):
+        kw.setdefault("priority", 120)
+        return R(**kw)
+
+    # 两类对象的腿数/轮数等语义常量（题干用中文名称而非数字给出时注入槽位）
+    MIX_IMPLIED = {
+        r"三轮车": "a=3", r"小汽车|汽车": "b=4",
+        r"自行车|摩托车": "b=2", r"蜘蛛": "b=8", r"蜻蜓": "a=6",
+        r"鸡": "a=2", r"兔": "b=4",
+    }
+    rules += [
+        # ---------- 多人 / 多对象行程 ----------
+        X(id="circle_meet_opposite", name="环形跑道反向出发第一次相遇", grade="六上·解决问题的策略",
+          model="环形反向相遇：相遇时间 = 跑道一周长 ÷ (速度甲 + 速度乙)",
+          pattern=rf"(?:环形|跑道|操场)\D{{0,10}}(?:一周|周长|长)\D{{0,6}}(?P<L>{NUM})\s*米\D{{0,60}}(?P<v1>{NUM})\s*米\D{{0,30}}(?P<v2>{NUM})\s*米\D{{0,50}}(?:反向|背向|相反方向)",
+          expr="{L}/({v1}+{v2})", answer="经过{result}{unit}第一次相遇。",
+          steps="速度和:{v1}+{v2};相遇时间:{L}÷({v1}+{v2})"),
+        X(id="circle_chase_same", name="环形跑道同向出发第一次追上", grade="六上·解决问题的策略",
+          model="环形同向追及：追上时间 = 跑道一周长 ÷ (快速度 − 慢速度)",
+          pattern=rf"(?:环形|跑道|操场)\D{{0,10}}(?:一周|周长|长)\D{{0,6}}(?P<L>{NUM})\s*米\D{{0,60}}(?P<v1>{NUM})\s*米\D{{0,30}}(?P<v2>{NUM})\s*米\D{{0,50}}(?:同向|同一方向).{{0,40}}(?:追上|赶上)",
+          expr="{L}/({v1}-{v2})", answer="经过{result}{unit}第一次追上。",
+          steps="速度差:{v1}−{v2};追上时间:{L}÷({v1}−{v2})"),
+        X(id="multi_meet_distance", name="直线往返第二次相遇共行路程", grade="六上·解决问题的策略",
+          model="直线往返第 n 次相遇，两人共行 (2n−1) 个全程；第二次相遇共行 3 个全程（两车速度不影响共行路程）",
+          pattern=rf"(?:相距|两地相距)\D{{0,8}}(?P<S>{NUM})\s*千米\D{{0,60}}(?P<v1>{NUM})\s*千米\D{{0,30}}(?P<v2>{NUM})\s*千米\D{{0,60}}(?:第二次|第2次)相遇",
+          expr="{S}*3", answer="两人一共行了{result}{unit}。",
+          steps="第二次相遇共行全程数:2×2−1;共行路程:{S}×3"),
+        X(id="meet_delayed", name="一方先出发的相向相遇", grade="五下·解决问题的策略",
+          model="先出发者独行路程 = 速度甲 × 先出发时间；相遇时间 = (总路程 − 独行路程) ÷ 速度和",
+          pattern=rf"相距\D{{0,8}}(?P<S>{NUM})\s*千米\D{{0,60}}(?P<v1>{NUM})\s*千米\D{{0,30}}(?P<v2>{NUM})\s*千米\D{{0,40}}(?:先出发|先走|先行)\D{{0,4}}(?P<t>{NUM})\s*小时",
+          expr="({S}-{v1}*{t})/({v1}+{v2})", answer="乙出发后{result}{unit}两车相遇。",
+          steps="先出发独行:{v1}×{t};剩余路程:{S}−{v1}×{t};速度和:{v1}+{v2};相遇时间:({S}−{v1}×{t})÷({v1}+{v2})"),
+        X(id="meet_midpoint_gap", name="相遇点与两地中点的距离", grade="六上·解决问题的策略",
+          model="相遇点距中点 = 总路程 × (快速度 − 慢速度) ÷ [2 × (速度和)]",
+          pattern=rf"相距\D{{0,8}}(?P<S>{NUM})\s*千米\D{{0,60}}(?P<v1>{NUM})\s*千米\D{{0,30}}(?P<v2>{NUM})\s*千米\D{{0,60}}(?:相遇点|距.{0,8}中点)",
+          expr="{S}*({v1}-{v2})/(2*({v1}+{v2}))", answer="相遇点距两地中点{result}{unit}。",
+          steps="相遇时间:{S}÷({v1}+{v2});快者所行:{S}÷({v1}+{v2})×{v1};距中点:{S}÷({v1}+{v2})×{v1}−{S}÷2"),
+        X(id="chase_headstart", name="先行一段后追及", grade="五下·解决问题的策略",
+          model="追及时间 = 先行者速度 × 先行时间 ÷ (追者速度 − 先行者速度)",
+          pattern=rf"(?P<v1>{NUM})\s*米\D{{0,20}}(?:先走|先行|先出发)\D{{0,4}}(?P<t>{NUM})\s*分钟\D{{0,30}}(?P<v2>{NUM})\s*米\D{{0,40}}(?:追上|赶上|去追)",
+          expr="{v1}*{t}/({v2}-{v1})", answer="哥哥{result}{unit}后追上弟弟。",
+          steps="先行路程:{v1}×{t};速度差:{v2}−{v1};追及时间:{v1}×{t}÷({v2}−{v1})"),
+        X(id="train_bridge", name="火车过桥（车头上桥到车尾离桥）", grade="四下·解决问题的策略",
+          model="全车通过路程 = 桥长 + 车长；时间 = (桥长 + 车长) ÷ 速度",
+          pattern=rf"火车长\D{{0,4}}(?P<L1>{NUM})\s*米\D{{0,30}}(?:每秒|速度)\D{{0,4}}(?P<v>{NUM})\s*米\D{{0,40}}长\D{{0,4}}(?P<L2>{NUM})\s*米",
+          expr="({L1}+{L2})/{v}", answer="共需{result}{unit}。",
+          steps="全车通过路程:{L1}+{L2};所需时间:({L1}+{L2})÷{v}"),
+        X(id="boat_downstream", name="顺水行船求时间", grade="五下·解决问题的策略",
+          model="顺水速度 = 船在静水中速度 + 水速；时间 = 路程 ÷ 顺水速度",
+          pattern=rf"(?:静水|船速)\D{{0,10}}(?P<vb>{NUM})\s*千米\D{{0,20}}(?:水流|水速)\D{{0,10}}(?P<vw>{NUM})\s*千米\D{{0,20}}顺水\D{{0,6}}(?P<S>{NUM})\s*千米",
+          expr="{S}/({vb}+{vw})", answer="顺水行需要{result}{unit}。", exclude="逆水",
+          steps="顺水速度:{vb}+{vw};所需时间:{S}÷({vb}+{vw})"),
+        X(id="boat_upstream", name="逆水行船求时间", grade="五下·解决问题的策略",
+          model="逆水速度 = 船在静水中速度 − 水速；时间 = 路程 ÷ 逆水速度",
+          pattern=rf"(?:静水|船速)\D{{0,10}}(?P<vb>{NUM})\s*千米\D{{0,20}}(?:水流|水速)\D{{0,10}}(?P<vw>{NUM})\s*千米\D{{0,20}}逆水\D{{0,6}}(?P<S>{NUM})\s*千米",
+          expr="{S}/({vb}-{vw})", answer="逆水行需要{result}{unit}。", exclude="顺水",
+          steps="逆水速度:{vb}−{vw};所需时间:{S}÷({vb}−{vw})"),
+        X(id="round_trip_avg_speed", name="原路往返的平均速度", grade="六上·比和比例",
+          model="往返平均速度 = 2 × 去时速度 × 回时速度 ÷ (去时速度 + 回时速度)（调和平均，不是算术平均）",
+          pattern=rf"上山\D{{0,8}}(?P<v1>{NUM})\s*米\D{{0,20}}下山\D{{0,8}}(?P<v2>{NUM})\s*米\D{{0,40}}(?:平均速度|往返)",
+          expr="2*{v1}*{v2}/({v1}+{v2})", answer="往返平均速度是每分钟{result}米。", no_unit=True,
+          steps="速度和:{v1}+{v2};平均速度:2×{v1}×{v2}÷({v1}+{v2})"),
+        X(id="three_travelers_time", name="三人同路程各自所需时间（三个所求量）", grade="四下·解决问题的策略",
+          model="每人的时间 = 路程 ÷ 各自速度",
+          pattern=rf"(?:相距|AB相距)\D{{0,8}}(?P<S>{NUM})\s*千米\D{{0,30}}(?P<v1>{NUM})\s*千米\D{{0,20}}(?P<v2>{NUM})\s*千米\D{{0,20}}(?P<v3>{NUM})\s*千米\D{{0,40}}(?:各需|各要|分别)",
+          expr="{S}/{v1}", second_expr="{S}/{v2}", third_expr="{S}/{v3}",
+          answer="甲需要{result}{unit}到达。", second_answer="乙需要{r2}{unit}到达。",
+          third_answer="丙需要{r3}{unit}到达。",
+          steps="甲的时间:{S}÷{v1};乙的时间:{S}÷{v2};丙的时间:{S}÷{v3}"),
+        X(id="meet_before_gap", name="相向而行未相遇前相距某距离", grade="五下·解决问题的策略",
+          model="已行路程 = 总路程 − 还相距的路程；时间 = 已行路程 ÷ 速度和",
+          pattern=rf"(?P<v1>{NUM})\s*千米\D{{0,20}}(?P<v2>{NUM})\s*千米\D{{0,30}}相距\D{{0,4}}(?P<S>{NUM})\s*千米\D{{0,40}}相距\D{{0,4}}(?P<d>{NUM})\s*千米",
+          expr="({S}-{d})/({v1}+{v2})", answer="经过{result}{unit}两车相距{d}千米。",
+          steps="已行路程:{S}−{d};速度和:{v1}+{v2};所需时间:({S}−{d})÷({v1}+{v2})"),
+
+        # ---------- 二元混合模型（鸡兔同笼族，按数量关系统一）----------
+        X(id="mix_implied_units", name="两类对象按每份量混合（腿数/轮数由名称给出）", grade="六上·解决问题的策略",
+          model="假设全按每份 a 算；所求份数 = (总量 − a × 总份数) ÷ (b − a)，另一类 = 总份数 − 所求份数",
+          pattern=rf"(?:三轮车|小汽车|汽车|自行车|摩托车|蜘蛛|蜻蜓|鸡|兔)\D{{0,30}}(?:共|一共)\D{{0,6}}(?P<n>{NUM})\s*(?:辆|只|个)\D{{0,30}}(?:(?:共|一共)\D{{0,8}}(?:轮子|腿|脚)\D{{0,8}}|(?:轮子|腿|脚)\D{{0,8}}(?:一共|共|有)\D{{0,8}})(?P<T>{NUM})",
+          expr="({T}-{a}*{n})/({b}-{a})", second_expr="{n}-({T}-{a}*{n})/({b}-{a})",
+          implied=MIX_IMPLIED,
+          answer="按每份 {b} 的有{result}{unit}，按每份 {a} 的有{r2}{unit}。",
+          steps="假设全按 {a} 算:{a}×{n};总量差:{T}−{a}×{n};每份差:{b}−{a};所求份数:({T}−{a}×{n})÷({b}−{a})"),
+        X(id="mix_price_two", name="两种单价/面值混合求各几", grade="六上·解决问题的策略",
+          model="所求份数 = (总钱数 − 低价 × 总份数) ÷ (高价 − 低价)",
+          pattern=rf"(?P<a>{NUM})\s*元\D{{0,6}}(?:和|与)\D{{0,4}}(?P<b>{NUM})\s*元\D{{0,20}}(?:共|一共)\D{{0,4}}(?P<n>{NUM})\s*(?:本|张|个|支|件)\D{{0,20}}(?:共|一共|花)\D{{0,6}}(?P<T>{NUM})\s*元",
+          expr="({T}-{a}*{n})/({b}-{a})", second_expr="{n}-({T}-{a}*{n})/({b}-{a})",
+          answer="每份 {b} 元的有{result}{unit}，每份 {a} 元的有{r2}{unit}。",
+          steps="假设全按 {a} 元算:{a}×{n};差额:{T}−{a}×{n};每份差:{b}−{a};所求份数:({T}−{a}×{n})÷({b}−{a})"),
+        X(id="mix_score_deduct", name="答对得分答错扣分求答对数", grade="六上·解决问题的策略",
+          model="假设全答错应扣 b × 总题数；答对数 = (实得分 + b × 总题数) ÷ (答对得分 + 答错扣分)",
+          pattern=rf"(?:共|一共)\D{{0,4}}(?P<n>{NUM})\s*题\D{{0,30}}(?:答对|做对)\D{{0,8}}(?:得|加)\D{{0,4}}(?P<a>{NUM})\s*分\D{{0,30}}(?:答错|做错)\D{{0,8}}(?:扣|减)\D{{0,4}}(?P<b>{NUM})\s*分\D{{0,40}}得\D{{0,4}}(?P<T>{NUM})\s*分",
+          expr="({T}+{b}*{n})/({a}+{b})", answer="他答对了{result}{unit}。",
+          steps="全答错的得分:−{b}×{n};与实得分的差:{T}+{b}×{n};每题分差:{a}+{b};答对题数:({T}+{b}×{n})÷({a}+{b})"),
+        X(id="mix_damage_fee", name="搬运损坏赔偿求损坏数（角与元换算）", grade="六上·解决问题的策略",
+          model="损坏数 = (每只运费 × 总数 ÷ 10 − 实得运费) ÷ [(每只运费 + 每只赔偿) ÷ 10]",
+          pattern=rf"(?P<n>{NUM})\s*只\D{{0,30}}(?:运费|每只)\D{{0,6}}(?P<a>{NUM})\s*角\D{{0,40}}(?:赔|损坏)\D{{0,10}}(?P<b>{NUM})\s*角\D{{0,40}}(?:共得|得了|得到)\D{{0,8}}(?P<T>{NUM})\s*元",
+          expr="({a}*{n}/10-{T})/(({a}+{b})/10)", answer="损坏了{result}{unit}。",
+          steps="全完好应得(元):{a}×{n}÷10;少得(元):{a}×{n}÷10−{T};每损坏一只少得(元):({a}+{b})÷10;损坏数:({a}×{n}÷10−{T})÷(({a}+{b})÷10)"),
+        X(id="mix_daily_work", name="晴雨两类日产量混合求天数", grade="六上·解决问题的策略",
+          model="所求天数 = (总产量 − 低日产量 × 总天数) ÷ (高日产量 − 低日产量)",
+          pattern=rf"(?:晴天|雨天)\D{{0,8}}(?:采|做|生产)\D{{0,4}}(?P<a>{NUM})\s*(?:个|千克|吨)\D{{0,20}}(?:晴天|雨天)\D{{0,8}}(?:采|做|生产)\D{{0,4}}(?P<b>{NUM})\s*(?:个|千克|吨)\D{{0,20}}(?:一连|共|一共)\D{{0,4}}(?P<n>{NUM})\s*(?:天|次)\D{{0,20}}(?:共|一共)\D{{0,6}}(?P<T>{NUM})",
+          expr="({T}-{b}*{n})/({a}-{b})", answer="{result}{unit}是晴天。",
+          steps="假设全是低产量:{b}×{n};差额:{T}−{b}×{n};每天差:{a}−{b};所求天数:({T}−{b}×{n})÷({a}−{b})"),
+        X(id="mix_count_diff", name="两类数量相差若干求各几", grade="六上·解决问题的策略",
+          model="设较少量为 x，较多量为 x + 相差数；由总脚数列式：较少量 = (总脚数 − 4 × 相差数) ÷ 6",
+          pattern=rf"(?:兔|鸡)\D{{0,6}}比\D{{0,6}}(?:兔|鸡)\D{{0,4}}多\D{{0,4}}(?P<d>{NUM})\s*(?:只|个)\D{{0,20}}(?:共|一共)\D{{0,6}}(?:脚|腿)\D{{0,4}}(?P<T>{NUM})",
+          expr="({T}-4*{d})/6", second_expr="({T}-4*{d})/6+{d}",
+          answer="鸡有{result}{unit}，兔有{r2}{unit}。",
+          steps="多出的兔的脚:4×{d};剩下的脚:{T}−4×{d};一组鸡兔的脚:2+4;鸡的只数:({T}−4×{d})÷(2+4)"),
+
+        # ---------- 多对象工程 / 分配 / 植树 ----------
+        X(id="work_three", name="三人合作完成工程", grade="六上·比和比例",
+          model="合作时间 = 1 ÷ (甲效率 + 乙效率 + 丙效率)",
+          pattern=rf"(?:甲|第一)\D{{0,10}}(?:单独|独做)\D{{0,4}}(?P<a>{NUM})\s*天\D{{0,20}}(?:乙|第二)\D{{0,10}}(?:单独|独做)\D{{0,4}}(?P<b>{NUM})\s*天\D{{0,20}}(?:丙|第三)\D{{0,10}}(?:单独|独做)\D{{0,4}}(?P<c>{NUM})\s*天\D{{0,40}}(?:合作|合做|一起)",
+          expr="1/(1/{a}+1/{b}+1/{c})", answer="三人合作{result}{unit}完成。",
+          steps="三人效率和:1÷{a}+1÷{b}+1÷{c};合作时间:1÷(1÷{a}+1÷{b}+1÷{c})"),
+        X(id="transport_two", name="两车同时运货求次数", grade="六上·比和比例",
+          model="同时运次数 = 1 ÷ (甲每次运的分率 + 乙每次运的分率)",
+          pattern=rf"(?P<a>{NUM})\s*次\D{{0,30}}(?P<b>{NUM})\s*次\D{{0,30}}(?:同时运|一起运|合作|合运)",
+          expr="1/(1/{a}+1/{b})", answer="两车同时运{result}{unit}运完。"),
+        X(id="three_share_relation", name="三人按相差与倍数关系分配（三个所求量）", grade="六上·解决问题的策略",
+          model="以中间量为标准：标准量 = (总量 − 相差数) ÷ (倍数 + 2)；较大量 = 标准量 + 相差数；倍数量 = 标准量 × 倍数",
+          pattern=rf"(?:共有|一共)\D{{0,8}}(?P<T>{NUM})\s*(?:张|本|元|个)\D{{0,30}}比\D{{0,10}}多\D{{0,4}}(?P<d>{NUM})\s*(?:张|本|元|个)\D{{0,30}}(?:是|等于)\D{{0,10}}(?:的)?\D{{0,4}}(?P<k>{NUM})\s*倍",
+          expr="({T}-{d})/({k}+2)", second_expr="({T}-{d})/({k}+2)+{d}",
+          third_expr="({T}-{d})/({k}+2)*{k}",
+          answer="标准量是{result}{unit}。", second_answer="较多的是{r2}{unit}。",
+          third_answer="倍数量是{r3}{unit}。",
+          steps="去掉相差数后的总量:{T}−{d};总份数:{k}+2;标准量:({T}−{d})÷({k}+2)"),
+        X(id="planting_two_sides", name="道路两边两端都栽的植树问题", grade="四上·解决问题的策略",
+          model="一边的棵数 = 全长 ÷ 间隔长 + 1；两边共栽 = (全长 ÷ 间隔长 + 1) × 2",
+          pattern=rf"长\D{{0,4}}(?P<L>{NUM})\s*米\D{{0,20}}在两边\D{{0,20}}每隔\D{{0,4}}(?P<d>{NUM})\s*米\D{{0,30}}(?:两端都栽|两端都种)",
+          expr="({L}/{d}+1)*2", answer="一共要栽{result}{unit}。", unit="棵",
+          steps="一边的间隔数:{L}÷{d};一边的棵数:{L}÷{d}+1;两边的棵数:({L}÷{d}+1)×2"),
     ]
 
     # ============ 第八轮：通用题型（真实教材表述，按数量关系归类）============
@@ -1218,6 +1360,7 @@ class Solution:
     prop_note: str | None = None         # 教材口径说明
     match_trace: list | None = None       # 规则命中槽位 / 数字使用记录
     convert_info: tuple | None = None     # (源单位, 目标单位, 换算说明)
+    result3: str | None = None            # 复杂题的第三个所求量
 
 
 # ---------------------------------------------------------------------------
@@ -1330,7 +1473,7 @@ ASK_RULES = [
     ("weight", r"重多少|总重|共重|多少(?:千克|吨|公斤)"),
     ("circumference", r"周长|走一圈|绕.*?一圈|栏杆|滚动|针尖"),
     ("semicircle_circumference", r"半圆.*周长"),
-    ("both_parts", r"各(?:多少|分得|是)|分别"),
+    ("both_parts", r"各(?:有多少|有|多少|分得|是)|分别|各需|各要"),
     ("diff", r"相差|多多少|少多少|贵多少|便宜多少"),
     ("larger", r"较大的数|多的数|较大的量"),
     ("smaller", r"较小的数|少的数|较小的量"),
@@ -1479,6 +1622,17 @@ class InferenceEngine:
                 z = str(slots["z"])
                 if len(z) == 2 and z.isdigit() and z[0] != "0" and z[1] != "0":
                     slots["z"] = f"{z[0]}.{z[1]}"
+            # 语义常量槽位：题干出现「鸡」「兔」「三轮车」等词时注入腿数/轮数，
+            # 让通用二元混合模型不必为每种对象单写一条规则
+            if rule.implied:
+                for key, assigns in rule.implied.items():
+                    if not re.search(key, text):
+                        continue
+                    for item in str(assigns).split(";"):
+                        if "=" not in item:
+                            continue
+                        k, v = item.split("=", 1)
+                        slots.setdefault(k.strip(), v.strip())
             needed = set(re.findall(r"\{(\w+)\}", rule.expr))
             derived = set(re.findall(r"(\w+)\s*=", rule.prop_slots or ""))
             derived |= {"unit_mul", "unit_div"}
@@ -1577,7 +1731,7 @@ class InferenceEngine:
                 lambda e: sp.Float(float(e), 12))
         result = fmt(expr_out)
 
-        result2 = None
+        result2 = result3 = None
         if rule.second_expr:
             e2 = build(rule.second_expr)
             e2_out, _ = pp.apply(e2) if rule.pi_related else (simplify(e2), False)
@@ -1586,6 +1740,14 @@ class InferenceEngine:
                     lambda e: e.is_Rational and not e.is_Integer,
                     lambda e: sp.Float(float(e), 12))
             result2 = fmt(e2_out)
+        if rule.third_expr:
+            e3 = build(rule.third_expr)
+            e3_out, _ = pp.apply(e3) if rule.pi_related else (simplify(e3), False)
+            if dec:
+                e3_out = e3_out.replace(
+                    lambda e: e.is_Rational and not e.is_Integer,
+                    lambda e: sp.Float(float(e), 12))
+            result3 = fmt(e3_out)
 
         prop_lines = prop_check = prop_note = None
         if rule.proportion:
@@ -1612,7 +1774,7 @@ class InferenceEngine:
         return Solution(text, rule, slots, expr_out, raw_expr, result, result2, unit, pp,
                         numeric, conclusion=conclusion, compare_text=compare_text,
                         prop_lines=prop_lines, prop_check=prop_check, prop_note=prop_note,
-                        match_trace=trace, convert_info=conv)
+                        match_trace=trace, convert_info=conv, result3=result3)
 
 
 # ---------------------------------------------------------------------------
@@ -1675,6 +1837,11 @@ def stepwise(expr) -> list[str]:
         s = fmt(e)
         if s == chain[-1]:
             break
+        # 由「÷整数」化简出的倒数系数会显示成「×0.1 / ×0.5」，
+        # 苏教版递等式不这样写；跳过该中间行，继续算到下一步
+        if ("×" in s and re.search(r"×\d*\.\d", s)
+                and "÷" in chain[-1] and "×" not in chain[-1]):
+            continue
         chain.append(s)
     return chain
 
@@ -1702,7 +1869,9 @@ def step_plan(s):
             val = fmt(simplify(e))
         except Exception:
             val = s.result if i == len(s.rule.steps.split(";")) - 1 else ex
-        if i == len(s.rule.steps.split(";")) - 1:
+        # 只有单一所求量时，最后一步才用主结果兜底；
+        # 有 second/third 的复杂题每步是独立中间量，必须各用自己的值
+        if i == len(s.rule.steps.split(";")) - 1 and not (s.rule.second_expr or s.rule.third_expr):
             val = s.result
         out.append((nm.strip(), ex.format(**s.slots), val))
     return out
@@ -1716,11 +1885,13 @@ class SuJiaoRenderer:
     def _answer(self, s: Solution) -> str:
         tpl = pick_variant(s.rule.answer_variants, s.problem, s.rule.answer)
         ctx = {k: str(v) for k, v in s.slots.items()}
-        ctx.update(result=s.result, r2=s.result2 or "", unit=s.unit,
-                   conclusion=s.conclusion or "")
+        ctx.update(result=s.result, r2=s.result2 or "", r3=s.result3 or "",
+                   unit=s.unit, conclusion=s.conclusion or "")
         txt = tpl.format(**ctx)
         if s.rule.second_answer and s.result2:
             txt += s.rule.second_answer.format(**ctx)
+        if s.rule.third_answer and s.result3:
+            txt += s.rule.third_answer.format(**ctx)
         # 答句规范化：答、冒号、句号收尾
         txt = txt.strip().rstrip("。") + "。"
         return "答：" + txt
@@ -1831,12 +2002,18 @@ class SuJiaoRenderer:
             if s.pi_policy.use_approx_sign and s.numeric:
                 out[-1] = out[-1].replace("= ", "≈ ", 1)
 
-        if s.result2 is not None and s.rule.second_expr:
+        if (s.result2 is not None and s.rule.second_expr
+                and not (mode == "step" and step_plan(s))):
             out.append("")
             vals2 = {k: to_number(v) for k, v in s.slots.items()}
             e2 = parse_expr(s.rule.second_expr.format(**vals2), evaluate=False,
                             local_dict={"pi": PI})
             out.append(f"{fmt(e2)} = {s.result2}" + (f"（{s.unit}）" if s.unit else ""))
+        if (s.result3 is not None and s.rule.third_expr
+                and not (mode == "step" and step_plan(s))):
+            e3 = parse_expr(s.rule.third_expr.format(**vals2), evaluate=False,
+                            local_dict={"pi": PI})
+            out.append(f"{fmt(e3)} = {s.result3}" + (f"（{s.unit}）" if s.unit else ""))
 
         if s.compare_text:
             out.append(s.compare_text + "。")
