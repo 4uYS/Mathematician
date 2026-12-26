@@ -21,7 +21,7 @@
 用法（把本文件单独放到任何目录都能运行）：
   python 专家系统_单文件版.py -q "一个圆的半径是3厘米，它的周长是多少厘米？"
   python 专家系统_单文件版.py -i                        # 交互模式
-  python 专家系统_单文件版.py --list                    # 查看 107 条规则
+  python 专家系统_单文件版.py --list                    # 查看 110 条规则
   python 专家系统_单文件版.py -q "题目" --answer-only   # 只输出答句
   python 专家系统_单文件版.py -q "题目" --step          # 分步列式
   python 专家系统_单文件版.py -q "题目" --equation      # 列方程解
@@ -33,7 +33,7 @@
   python 专家系统_单文件版.py --custom                  # 32 道自定义题检测
   python 专家系统_单文件版.py --custom3                 # 31 道解比例/特殊排版专题检测
   python 专家系统_单文件版.py --custom4                 # 24 道分小问式答题检测
-  python 专家系统_单文件版.py --custom5                 # 23 道风险清单针对性检测
+  python 专家系统_单文件版.py --custom5                 # 24 道风险清单针对性检测
 
 在 Jupyter / Notebook / 手机 Python 运行器里直接点「运行」也能用：
   程序会自动忽略内核注入的 kernel-*.json 参数，然后用 input() 等待输入自定义题目；
@@ -156,6 +156,8 @@ def _fmt(expr) -> str:
         bs = _factor_str(b) if (b.is_Add or b.is_Mul) else _fmt(b)
         if k == 2:
             return bs + "²"
+        if k == sp.Rational(1, 2):
+            return "√" + _factor_str(b)
         return f"{bs}^{_fmt(k)}"
     if e.is_Mul:
         # 负幂因子写成除号：12×4^-1 → 12÷4
@@ -471,6 +473,30 @@ def build_rules() -> list[Rule]:
           pattern=rf"(?:底面半径|半径|r)\D{{0,6}}(?P<r>{NUM})\D{{0,20}}(?:高|h)\D{{0,6}}(?P<h>{NUM})\D{{0,20}}表面积",
           expr="2*pi*{r}*{h}+2*pi*{r}**2", answer="这个圆柱的表面积是{result}{unit}。",
           unit_kind="area", **{k: v for k, v in circle_base.items() if k != "model" and k != "unit_kind"}),
+        # 圆锥形谷堆：由底面周长 C 与高 h 出发的一组应用题
+        # 半径 r = C ÷ π ÷ 2；为通过「数字使用完整性」守卫，h 也抽成槽位
+        C(id="cone_base_S_from_C", name="圆锥形谷堆求占地面积（底面积）", priority=116,
+          model="圆锥的占地面积 = 底面积 = π × (底面周长 ÷ π ÷ 2)²",
+          pattern=rf"底面周长\D{{0,8}}(?P<C>{NUM})\D{{0,20}}(?:高|h)\D{{0,6}}(?P<h>{NUM})\D{{0,80}}(?:占地面积|占地多少|底面积|占地)",
+          expr="pi*({C}/pi/2)**2", answer="占地面积是{result}{unit}。",
+          formula="π×({C}÷π÷2)²",
+          exclude="防雨布|每立方米|侧面积", unit_kind="area",
+          **{k: v for k, v in circle_base.items() if k != "model" and k != "unit_kind"}),
+        C(id="cone_side_S_from_C_h", name="圆锥形谷堆求防雨布面积（侧面积，底面不盖）", priority=116,
+          model="圆锥侧面积 = π × r × 母线；母线 = √(r² + h²)，r = 底面周长 ÷ π ÷ 2",
+          pattern=rf"底面周长\D{{0,8}}(?P<C>{NUM})\D{{0,20}}(?:高|h)\D{{0,6}}(?P<h>{NUM})\D{{0,80}}(?:防雨布|雨布|盖上一层|侧面|表面)",
+          expr="pi*({C}/pi/2)*sqrt(({C}/pi/2)**2+({h})**2)",
+          formula="π×({C}÷π÷2)×√(({C}÷π÷2)²+{h}²)",
+          answer="至少需要{result}{unit}的防雨布。", exclude="每立方米|占地面积",
+          unit_kind="area",
+          **{k: v for k, v in circle_base.items() if k != "model" and k != "unit_kind"}),
+        C(id="cone_weight_from_C", name="圆锥形谷堆求总重量", priority=116,
+          model="总重量 = 圆锥体积 × 每立方米重量 = π × (底面周长 ÷ π ÷ 2)² × 高 ÷ 3 × 每立方米重量",
+          pattern=rf"底面周长\D{{0,8}}(?P<C>{NUM})\D{{0,20}}(?:高|h)\D{{0,6}}(?P<h>{NUM})\D{{0,60}}每立方米\D{{0,20}}(?P<w>{NUM})\D{{0,60}}(?:重|大约重|共重|重量)",
+          expr="pi*({C}/pi/2)**2*{h}/3*{w}",
+          formula="π×({C}÷π÷2)²×{h}÷3×{w}",
+          answer="这堆稻谷大约重{result}{unit}。", exclude="占地面积|防雨布",
+          **{k: v for k, v in circle_base.items() if k != "model" and k != "unit_kind"}),
         C(id="cone_V", name="圆锥的体积",
           model="圆锥的体积 = 底面积 × 高 ÷ 3 = πr²h ÷ 3",
           pattern=rf"圆锥\D{{0,30}}(?:半径|r)\D{{0,6}}(?P<r>{NUM})\D{{0,20}}(?:高|h)\D{{0,6}}(?P<h>{NUM})\D{{0,20}}体积",
@@ -1244,7 +1270,23 @@ class InferenceEngine:
             unit = ""
 
         def build(tpl: str, structural: bool = False):
-            s = tpl.format(**vals)
+            # 分数槽位写成小学生作业本上的形式：能除尽写小数，除不尽加括号写分数
+            # （3/2**2 会被解析成 3/(2**2)，必须避免）
+            def slot_text(v):
+                if isinstance(v, sp.Rational) and not v.is_Integer:
+                    d = int(v.q)
+                    for f in (2, 5):
+                        while d % f == 0:
+                            d //= f
+                    if d == 1:
+                        return f"{float(v):.10f}".rstrip("0").rstrip(".")
+                    return f"({int(v.p)}/{int(v.q)})"
+                return v
+            # 计算用精确有理数（加括号保证乘方优先级）；展示用小学生小数写法
+            exact = {k: (f"({int(v.p)}/{int(v.q)})" if isinstance(v, sp.Rational)
+                         and not v.is_Integer else v) for k, v in vals.items()}
+            safe = {k: slot_text(v) for k, v in vals.items()} if structural else exact
+            s = tpl.format(**safe)
             if structural:
                 return parse_expr(s, evaluate=False, local_dict={"pi": PI})
             return sp.sympify(s, locals={"pi": PI})
@@ -1620,7 +1662,7 @@ def _valid_mark(text, m):
     # 序号必须在行首、或前面是分隔符/空白/中文句末标点
     if st > 0:
         p = text[st - 1]
-        if p not in " \t\n；;。．!！?？，,：:、（(【[":
+        if p not in " \t\n；;。．!！?？，,：:、（(【[）)】]":
             return False
     # 只有「数字+点」类标记才需要防止把「3.14」拆开；
     # 括号类序号后紧跟数字（如「（1）3支钢笔…」）是合法题干
@@ -1744,7 +1786,7 @@ def filter_scene(scene, q):
     return "".join(keep).strip(" \t\n，,。．；;、")
 
 
-def solve_sub_candidates(scene, q, engine):
+def solve_sub_candidates(scene, q, engine, global_pi=None):
     """候选顺序：与本问相关的精简情景 → 全量精简情景 → 原情景 → 仅问句。
 
     先试「去掉无用情景」的版本，解不出再逐步放回条件，既去噪又不会误删。
@@ -1762,7 +1804,11 @@ def solve_sub_candidates(scene, q, engine):
             continue
         seen.add(c)
         tries.append(c)
-        s = engine.solve(c, PiPolicy.from_problem(c))
+        pp = PiPolicy.from_problem(c)
+        if global_pi is not None and not global_pi.keep_symbol:
+            pp.keep_symbol = False
+            pp.approx_value = global_pi.approx_value
+        s = engine.solve(c, pp)
         if s is not None:
             return s, c, tries
     return None, joined, tries
@@ -1821,7 +1867,8 @@ class MathExpertSystem:
         self.engine = InferenceEngine(self.kb)
 
     def _solve_subquestions(self, problem, scene, segs, mode, answer_only, verify):
-        results = [solve_sub_candidates(scene, q, self.engine) for _, q in segs]
+        gp = PiPolicy.from_problem(problem)
+        results = [solve_sub_candidates(scene, q, self.engine, global_pi=gp) for _, q in segs]
         text, answer, recs = render_subquestions(problem, scene, segs, results,
                                                   mode, answer_only, verify)
         if answer_only:
@@ -2415,7 +2462,7 @@ def run_custom4_detect(verbose=False, report=None):
     return 0 if c["PASS"] == len(recs) else 1
 
 
-CUSTOM5_JSON = '{\n "meta": {\n  "title": "第五轮风险清单针对性检测集",\n  "note": "按用户二~四部分的负例/错配、单位换算、π舍入、数字格式、多小问、规则命中建议构造；expect 为人工核算结果，None 表示应诚实拒绝；multi 表示分小问逐问结果用 | 分隔。 第23题为分小问共享情景反推比例尺的 bug 回归。",\n  "total": 23\n },\n "questions": [\n  {\n   "id": 1,\n   "category": "差-比多多少",\n   "question": "5 比 3 多多少？",\n   "expect": "2",\n   "unit": "",\n   "must": [\n    "相差"\n   ],\n   "forbid": [\n    "还剩"\n   ],\n   "multi": false\n  },\n  {\n   "id": 2,\n   "category": "差-比少多少",\n   "question": "5 比 3 少多少？",\n   "expect": "2",\n   "unit": "",\n   "must": [\n    "相差"\n   ],\n   "forbid": [\n    "还剩"\n   ],\n   "multi": false\n  },\n  {\n   "id": 3,\n   "category": "求较小",\n   "question": "小明有15张邮票，小华比小明少5张，小华有多少张？",\n   "expect": "10",\n   "unit": "",\n   "must": [],\n   "forbid": [\n    "还剩"\n   ],\n   "multi": false\n  },\n  {\n   "id": 4,\n   "category": "求较大",\n   "question": "小明有15张邮票，小华比小明多5张，小华有多少张？",\n   "expect": "20",\n   "unit": "",\n   "must": [],\n   "forbid": [\n    "还剩"\n   ],\n   "multi": false\n  },\n  {\n   "id": 5,\n   "category": "反向比多",\n   "question": "果园里有梨树120棵，比桃树多30棵，桃树有多少棵？",\n   "expect": "90",\n   "unit": "",\n   "must": [],\n   "forbid": [\n    "还剩"\n   ],\n   "multi": false\n  },\n  {\n   "id": 6,\n   "category": "跨句负例",\n   "question": "果园里有梨树120棵。桃树比梨树多30棵。另一块地有苹果树45棵，梨树有多少棵？",\n   "expect": "None",\n   "unit": "",\n   "must": [],\n   "forbid": [],\n   "multi": false\n  },\n  {\n   "id": 7,\n   "category": "百分率负例",\n   "question": "先涨价25%再减少20%，现价是原价的百分之几？",\n   "expect": "100",\n   "unit": "",\n   "must": [],\n   "forbid": [],\n   "multi": false\n  },\n  {\n   "id": 8,\n   "category": "单位换算-米到厘米",\n   "question": "大楼高60米，模型高度与实际高度的比是1:100，模型高多少厘米？",\n   "expect": "60",\n   "unit": "厘米",\n   "must": [],\n   "forbid": [],\n   "multi": false\n  },\n  {\n   "id": 9,\n   "category": "单位换算-千米到厘米",\n   "question": "比例尺1:1000，实际距离2千米，图上距离多少厘米？",\n   "expect": "200",\n   "unit": "厘米",\n   "must": [],\n   "forbid": [],\n   "multi": false\n  },\n  {\n   "id": 10,\n   "category": "单位换算-米到厘米",\n   "question": "比例尺1:1000，实际距离50米，图上距离多少厘米？",\n   "expect": "5",\n   "unit": "厘米",\n   "must": [],\n   "forbid": [],\n   "multi": false\n  },\n  {\n   "id": 11,\n   "category": "问第二部分-消毒液",\n   "question": "学校配制消毒液，消毒水和水的比是1:10，要配制1100毫升，需要水多少毫升？",\n   "expect": "1000",\n   "unit": "毫升",\n   "must": [\n    "需要水"\n   ],\n   "forbid": [],\n   "multi": false\n  },\n  {\n   "id": 12,\n   "category": "问第二部分-女生",\n   "question": "某班男生和女生人数比是4:5，全班45人，女生有多少人？",\n   "expect": "25",\n   "unit": "人",\n   "must": [\n    "女生"\n   ],\n   "forbid": [],\n   "multi": false\n  },\n  {\n   "id": 13,\n   "category": "问第二部分-二班",\n   "question": "把60本书按2:3分配给两个班，二班分得多少本？",\n   "expect": "36",\n   "unit": "本",\n   "must": [\n    "二班"\n   ],\n   "forbid": [],\n   "multi": false\n  },\n  {\n   "id": 14,\n   "category": "π等于3.14",\n   "question": "一个圆的半径是1厘米，π=3.14，它的面积是多少平方厘米？",\n   "expect": "3.14",\n   "unit": "平方厘米",\n   "must": [],\n   "forbid": [\n    "保留 π"\n   ],\n   "multi": false\n  },\n  {\n   "id": 15,\n   "category": "圆周率是3.14",\n   "question": "一个圆的半径是1厘米，圆周率是3.14，它的面积是多少平方厘米？",\n   "expect": "3.14",\n   "unit": "平方厘米",\n   "must": [],\n   "forbid": [\n    "保留 π"\n   ],\n   "multi": false\n  },\n  {\n   "id": 16,\n   "category": "精确到十分位",\n   "question": "一个圆的直径是2厘米，π取3.14，精确到十分位，它的面积是多少平方厘米？",\n   "expect": "3.1",\n   "unit": "平方厘米",\n   "must": [],\n   "forbid": [\n    "保留 π"\n   ],\n   "multi": false\n  },\n  {\n   "id": 17,\n   "category": "利息小数",\n   "question": "小明把5000元存入银行，年利率2.75%，存3年，到期可得利息多少元？",\n   "expect": "412.5",\n   "unit": "元",\n   "must": [],\n   "forbid": [\n    "/"\n   ],\n   "multi": false\n  },\n  {\n   "id": 18,\n   "category": "往返小数",\n   "question": "一辆货车从甲地到乙地每小时行60千米，行了3小时，返回时每小时行80千米，返回需要几小时？",\n   "expect": "2.25",\n   "unit": "小时",\n   "must": [],\n   "forbid": [\n    "/"\n   ],\n   "multi": false\n  },\n  {\n   "id": 19,\n   "category": "行程小数",\n   "question": "甲乙两地相距150千米，一辆汽车每小时行60千米，几小时可以到达？",\n   "expect": "2.5",\n   "unit": "小时",\n   "must": [],\n   "forbid": [\n    "/"\n   ],\n   "multi": false\n  },\n  {\n   "id": 20,\n   "category": "无数字追问",\n   "question": "一个圆半径3厘米，求周长？面积？",\n   "expect": "6π|9π",\n   "unit": "厘米|平方厘米",\n   "must": [\n    "（1）",\n    "（2）"\n   ],\n   "forbid": [],\n   "multi": true\n  },\n  {\n   "id": 21,\n   "category": "共享情景数字",\n   "question": "（1）3支钢笔12元，照这样计算，买8支钢笔需要多少元？（2）埃菲尔铁塔高320米，模型高度与原塔高度的比是1:10，模型高多少米？",\n   "expect": "32|32",\n   "unit": "元|米",\n   "must": [\n    "（1）",\n    "（2）"\n   ],\n   "forbid": [],\n   "multi": true\n  },\n  {\n   "id": 22,\n   "category": "分步列式-圆",\n   "question": "一个圆的直径是6厘米，它的面积是多少平方厘米？",\n   "expect": "9π",\n   "unit": "平方厘米",\n   "must": [],\n   "forbid": [],\n   "multi": false\n  },\n  {\n   "id": 23,\n   "category": "共享情景反推比例尺分小问",\n   "question": "港珠澳大桥全长约55千米。学校科技节制作“超级工程”展板，小红在展板上把港珠澳大桥画成一条长22厘米的线段。（1）小红画的这幅图的比例尺是多少？（2）展板上量得某段连接线长6厘米，这段连接线的实际长度是多少千米？",\n   "expect": "250000|15",\n   "unit": "|千米",\n   "must": [\n    "（1）",\n    "（2）",\n    "1∶250000",\n    "15千米"\n   ],\n   "forbid": [\n    "暂未覆盖"\n   ],\n   "multi": true\n  }\n ]\n}'
+CUSTOM5_JSON = '{\n "meta": {\n  "title": "第五轮风险清单针对性检测集",\n  "note": "按用户二~四部分的负例/错配、单位换算、π舍入、数字格式、多小问、规则命中建议构造；expect 为人工核算结果，None 表示应诚实拒绝；multi 表示分小问逐问结果用 | 分隔。 第23题为分小问共享情景反推比例尺的 bug 回归。 第24题为圆锥形谷堆三小问共享情景的 bug 回归。",\n  "total": 24\n },\n "questions": [\n  {\n   "id": 1,\n   "category": "差-比多多少",\n   "question": "5 比 3 多多少？",\n   "expect": "2",\n   "unit": "",\n   "must": [\n    "相差"\n   ],\n   "forbid": [\n    "还剩"\n   ],\n   "multi": false\n  },\n  {\n   "id": 2,\n   "category": "差-比少多少",\n   "question": "5 比 3 少多少？",\n   "expect": "2",\n   "unit": "",\n   "must": [\n    "相差"\n   ],\n   "forbid": [\n    "还剩"\n   ],\n   "multi": false\n  },\n  {\n   "id": 3,\n   "category": "求较小",\n   "question": "小明有15张邮票，小华比小明少5张，小华有多少张？",\n   "expect": "10",\n   "unit": "",\n   "must": [],\n   "forbid": [\n    "还剩"\n   ],\n   "multi": false\n  },\n  {\n   "id": 4,\n   "category": "求较大",\n   "question": "小明有15张邮票，小华比小明多5张，小华有多少张？",\n   "expect": "20",\n   "unit": "",\n   "must": [],\n   "forbid": [\n    "还剩"\n   ],\n   "multi": false\n  },\n  {\n   "id": 5,\n   "category": "反向比多",\n   "question": "果园里有梨树120棵，比桃树多30棵，桃树有多少棵？",\n   "expect": "90",\n   "unit": "",\n   "must": [],\n   "forbid": [\n    "还剩"\n   ],\n   "multi": false\n  },\n  {\n   "id": 6,\n   "category": "跨句负例",\n   "question": "果园里有梨树120棵。桃树比梨树多30棵。另一块地有苹果树45棵，梨树有多少棵？",\n   "expect": "None",\n   "unit": "",\n   "must": [],\n   "forbid": [],\n   "multi": false\n  },\n  {\n   "id": 7,\n   "category": "百分率负例",\n   "question": "先涨价25%再减少20%，现价是原价的百分之几？",\n   "expect": "100",\n   "unit": "",\n   "must": [],\n   "forbid": [],\n   "multi": false\n  },\n  {\n   "id": 8,\n   "category": "单位换算-米到厘米",\n   "question": "大楼高60米，模型高度与实际高度的比是1:100，模型高多少厘米？",\n   "expect": "60",\n   "unit": "厘米",\n   "must": [],\n   "forbid": [],\n   "multi": false\n  },\n  {\n   "id": 9,\n   "category": "单位换算-千米到厘米",\n   "question": "比例尺1:1000，实际距离2千米，图上距离多少厘米？",\n   "expect": "200",\n   "unit": "厘米",\n   "must": [],\n   "forbid": [],\n   "multi": false\n  },\n  {\n   "id": 10,\n   "category": "单位换算-米到厘米",\n   "question": "比例尺1:1000，实际距离50米，图上距离多少厘米？",\n   "expect": "5",\n   "unit": "厘米",\n   "must": [],\n   "forbid": [],\n   "multi": false\n  },\n  {\n   "id": 11,\n   "category": "问第二部分-消毒液",\n   "question": "学校配制消毒液，消毒水和水的比是1:10，要配制1100毫升，需要水多少毫升？",\n   "expect": "1000",\n   "unit": "毫升",\n   "must": [\n    "需要水"\n   ],\n   "forbid": [],\n   "multi": false\n  },\n  {\n   "id": 12,\n   "category": "问第二部分-女生",\n   "question": "某班男生和女生人数比是4:5，全班45人，女生有多少人？",\n   "expect": "25",\n   "unit": "人",\n   "must": [\n    "女生"\n   ],\n   "forbid": [],\n   "multi": false\n  },\n  {\n   "id": 13,\n   "category": "问第二部分-二班",\n   "question": "把60本书按2:3分配给两个班，二班分得多少本？",\n   "expect": "36",\n   "unit": "本",\n   "must": [\n    "二班"\n   ],\n   "forbid": [],\n   "multi": false\n  },\n  {\n   "id": 14,\n   "category": "π等于3.14",\n   "question": "一个圆的半径是1厘米，π=3.14，它的面积是多少平方厘米？",\n   "expect": "3.14",\n   "unit": "平方厘米",\n   "must": [],\n   "forbid": [\n    "保留 π"\n   ],\n   "multi": false\n  },\n  {\n   "id": 15,\n   "category": "圆周率是3.14",\n   "question": "一个圆的半径是1厘米，圆周率是3.14，它的面积是多少平方厘米？",\n   "expect": "3.14",\n   "unit": "平方厘米",\n   "must": [],\n   "forbid": [\n    "保留 π"\n   ],\n   "multi": false\n  },\n  {\n   "id": 16,\n   "category": "精确到十分位",\n   "question": "一个圆的直径是2厘米，π取3.14，精确到十分位，它的面积是多少平方厘米？",\n   "expect": "3.1",\n   "unit": "平方厘米",\n   "must": [],\n   "forbid": [\n    "保留 π"\n   ],\n   "multi": false\n  },\n  {\n   "id": 17,\n   "category": "利息小数",\n   "question": "小明把5000元存入银行，年利率2.75%，存3年，到期可得利息多少元？",\n   "expect": "412.5",\n   "unit": "元",\n   "must": [],\n   "forbid": [\n    "/"\n   ],\n   "multi": false\n  },\n  {\n   "id": 18,\n   "category": "往返小数",\n   "question": "一辆货车从甲地到乙地每小时行60千米，行了3小时，返回时每小时行80千米，返回需要几小时？",\n   "expect": "2.25",\n   "unit": "小时",\n   "must": [],\n   "forbid": [\n    "/"\n   ],\n   "multi": false\n  },\n  {\n   "id": 19,\n   "category": "行程小数",\n   "question": "甲乙两地相距150千米，一辆汽车每小时行60千米，几小时可以到达？",\n   "expect": "2.5",\n   "unit": "小时",\n   "must": [],\n   "forbid": [\n    "/"\n   ],\n   "multi": false\n  },\n  {\n   "id": 20,\n   "category": "无数字追问",\n   "question": "一个圆半径3厘米，求周长？面积？",\n   "expect": "6π|9π",\n   "unit": "厘米|平方厘米",\n   "must": [\n    "（1）",\n    "（2）"\n   ],\n   "forbid": [],\n   "multi": true\n  },\n  {\n   "id": 21,\n   "category": "共享情景数字",\n   "question": "（1）3支钢笔12元，照这样计算，买8支钢笔需要多少元？（2）埃菲尔铁塔高320米，模型高度与原塔高度的比是1:10，模型高多少米？",\n   "expect": "32|32",\n   "unit": "元|米",\n   "must": [\n    "（1）",\n    "（2）"\n   ],\n   "forbid": [],\n   "multi": true\n  },\n  {\n   "id": 22,\n   "category": "分步列式-圆",\n   "question": "一个圆的直径是6厘米，它的面积是多少平方厘米？",\n   "expect": "9π",\n   "unit": "平方厘米",\n   "must": [],\n   "forbid": [],\n   "multi": false\n  },\n  {\n   "id": 23,\n   "category": "共享情景反推比例尺分小问",\n   "question": "港珠澳大桥全长约55千米。学校科技节制作“超级工程”展板，小红在展板上把港珠澳大桥画成一条长22厘米的线段。（1）小红画的这幅图的比例尺是多少？（2）展板上量得某段连接线长6厘米，这段连接线的实际长度是多少千米？",\n   "expect": "250000|15",\n   "unit": "|千米",\n   "must": [\n    "（1）",\n    "（2）",\n    "1∶250000",\n    "15千米"\n   ],\n   "forbid": [\n    "暂未覆盖"\n   ],\n   "multi": true\n  },\n  {\n   "id": 24,\n   "category": "圆锥谷堆三小问共享情景",\n   "question": "秋天到了，小明家收割了一堆稻谷，堆成了一个近似圆锥形。爸爸用卷尺量了量，这堆稻谷的底面周长是 12.56 米，高是 1.5 米。（1）这堆稻谷的占地面积是多少平方米？（2）如果要在稻谷堆的表面盖上一层防雨布（底面不盖），至少需要多少平方米的防雨布？（得数保留整数）（3）如果每立方米稻谷重 600 千克，这堆稻谷大约重多少千克？",\n   "expect": "12.56|16|3768",\n   "unit": "平方米|平方米|千克",\n   "must": [\n    "（1）",\n    "（2）",\n    "（3）",\n    "12.56",\n    "16",\n    "3768",\n    "平方米",\n    "千克"\n   ],\n   "forbid": [\n    "暂未覆盖"\n   ],\n   "multi": true\n  }\n ]\n}'
 CUSTOM5_DATA = json.loads(CUSTOM5_JSON)
 
 
@@ -3144,7 +3191,7 @@ def main(argv=None):
     ap.add_argument("--custom", action="store_true", help="运行 32 道自定义题检测")
     ap.add_argument("--custom3", action="store_true", help="运行 31 道解比例/特殊排版专题检测")
     ap.add_argument("--custom4", action="store_true", help="运行 24 道分小问式答题检测")
-    ap.add_argument("--custom5", action="store_true", help="运行 23 道风险清单针对性检测")
+    ap.add_argument("--custom5", action="store_true", help="运行 24 道风险清单针对性检测")
     ap.add_argument("--report", help="配合 --detect 写出 Markdown 明细报告路径")
     ap.add_argument("--verbose", action="store_true", help="检测时打印逐题明细")
     ap.add_argument("command", nargs="?", choices=["serve"], help="serve：启动网页界面")

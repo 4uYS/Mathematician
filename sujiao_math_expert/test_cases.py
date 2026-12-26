@@ -435,6 +435,39 @@ class TestRulesAndUnits(unittest.TestCase):
             "港珠澳大桥全长约55千米。小红在展板上把港珠澳大桥画成一条长22厘米的线段",
             "小红画的这幅图的比例尺是多少？"))
 
+    def test_cone_stack_three_subquestions(self):
+        """bug 回归：圆锥形谷堆三小问，共享底面周长与高，含近似要求"""
+        q = ("秋天到了，小明家收割了一堆稻谷，堆成了一个近似圆锥形。爸爸用卷尺量了量，"
+             "这堆稻谷的底面周长是 12.56 米，高是 1.5 米。"
+             "（1）这堆稻谷的占地面积是多少平方米？"
+             "（2）如果要在稻谷堆的表面盖上一层防雨布（底面不盖），"
+             "至少需要多少平方米的防雨布？（得数保留整数）"
+             "（3）如果每立方米稻谷重 600 千克，这堆稻谷大约重多少千克？")
+        r = solve(q)
+        self.assertTrue(r["multi"])
+        self.assertEqual(r["sub_count"], 3)
+        self.assertEqual(r["rule"],
+                         "cone_base_S_from_C|cone_side_S_from_C_h|cone_weight_from_C")
+        # 半径 12.56÷3.14÷2=2；底面积 12.56；母线 √(4+2.25)=2.5，侧面积 15.7≈16；
+        # 体积 3.14×4×1.5÷3=6.28，总重 6.28×600=3768
+        self.assertEqual(r["result"], "12.56|16|3768")
+        self.assertIn("（1）占地面积是12.56平方米。", r["answer"])
+        self.assertIn("（2）至少需要16平方米的防雨布。", r["answer"])
+        self.assertIn("（3）这堆稻谷大约重3768千克。", r["answer"])
+        self.assertNotIn("暂未覆盖", r["text"])
+        self.assertIn("【情景处理】", r["text"])
+        self.assertEqual(check_multi_layout(r["text"], ["（1）", "（2）", "（3）"], []), [])
+        # 序号容错：括号说明后紧跟的新序号仍须识别
+        self.assertEqual(len(split_subquestions(
+            "（1）占地面积是多少平方米？（得数保留整数）"
+            "（2）防雨布要多少平方米？（3）共重多少千克？")[1]), 3)
+        # 整题 π 口径共享，但舍入位数只在本问生效
+        pps = [PiPolicy.from_problem(c) for c in [
+            "底面周长12.56米，高1.5米，占地面积是多少平方米？（得数保留整数）",
+            "底面周长12.56米，高1.5米，占地面积是多少平方米？"]]
+        self.assertFalse(pps[0].keep_symbol)
+        self.assertTrue(pps[1].keep_symbol)
+
     def test_uncovered_is_honest(self):
         r = solve("量子纠缠态下的猫有几条腿？")
         self.assertFalse(r["ok"])

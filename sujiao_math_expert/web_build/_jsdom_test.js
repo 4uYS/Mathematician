@@ -15,9 +15,9 @@ function click(s) { $(s).dispatchEvent(new w.MouseEvent('click', { bubbles: true
 function setCheck(s, v) { $(s).checked = v; $(s).dispatchEvent(new w.Event('change', { bubbles: true })); }
 
 ck('WASM 引擎已实例化', !!w.SJ && w.SJ.wasmBytes === 720, w.SJ ? w.SJ.wasmBytes + ' B' : 'no SJ');
-ck('规则库 107 条', w.SJ && w.SJ.ruleCount === 107, w.SJ ? String(w.SJ.ruleCount) : '');
-ck('规则列表已渲染', d.querySelectorAll('#rules .rule-item').length === 107);
-ck('示例按钮已渲染', d.querySelectorAll('#examples .example').length === 7);
+ck('规则库 110 条', w.SJ && w.SJ.ruleCount === 110, w.SJ ? String(w.SJ.ruleCount) : '');
+ck('规则列表已渲染', d.querySelectorAll('#rules .rule-item').length === 110);
+ck('示例按钮已渲染', d.querySelectorAll('#examples .example').length === 8);
 ck('初始状态提示', /已加载/.test($('#status').textContent), $('#status').textContent);
 
 // ① 圆题保留 π
@@ -66,11 +66,11 @@ $('#mode').dispatchEvent(new w.Event('change', { bubbles: true }));
 $('#rsearch').value = '解比例';
 $('#rsearch').dispatchEvent(new w.Event('input', { bubbles: true }));
 const n = d.querySelectorAll('#rules .rule-item').length;
-ck('规则搜索过滤', n > 0 && n < 107, String(n));
+ck('规则搜索过滤', n > 0 && n < 110, String(n));
 $('#rsearch').value = '';
 $('#rsearch').dispatchEvent(new w.Event('input', { bubbles: true }));
 
-// ⑧ 一键自检（137 题）
+// ⑧ 一键自检（161 题）
 click('#selftest');
 const st = $('#status').textContent;
 ck('一键自检 161/161', /161\/161/.test(st) && /全部通过/.test(st), st);
@@ -112,5 +112,17 @@ ck('第六轮 结果一致', r6.result === '250000|15');
 $('#q').value = '【题目】【情景】\n港珠澳大桥全长约55千米。学校科技节制作“超级工程”展板，小红在展板上把港珠澳大桥画成一条长22厘米的线段。\n【问题】\n（1）小红画的这幅图的比例尺是多少？\n（2）展板上量得某段连接线长6厘米，这段连接线的实际长度是多少千米？';
 click('#go');
 ck('第六轮 带标签输入', $('#out').textContent.includes('这幅图的比例尺是1∶250000') && $('#out').textContent.includes('实际长度是15千米'));
+
+// ⑦ 第七轮 bug：圆锥谷堆三小问（共享情景 + 括号说明后紧跟序号 + 整题 π 口径）
+const q7 = '秋天到了，小明家收割了一堆稻谷，堆成了一个近似圆锥形。爸爸用卷尺量了量，这堆稻谷的底面周长是 12.56 米，高是 1.5 米。（1）这堆稻谷的占地面积是多少平方米？（2）如果要在稻谷堆的表面盖上一层防雨布（底面不盖），至少需要多少平方米的防雨布？（得数保留整数）（3）如果每立方米稻谷重 600 千克，这堆稻谷大约重多少千克？';
+$('#q').value = q7; click('#go');
+const o7 = $('#out').textContent;
+ck('第七轮 拆为 3 问', /【小问识别】共 3 问/.test(o7) && (o7.match(/【数量关系式】/g) || []).length === 3);
+const r7 = w.SJ.solve(q7);
+ck('第七轮 规则命中', r7.rule === 'cone_base_S_from_C|cone_side_S_from_C_h|cone_weight_from_C', r7.rule);
+ck('第七轮 结果 12.56|16|3768', r7.result === '12.56|16|3768', r7.result);
+ck('第七轮 答句含三问', r7.answer.includes('（1）') && r7.answer.includes('（2）') && r7.answer.includes('（3）') && !r7.answer.includes('暂未覆盖'));
+ck('第七轮 无近似毛刺', !/\.0000000005/.test(o7));
+ck('第七轮 情景剥离', o7.includes('【情景处理】'));
 console.log('\n失败项：' + fail);
 process.exit(fail ? 1 : 0);

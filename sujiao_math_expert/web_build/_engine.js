@@ -195,6 +195,26 @@ function parseExpr(s) {
   const ast = expr();
   return ast;
 }
+function isqrtBig(n) {
+  // BigInt 整数平方根（牛顿法），用于精确有理数开方
+  if (n < 0n) return 0n;
+  if (n < 2n) return n;
+  let x = 1n << (BigInt(n.toString(2).length + 1) / 2n);
+  while (true) {
+    const y = (x + n / x) / 2n;
+    if (y >= x) return x;
+    x = y;
+  }
+}
+function ratSqrt(x) {
+  const p = WA.num(x), q = WA.den(x);
+  const ip = isqrtBig(BigInt(Math.abs(p))), iq = isqrtBig(BigInt(q));
+  if (ip * ip === BigInt(Math.abs(p)) && iq * iq === BigInt(q)) {
+    if (p < 0) return null;
+    return rat(Number(ip), Number(iq));
+  }
+  return null;
+}
 function evalNode(n, policy) {
   const PI_V = policy.keep_symbol ? vOne(1, ONE) : vOne(0, policy.approxRat);
   switch (n.t) {
@@ -210,6 +230,13 @@ function evalNode(n, policy) {
     case 'fn': {
       const a = n.args.map(x => evalNode(x, policy));
       if (n.name === 'Abs') return vAbs(a[0]) || vOne(0, ZERO);
+      if (n.name === 'sqrt') {
+        const x = vRat(a[0]);
+        if (x === null) return vOne(0, ZERO);
+        const exact = ratSqrt(x);
+        if (exact !== null) return vOne(0, exact);
+        return vOne(0, fromStr(String(Math.sqrt(Math.max(0, WA.tofloat(x))))));
+      }
       const x = vRat(a[0]), y = vRat(a[1]);
       if (x === null || y === null) return vOne(0, ZERO);
       return vOne(0, (n.name === 'Max' ? WA.max : WA.min)(x, y));
@@ -239,7 +266,10 @@ function display(n, policy) {
       const b = wrap(n.b, 3);
       return k === 2 ? b + '²' : b + '^' + k;
     }
-    case 'fn': return n.name + '(' + n.args.map(a => display(a, policy)).join(',') + ')';
+    case 'fn': {
+      if (n.name === 'sqrt') return '√' + wrap(n.args[0], 4);
+      return n.name + '(' + n.args.map(a => display(a, policy)).join(',') + ')';
+    }
     case 'bin': {
       const p = prio(n);
       let a = wrap(n.l, p), b = wrap(n.r, p + (n.op === '-' || n.op === '/' ? 1 : 0));
@@ -692,7 +722,7 @@ function validMark(text, m, st, ed) {
   }
   if (st > 0) {
     const p = text[st - 1];
-    if (!' \t\n；;。．!！?？，,：:、（(【['.includes(p)) return false;
+    if (!' \t\n；;。．!！?？，,：:、（(【[）)】]'.includes(p)) return false;
   }
   if (g.dot) { const nxt = text[ed]; if (nxt && (/\d/.test(nxt) || '.%∶:/'.includes(nxt))) return false; }
   return true;
@@ -769,7 +799,7 @@ function filterScene(scene, q) {
   }
   return keep.join('').trim(' \t\n，,。．；;、');
 }
-function solveSubCandidates(scene, q) {
+function solveSubCandidates(scene, q, gp) {
   const trim = s => s.replace(/\s+/g, '');
   const joined = scene ? (scene + '，' + q).trim('，, \t\n') : q;
   const cleaned = stripScene(joined);
@@ -780,7 +810,9 @@ function solveSubCandidates(scene, q) {
     const t = trim(c.trim());
     if (!t || seen.has(t)) continue;
     seen.add(t); tries.push(t);
-    const s = engineSolve(t, PiPolicy(t));
+    const pp = PiPolicy(t);
+    if (gp && !gp.keep_symbol) { pp.keep_symbol = false; pp.approx_value = gp.approx_value; pp.approxRat = gp.approxRat; }
+    const s = engineSolve(t, pp);
     if (s) return [s, t];
   }
   return [null, joined];
@@ -827,7 +859,8 @@ function solve(problem, opts) {
   const split = splitSubquestions(problem);
   if (split) {
     const segs = split[1];
-    const results = segs.map(x => solveSubCandidates(split[0], x[1]));
+    const gp = PiPolicy(problem);
+    const results = segs.map(x => solveSubCandidates(split[0], x[1], gp));
     const [text, answer, recs] = renderSubquestions(problem, split[0], segs, results,
                                                      opts.mode, opts.answer_only, opts.verify);
     return { ok: recs.every(r => r.ok), text: opts.answer_only ? answer : text,

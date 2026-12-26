@@ -139,6 +139,8 @@ def _fmt(expr) -> str:
         bs = _factor_str(b) if (b.is_Add or b.is_Mul) else _fmt(b)
         if k == 2:
             return bs + "²"
+        if k == sp.Rational(1, 2):
+            return "√" + _factor_str(b)
         return f"{bs}^{_fmt(k)}"
     if e.is_Mul:
         # 负幂因子写成除号：12×4^-1 → 12÷4
@@ -454,6 +456,30 @@ def build_rules() -> list[Rule]:
           pattern=rf"(?:底面半径|半径|r)\D{{0,6}}(?P<r>{NUM})\D{{0,20}}(?:高|h)\D{{0,6}}(?P<h>{NUM})\D{{0,20}}表面积",
           expr="2*pi*{r}*{h}+2*pi*{r}**2", answer="这个圆柱的表面积是{result}{unit}。",
           unit_kind="area", **{k: v for k, v in circle_base.items() if k != "model" and k != "unit_kind"}),
+        # 圆锥形谷堆：由底面周长 C 与高 h 出发的一组应用题
+        # 半径 r = C ÷ π ÷ 2；为通过「数字使用完整性」守卫，h 也抽成槽位
+        C(id="cone_base_S_from_C", name="圆锥形谷堆求占地面积（底面积）", priority=116,
+          model="圆锥的占地面积 = 底面积 = π × (底面周长 ÷ π ÷ 2)²",
+          pattern=rf"底面周长\D{{0,8}}(?P<C>{NUM})\D{{0,20}}(?:高|h)\D{{0,6}}(?P<h>{NUM})\D{{0,80}}(?:占地面积|占地多少|底面积|占地)",
+          expr="pi*({C}/pi/2)**2", answer="占地面积是{result}{unit}。",
+          formula="π×({C}÷π÷2)²",
+          exclude="防雨布|每立方米|侧面积", unit_kind="area",
+          **{k: v for k, v in circle_base.items() if k != "model" and k != "unit_kind"}),
+        C(id="cone_side_S_from_C_h", name="圆锥形谷堆求防雨布面积（侧面积，底面不盖）", priority=116,
+          model="圆锥侧面积 = π × r × 母线；母线 = √(r² + h²)，r = 底面周长 ÷ π ÷ 2",
+          pattern=rf"底面周长\D{{0,8}}(?P<C>{NUM})\D{{0,20}}(?:高|h)\D{{0,6}}(?P<h>{NUM})\D{{0,80}}(?:防雨布|雨布|盖上一层|侧面|表面)",
+          expr="pi*({C}/pi/2)*sqrt(({C}/pi/2)**2+({h})**2)",
+          formula="π×({C}÷π÷2)×√(({C}÷π÷2)²+{h}²)",
+          answer="至少需要{result}{unit}的防雨布。", exclude="每立方米|占地面积",
+          unit_kind="area",
+          **{k: v for k, v in circle_base.items() if k != "model" and k != "unit_kind"}),
+        C(id="cone_weight_from_C", name="圆锥形谷堆求总重量", priority=116,
+          model="总重量 = 圆锥体积 × 每立方米重量 = π × (底面周长 ÷ π ÷ 2)² × 高 ÷ 3 × 每立方米重量",
+          pattern=rf"底面周长\D{{0,8}}(?P<C>{NUM})\D{{0,20}}(?:高|h)\D{{0,6}}(?P<h>{NUM})\D{{0,60}}每立方米\D{{0,20}}(?P<w>{NUM})\D{{0,60}}(?:重|大约重|共重|重量)",
+          expr="pi*({C}/pi/2)**2*{h}/3*{w}",
+          formula="π×({C}÷π÷2)²×{h}÷3×{w}",
+          answer="这堆稻谷大约重{result}{unit}。", exclude="占地面积|防雨布",
+          **{k: v for k, v in circle_base.items() if k != "model" and k != "unit_kind"}),
         C(id="cone_V", name="圆锥的体积",
           model="圆锥的体积 = 底面积 × 高 ÷ 3 = πr²h ÷ 3",
           pattern=rf"圆锥\D{{0,30}}(?:半径|r)\D{{0,6}}(?P<r>{NUM})\D{{0,20}}(?:高|h)\D{{0,6}}(?P<h>{NUM})\D{{0,20}}体积",
@@ -1227,7 +1253,23 @@ class InferenceEngine:
             unit = ""
 
         def build(tpl: str, structural: bool = False):
-            s = tpl.format(**vals)
+            # 分数槽位写成小学生作业本上的形式：能除尽写小数，除不尽加括号写分数
+            # （3/2**2 会被解析成 3/(2**2)，必须避免）
+            def slot_text(v):
+                if isinstance(v, sp.Rational) and not v.is_Integer:
+                    d = int(v.q)
+                    for f in (2, 5):
+                        while d % f == 0:
+                            d //= f
+                    if d == 1:
+                        return f"{float(v):.10f}".rstrip("0").rstrip(".")
+                    return f"({int(v.p)}/{int(v.q)})"
+                return v
+            # 计算用精确有理数（加括号保证乘方优先级）；展示用小学生小数写法
+            exact = {k: (f"({int(v.p)}/{int(v.q)})" if isinstance(v, sp.Rational)
+                         and not v.is_Integer else v) for k, v in vals.items()}
+            safe = {k: slot_text(v) for k, v in vals.items()} if structural else exact
+            s = tpl.format(**safe)
             if structural:
                 return parse_expr(s, evaluate=False, local_dict={"pi": PI})
             return sp.sympify(s, locals={"pi": PI})
@@ -1603,7 +1645,7 @@ def _valid_mark(text, m):
     # 序号必须在行首、或前面是分隔符/空白/中文句末标点
     if st > 0:
         p = text[st - 1]
-        if p not in " \t\n；;。．!！?？，,：:、（(【[":
+        if p not in " \t\n；;。．!！?？，,：:、（(【[）)】]":
             return False
     # 只有「数字+点」类标记才需要防止把「3.14」拆开；
     # 括号类序号后紧跟数字（如「（1）3支钢笔…」）是合法题干
@@ -1727,7 +1769,7 @@ def filter_scene(scene, q):
     return "".join(keep).strip(" \t\n，,。．；;、")
 
 
-def solve_sub_candidates(scene, q, engine):
+def solve_sub_candidates(scene, q, engine, global_pi=None):
     """候选顺序：与本问相关的精简情景 → 全量精简情景 → 原情景 → 仅问句。
 
     先试「去掉无用情景」的版本，解不出再逐步放回条件，既去噪又不会误删。
@@ -1745,7 +1787,11 @@ def solve_sub_candidates(scene, q, engine):
             continue
         seen.add(c)
         tries.append(c)
-        s = engine.solve(c, PiPolicy.from_problem(c))
+        pp = PiPolicy.from_problem(c)
+        if global_pi is not None and not global_pi.keep_symbol:
+            pp.keep_symbol = False
+            pp.approx_value = global_pi.approx_value
+        s = engine.solve(c, pp)
         if s is not None:
             return s, c, tries
     return None, joined, tries
@@ -1804,7 +1850,8 @@ class MathExpertSystem:
         self.engine = InferenceEngine(self.kb)
 
     def _solve_subquestions(self, problem, scene, segs, mode, answer_only, verify):
-        results = [solve_sub_candidates(scene, q, self.engine) for _, q in segs]
+        gp = PiPolicy.from_problem(problem)
+        results = [solve_sub_candidates(scene, q, self.engine, global_pi=gp) for _, q in segs]
         text, answer, recs = render_subquestions(problem, scene, segs, results,
                                                   mode, answer_only, verify)
         if answer_only:
