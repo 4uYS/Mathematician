@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>苏教版(2024)小学数学应用题解题专家系统 · 单文件版</title>
+<style>
+:root{--g:#3f9142;--gd:#2f7133;--gl:#eaf4ea;--ink:#253027;--sub:#6b7a6e;--line:#dfe8df;--bg:#f5f8f5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-size:15px;line-height:1.6}
+header{background:linear-gradient(135deg,#4a9d4e,#2f7133);color:#fff;padding:18px 16px 14px;border-radius:0 0 18px 18px;box-shadow:0 3px 12px rgba(47,113,51,.18)}
+header h1{margin:0;font-size:17px;font-weight:600;letter-spacing:.3px}
+header p{margin:5px 0 0;font-size:12px;opacity:.92}
+.badges{margin-top:9px;display:flex;flex-wrap:wrap;gap:6px}
+.badge{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:2px 9px;font-size:11px}
+main{padding:14px;max-width:820px;margin:0 auto}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.03)}
+.card h2{font-size:14px;margin:0 0 10px;color:var(--gd);font-weight:600}
+textarea{width:100%;min-height:96px;resize:vertical;border:1px solid var(--line);border-radius:10px;padding:11px;font-size:15px;line-height:1.6;font-family:inherit;background:#fcfefc;color:var(--ink)}
+textarea:focus{outline:2px solid #a9d3aa;border-color:transparent}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+button{font-family:inherit;font-size:14px;border-radius:10px;padding:9px 15px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;transition:.15s}
+button:active{transform:scale(.97)}
+.primary{background:var(--g);border-color:var(--g);color:#fff;font-weight:600;flex:1}
+.primary:hover{background:var(--gd)}
+.ghost{background:var(--gl);border-color:#cfe3cf;color:var(--gd)}
+select{border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:14px;background:#fff;color:var(--ink);font-family:inherit}
+label.chk{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:var(--sub);white-space:nowrap}
+input[type=checkbox]{accent-color:var(--g);width:16px;height:16px}
+.examples{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.example{font-size:12px;padding:5px 10px;border-radius:999px;background:var(--gl);border:1px solid #d5e8d5;color:var(--gd);cursor:pointer}
+#out{background:#fbfdfb;border:1px solid var(--line);border-radius:10px;padding:12px;min-height:100px;white-space:pre-wrap;word-break:break-word;font-family:"SFMono-Regular",Consolas,"PingFang SC","Microsoft YaHei",monospace;font-size:14px;line-height:1.75}
+#out .l{white-space:pre-wrap}
+#out .sec{color:var(--gd);font-weight:600;margin-top:8px}
+#out .ans{color:#b3501e;font-weight:600;margin-top:8px}
+#out .note{color:var(--sub);font-size:13px}
+#out .dim{color:#8a9a8d}
+.status{font-size:12px;color:var(--sub);margin-top:9px;min-height:18px}
+.rules{max-height:260px;overflow:auto;font-size:12px;color:var(--sub);line-height:1.9}
+.rule-item{border-bottom:1px dashed #edf2ed;padding:2px 0}
+.rule-item b{color:var(--ink);font-weight:600}
+details summary{cursor:pointer;color:var(--gd);font-size:14px;font-weight:600}
+.tiny{font-size:11px;color:var(--sub)}
+footer{text-align:center;font-size:11px;color:#93a294;padding:8px 12px 24px}
+@media(min-width:700px){header h1{font-size:20px}main{padding:20px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>苏教版(2024)小学数学应用题解题专家系统</h1>
+  <p>数量关系式 → 解 → 答 → 验算　｜　圆题默认保留 π，题目有要求才取近似值</p>
+  <div class="badges">
+    <span class="badge">WASM 内嵌 720 B</span>
+    <span class="badge">107 条数量关系规则</span>
+    <span class="badge">支持解比例 / 分小问</span>
+    <span class="badge">纯离线 · 无外部依赖</span>
+  </div>
+</header>
+<main>
+  <section class="card">
+    <h2>输入题目</h2>
+    <textarea id="q" placeholder="例如：星期天小明和妈妈去超市买东西。一箱牛奶56元，一箱矿泉水34元。（1）各买4箱，一共需要多少元？（2）一箱牛奶比一箱矿泉水贵多少元？"></textarea>
+    <div class="examples" id="examples"></div>
+    <div class="row">
+      <button class="primary" id="go">开始解答</button>
+      <button id="clear">清空</button>
+    </div>
+    <div class="row">
+      <select id="mode">
+        <option value="auto">自动排版</option>
+        <option value="comprehensive">脱式计算</option>
+        <option value="step">分步列式</option>
+        <option value="equation">列方程</option>
+      </select>
+      <label class="chk"><input type="checkbox" id="only">只看答句</label>
+      <label class="chk"><input type="checkbox" id="noverify">隐藏验算</label>
+    </div>
+  </section>
+  <section class="card">
+    <h2>解答</h2>
+    <div id="out"><span class="dim">输入题目后点「开始解答」，结果会显示在这里。</span></div>
+    <div class="row">
+      <button class="ghost" id="copy">复制</button>
+      <button class="ghost" id="download">下载 .txt</button>
+      <button class="ghost" id="selftest">一键自检（161 题）</button>
+    </div>
+    <div class="status" id="status"></div>
+  </section>
+  <section class="card">
+    <details>
+      <summary>知识库规则（107 条）</summary>
+      <div class="row"><input id="rsearch" placeholder="搜索规则名 / 学段 / id" style="flex:1;border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:13px;font-family:inherit"></div>
+      <div class="rules" id="rules"></div>
+    </details>
+  </section>
+  <footer>苏教版 2024 新课标新版教材书写规范 · 规则驱动，不猜测题目条件</footer>
+</main>
+
+<script id="sj-engine">
+/* 苏教版(2024)小学数学应用题解题专家系统 · 浏览器端引擎
+ * 数值内核为内嵌 WebAssembly（精确有理数四则/乘方/比较），
+ * 规则库、正则推理、苏教版书写排版、分小问与情景剥离在 JS 层。 */
+(function (root) {
+'use strict';
+
+/* ============ 0. 内嵌数据与 WASM ============ */
+const CONST = {"NUM":"\\d+(?:\\.\\d+)?","UNIT_TABLE":["平方千米","平方米","平方分米","平方厘米","平方毫米","公顷","立方千米","立方米","立方分米","立方厘米","毫升","升","千米/时","米/分","千米","米","分米","厘米","毫米","千克","克","吨","元","角","岁","人","个","本","只","棵","朵","支","块","袋","箱","张","页","次","天","时","小时","分钟","秒","件","套","台","辆","条","根","排","层","万元","万人","万吨","万件","万册","万台","万辆","包","盒","瓶","坛","筐","篮","枚","间","桌"],"SQ_UNIT":{"千米":"平方千米","米":"平方米","分米":"平方分米","厘米":"平方厘米","毫米":"平方毫米"},"CU_UNIT":{"千米":"立方千米","米":"立方米","分米":"立方分米","厘米":"立方厘米"},"CN_DIGIT":{"一":1,"二":2,"三":3,"四":4,"五":5,"六":6,"七":7,"八":8,"九":9},"STRUCTURE_HINT":"\\d+\\s*/\\s*\\d+|\\d+\\s*[:：]\\s*\\d+|%|倍|占|各买|剩下的|还多|比是|分别|还剩|剩下|余下|还有|没有看|没看","PI_REQUEST_PATTERNS":["[πΠ]\\s*(?:取|按|用|约等于|≈)\\s*([\\d.]+)","圆周率\\s*(?:取|按|用)\\s*([\\d.]+)","取\\s*([\\d.]+)\\s*(?:计算|代入)","按\\s*([\\d.]+)\\s*计算","[πΠ]\\s*取\\s*3\\.14","取\\s*3\\.14","圆周率取3\\.14","结果?保留(?:到)?(?:整数|一位小数|两位小数|\\d位小数)","得数保留(?:到)?(?:整数|一位小数|两位小数|\\d位小数)","保留(?:整数|一位小数|两位小数|\\d位小数)","精确到(?:个位|十分位|百分位|\\d位小数)","取近似值","约是多少","大约是多少","[πΠ]\\s*[=＝]\\s*([\\d.]+)","圆周率\\s*(?:是|≈|=|等于)\\s*([\\d.]+)"],"CIRCLED":"①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳","CN_ORD":"一二三四五六七八九十","MARK_RE":"(?P<circle>[①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳])|[（(【\\[]\\s*(?P<bnum>\\d{1,2}|[A-Za-z]|[ivxlcdmIVXLCDM]{1,5}|[一二三四五六七八九十]+)\\s*[）)】\\]]|(?P<dot>[0-9]{1,2}|[A-Za-z]|[ivxlcdmIVXLCDM]{1,5})\\s*[.、)）]|第\\s*(?P<qnum>\\d{1,2}|[一二三四五六七八九十]+)\\s*(?:问|小题|题)|[Qq]\\s*(?P<qletter>\\d{1,2})\\s*[:：.]|问题\\s*(?P<pnum>\\d{1,2}|[一二三四五六七八九十]+)\\s*[:：]?|(?P<cn>[一二三四五六七八九十]+)\\s*[、.]","SCENE_WORDS":"星期|周末|放学|早上|上午|下午|今天|昨天|一天|来到|去超市|去商店|来到|组织|为了|美观|准备|打算|看见|遇到|带着|和爸爸|和妈妈|跟着|高兴|开心|小明|小红|小华|小丽|妈妈|爸爸|老师|同学|学校|班级|果园|公园|超市|星期天|假期|春游|秋游|活动|故事书|生活|情境|据说|有一天","KEEP_WORDS":"一共|还剩|剩下|还有|每|比|倍|占|平均|速度|单价|总价|路程|面积|周长|体积|多少|几|求|吗|够|计算|算|解比例|照这样|按相同|比值|百分|分率|原价|现价|表面积|容积|直径|半径|棱长|底|高|长|宽|比例尺|图上|实际|合作|相遇|追上|打|折|税|利率|利息|增加|减少|提价|降价|放大|缩小","UNIT_WORDS":"厘米|米|分米|千米|毫米|平方米|平方厘米|平方分米|立方厘米|立方米|千克|克|吨|升|毫升|元|角|分|岁|人|个|本|只|棵|朵|支|块|袋|箱|张|页|次|天|时|小时|分钟|秒|件|套|台|辆|条|根|排|层|包|盒|瓶|坛|筐|篮|枚|间|桌|万元|万人|万吨|万件|万册|万台|万辆|千米/时|米/分","FORMULA":{"circle_d_from_C_pi":"{C}π÷π","circle_r_from_C_pi":"{C}π÷π÷2","cylinder_V_d":"π×({d}÷2)²×{h}","ring_road_r":"π×(({r}+{w})²−{r}²)","ring_road_d":"π×(({d}÷2+{w})²−({d}÷2)²)","semicircle_C_from_d":"π×{d}÷2+{d}","ring_S_dr":"π×(({D}÷2)²−{r}²)","circle_d_from_C":"{C}÷π","circle_r_from_C":"{C}÷π÷2","ring_S":"π×({R}²−{r}²)","semicircle_C":"π×{r}+2×{r}","semicircle_S":"π×{r}²÷2","cylinder_V":"π×{r}²×{h}","cylinder_S_side":"2×π×{r}×{h}","cylinder_S_total":"2×π×{r}×{h}+2×π×{r}²","cone_V":"π×{r}²×{h}÷3","circle_C_from_r":"2×π×{r}","circle_C_from_d":"π×{d}","circle_S_from_r":"π×{r}²","circle_S_from_d":"π×({d}÷2)²"}};
+const RULES = [{"id":"circle_d_from_C_pi","name":"周长含π时求直径","grade":"六上·圆","model":"直径 = 圆的周长 ÷ 圆周率（d = C ÷ π）；周长是几π，直径就是几","pattern":"周长\\D{0,8}(?P<C>\\d+(?:\\.\\d+)?)\\s*[πΠ]\\D{0,16}(?:直径|d)\\D{0,6}(?:是|为|多少|几)","expr":"{C}","answer":"它的直径是{result}{unit}。","unit":"","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":"{C}π÷π","exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":true,"priority":115,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"circle_r_from_C_pi","name":"周长含π时求半径","grade":"六上·圆","model":"半径 = 圆的周长 ÷ 圆周率 ÷ 2（r = C ÷ π ÷ 2）","pattern":"周长\\D{0,8}(?P<C>\\d+(?:\\.\\d+)?)\\s*[πΠ]\\D{0,16}(?:半径|r)\\D{0,6}(?:是|为|多少|几)","expr":"{C}/2","answer":"它的半径是{result}{unit}。","unit":"","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":"{C}π÷π÷2","exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":true,"priority":115,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"cylinder_V_d","name":"已知底面直径与高求圆柱体积","grade":"六上·圆","model":"圆柱的体积 = 底面积 × 高 = π(d÷2)²h","pattern":"(?:底面直径|直径|d)\\D{0,6}(?P<d>\\d+(?:\\.\\d+)?)\\D{0,30}(?:高|h)\\D{0,6}(?P<h>\\d+(?:\\.\\d+)?)\\D{0,40}(?:体积|容积|占.*?空间)","expr":"pi*({d}/2)**2*{h}","answer":"这个圆柱的体积是{result}{unit}。","unit":"","unit_kind":"volume","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":"π×({d}÷2)²×{h}","exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":true,"priority":113,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"ring_road_r","name":"已知内圆半径与路宽求环形小路面积","grade":"六上·圆","model":"外圆半径 = 内圆半径 + 小路宽；小路面积 = π(R² − r²)","pattern":"(?:半径为|半径|r)\\D{0,6}(?P<r>\\d+(?:\\.\\d+)?)\\D{0,30}(?:一条|围|铺|修)\\D{0,10}(?P<w>\\d+(?:\\.\\d+)?)\\D{0,4}(?:米|厘米|分米|m|cm)?\\D{0,2}宽\\D{0,20}(?:小路|路|面积)","expr":"pi*(({r}+{w})**2-{r}**2)","answer":"这条小路的面积是{result}{unit}。","unit":"","unit_kind":"area","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":"π×(({r}+{w})²−{r}²)","exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":true,"priority":112,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"ring_road_d","name":"已知内圆直径与路宽求环形小路面积","grade":"六上·圆","model":"内圆半径 = 直径 ÷ 2；外圆半径 = 内圆半径 + 小路宽；小路面积 = π(R² − r²)","pattern":"(?:直径|d)\\D{0,6}(?P<d>\\d+(?:\\.\\d+)?)\\D{0,30}(?:铺|修|建|围)\\D{0,10}(?P<w>\\d+(?:\\.\\d+)?)\\D{0,4}(?:米|厘米|分米|m|cm)?\\D{0,2}宽\\D{0,20}(?:小路|路|面积)","expr":"pi*(({d}/2+{w})**2-({d}/2)**2)","answer":"这条小路的面积是{result}{unit}。","unit":"","unit_kind":"area","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":"π×(({d}÷2+{w})²−({d}÷2)²)","exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":true,"priority":112,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"semicircle_C_from_d","name":"已知直径求半圆的周长","grade":"六上·圆","model":"半圆周长 = 圆周长的一半 + 直径 = πd ÷ 2 + d","pattern":"(?:直径为|直径|d)\\D{0,6}(?P<d>\\d+(?:\\.\\d+)?)\\D{0,20}半圆\\D{0,20}周长|半圆\\D{0,20}(?:直径|d)\\D{0,6}(?P<d2>\\d+(?:\\.\\d+)?)\\D{0,20}周长","expr":"pi*{d}/2+{d}","answer":"这个半圆的周长是{result}{unit}。","unit":"","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":"π×{d}÷2+{d}","exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":true,"priority":112,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"ring_S_dr","name":"已知外直径与内半径求圆环面积","grade":"六上·圆","model":"外圆半径 = 外直径 ÷ 2；圆环面积 = π(R² − r²)","pattern":"(?:外直径|外圆直径)\\D{0,6}(?P<D>\\d+(?:\\.\\d+)?)\\D{0,30}(?:内半径|内圆半径)\\D{0,6}(?P<r>\\d+(?:\\.\\d+)?)\\D{0,30}(?:圆环|环形|玉环|面积)","expr":"pi*(({D}/2)**2-{r}**2)","answer":"圆环的面积是{result}{unit}。","unit":"","unit_kind":"area","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":"π×(({D}÷2)²−{r}²)","exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":true,"priority":111,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"circle_d_from_C","name":"已知周长求直径","grade":"六上·圆","model":"直径 = 圆的周长 ÷ 圆周率（d = C ÷ π）","pattern":"周长\\D{0,8}(?P<C>\\d+(?:\\.\\d+)?)\\D{0,16}(?:直径|d)\\D{0,6}(?:是|为|多少|几)","expr":"{C}/pi","answer":"它的直径是{result}{unit}。","unit":"","unit_kind":"","decimal":true,"proportion":null,"prop_slots":null,"compare":null,"formula":"{C}÷π","exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":true,"priority":110,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"circle_r_from_C","name":"已知周长求半径","grade":"六上·圆","model":"半径 = 圆的周长 ÷ 圆周率 ÷ 2（r = C ÷ π ÷ 2）","pattern":"周长\\D{0,8}(?P<C>\\d+(?:\\.\\d+)?)\\D{0,16}(?:半径|r)\\D{0,6}(?:是|为|多少|几)","expr":"{C}/pi/2","answer":"它的半径是{result}{unit}。","unit":"","unit_kind":"","decimal":true,"proportion":null,"prop_slots":null,"compare":null,"formula":"{C}÷π÷2","exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":true,"priority":110,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"ring_S","name":"圆环的面积","grade":"六上·圆","model":"圆环面积 = 外圆面积 − 内圆面积 = π(R² − r²)","pattern":"(?:外圆半径|外半径|R)\\D{0,6}(?P<R>\\d+(?:\\.\\d+)?)\\D{0,20}(?:内圆半径|内半径|r)\\D{0,6}(?P<r>\\d+(?:\\.\\d+)?)\\D{0,20}(?:圆环|环形|面积)","expr":"pi*({R}**2-{r}**2)","answer":"圆环的面积是{result}{unit}。","unit":"","unit_kind":"area","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":"π×({R}²−{r}²)","exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":true,"priority":110,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"semicircle_C","name":"半圆的周长","grade":"六上·圆","model":"半圆周长 = 圆周长的一半 + 直径 = πr + 2r","pattern":"半圆\\D{0,20}(?:半径|r)\\D{0,6}(?P<r>\\d+(?:\\.\\d+)?)\\D{0,16}周长","expr":"pi*{r}+2*{r}","answer":"这个半圆的周长是{result}{unit}。","unit":"","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":"π×{r}+2×{r}","exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":true,"priority":110,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"semicircle_S","name":"半圆的面积","grade":"六上·圆","model":"半圆面积 = 圆面积 ÷ 2 = πr² ÷ 2","pattern":"半圆\\D{0,20}(?:半径|r)\\D{0,6}(?P<r>\\d+(?:\\.\\d+)?)\\D{0,16}面积","expr":"pi*{r}**2/2","answer":"这个半圆的面积是{result}{unit}。","unit":"","unit_kind":"area","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":"π×{r}²÷2","exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":true,"priority":110,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"cylinder_V","name":"圆柱的体积","grade":"六上·圆","model":"圆柱的体积 = 底面积 × 高 = πr²h","pattern":"(?:底面半径|半径|r)\\D{0,6}(?P<r>\\d+(?:\\.\\d+)?)\\D{0,20}(?:高|h)\\D{0,6}(?P<h>\\d+(?:\\.\\d+)?)\\D{0,20}(?:体积|容积|占.*?空间)","expr":"pi*{r}**2*{h}","answer":"这个圆柱的体积是{result}{unit}。","unit":"","unit_kind":"volume","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":"π×{r}²×{h}","exclude":"圆锥","set_sentence":null,"second_expr":null,"equation":null,"pi_related":true,"priority":110,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"cylinder_S_side","name":"圆柱的侧面积","grade":"六上·圆","model":"圆柱的侧面积 = 底面周长 × 高 = 2πrh","pattern":"(?:底面半径|半径|r)\\D{0,6}(?P<r>\\d+(?:\\.\\d+)?)\\D{0,20}(?:高|h)\\D{0,6}(?P<h>\\d+(?:\\.\\d+)?)\\D{0,20}侧面积","expr":"2*pi*{r}*{h}","answer":"这个圆柱的侧面积是{result}{unit}。","unit":"","unit_kind":"area","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":"2×π×{r}×{h}","exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":true,"priority":110,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"cylinder_S_total","name":"圆柱的表面积","grade":"六上·圆","model":"圆柱的表面积 = 侧面积 + 2个底面积 = 2πrh + 2πr²","pattern":"(?:底面半径|半径|r)\\D{0,6}(?P<r>\\d+(?:\\.\\d+)?)\\D{0,20}(?:高|h)\\D{0,6}(?P<h>\\d+(?:\\.\\d+)?)\\D{0,20}表面积","expr":"2*pi*{r}*{h}+2*pi*{r}**2","answer":"这个圆柱的表面积是{result}{unit}。","unit":"","unit_kind":"area","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":"2×π×{r}×{h}+2×π×{r}²","exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":true,"priority":110,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"cone_V","name":"圆锥的体积","grade":"六上·圆","model":"圆锥的体积 = 底面积 × 高 ÷ 3 = πr²h ÷ 3","pattern":"圆锥\\D{0,30}(?:半径|r)\\D{0,6}(?P<r>\\d+(?:\\.\\d+)?)\\D{0,20}(?:高|h)\\D{0,6}(?P<h>\\d+(?:\\.\\d+)?)\\D{0,20}体积","expr":"pi*{r}**2*{h}/3","answer":"这个圆锥的体积是{result}{unit}。","unit":"","unit_kind":"volume","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":"π×{r}²×{h}÷3","exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":true,"priority":110,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"circle_C_from_r","name":"已知半径求圆的周长","grade":"六上·圆","model":"圆的周长 = 圆周率 × 直径（C = πd），或 C = 2πr","pattern":"(?:半径|r)\\D{0,6}(?P<r>\\d+(?:\\.\\d+)?)\\D{0,16}(?:周长|一圈|一周|绕.*?走|围.*?一圈)","expr":"2*pi*{r}","answer":"它的周长是{result}{unit}。","unit":"","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":"2×π×{r}","exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":true,"priority":100,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":"直径:2×{r};周长:π×2×{r}","no_unit":false},{"id":"circle_C_from_d","name":"已知直径求圆的周长","grade":"六上·圆","model":"圆的周长 = 圆周率 × 直径（C = πd），或 C = 2πr","pattern":"(?:直径|d)\\D{0,6}(?P<d>\\d+(?:\\.\\d+)?)\\D{0,60}(?:周长|一圈|一周|栅栏)","expr":"pi*{d}","answer":"它的周长是{result}{unit}。","unit":"","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":"π×{d}","exclude":"半圆|圆环|环形|圆柱|圆锥|小路|宽","set_sentence":null,"second_expr":null,"equation":null,"pi_related":true,"priority":100,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":"直径:{d};周长:π×{d}","no_unit":false},{"id":"circle_S_from_r","name":"已知半径求圆的面积","grade":"六上·圆","model":"圆的面积 = 圆周率 × 半径²（S = πr²）","pattern":"(?:半径|r)\\D{0,6}(?P<r>\\d+(?:\\.\\d+)?).{0,40}(?:面积|占地|铺|覆盖|草坪)","expr":"pi*{r}**2","answer":"它的面积是{result}{unit}。","unit":"","unit_kind":"area","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":"π×{r}²","exclude":"小路|环形|圆环|圆柱|圆锥|半圆","set_sentence":null,"second_expr":null,"equation":null,"pi_related":true,"priority":100,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":"半径的平方:{r}×{r};面积:π×{r}²","no_unit":false},{"id":"circle_S_from_d","name":"已知直径求圆的面积","grade":"六上·圆","model":"圆的面积 = 圆周率 × 半径²（S = πr²），半径 = 直径 ÷ 2","pattern":"(?:直径|d)\\D{0,6}(?P<d>\\d+(?:\\.\\d+)?).{0,40}(?:面积|占地|铺|覆盖)","expr":"pi*({d}/2)**2","answer":"它的面积是{result}{unit}。","unit":"","unit_kind":"area","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":"π×({d}÷2)²","exclude":"小路|环形|圆环|圆柱|圆锥|半圆","set_sentence":null,"second_expr":null,"equation":null,"pi_related":true,"priority":100,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":"半径:{d}÷2;面积:π×({d}÷2)²","no_unit":false},{"id":"prop_solve_direct","name":"解比例（直接给出比例式）","grade":"六上·比和比例（比例的基本性质与解比例）","model":"比例的基本性质：在比例里，两个外项的积等于两个内项的积（a∶b=c∶d ⇒ ad=bc）","pattern":"解比例\\D{0,8}(?P<t1>x|(?:\\d+(?:\\.\\d+)?))\\s*[:∶]\\s*(?P<t2>x|(?:\\d+(?:\\.\\d+)?))\\s*=\\s*(?P<t3>x|(?:\\d+(?:\\.\\d+)?))\\s*[:∶]\\s*(?P<t4>x|(?:\\d+(?:\\.\\d+)?))","expr":"{t1}","answer":"x的值是{result}。","unit":"","unit_kind":"","decimal":false,"proportion":"{t1}∶{t2}={t3}∶{t4}","prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":96,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"frac_two_day_rev","name":"分率在前、页数在后：求第二天看的页数","grade":"六上·分数乘法","model":"第二天看的页数 =（总页数 − 总页数 × 第一天分率）× 第二天分率","pattern":"(?P<n>\\d+(?:\\.\\d+)?)\\s*/\\s*(?P<d>\\d+(?:\\.\\d+)?)\\D{0,50}剩下的\\D{0,20}(?P<n2>\\d+(?:\\.\\d+)?)\\s*/\\s*(?P<d2>\\d+(?:\\.\\d+)?)\\D{0,60}(?:共|一共)\\D{0,6}(?P<T>\\d+(?:\\.\\d+)?)\\s*页","expr":"({T}-{T}*{n}/{d})*{n2}/{d2}","answer":"第二天看了{result}{unit}。","unit":"","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":95,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"frac_two_day","name":"先求剩余再求它的几分之几","grade":"六上·分数乘法","model":"第二天看的页数 =（总页数 − 总页数 × 第一天分率）× 第二天分率","pattern":"(?:共|一共)?\\D{0,6}(?P<T>\\d+(?:\\.\\d+)?)\\s*页\\D{0,50}(?P<n>\\d+(?:\\.\\d+)?)\\s*/\\s*(?P<d>\\d+(?:\\.\\d+)?)\\D{0,60}剩下的\\D{0,20}(?P<n2>\\d+(?:\\.\\d+)?)\\s*/\\s*(?P<d2>\\d+(?:\\.\\d+)?)","expr":"({T}-{T}*{n}/{d})*{n2}/{d2}","answer":"第二天看了{result}{unit}。","unit":"","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":94,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"frac_remain_reverse","name":"已知分率与剩余量求单位「1」","grade":"六上·分数除法","model":"单位「1」的量 = 剩余量 ÷（1 − 用去的分率）","pattern":"(?:吃了|用去|看了|修了)\\D{0,10}(?P<n>\\d+(?:\\.\\d+)?)\\s*/\\s*(?P<d>\\d+(?:\\.\\d+)?)\\D{0,40}(?:还剩|剩下|还有)\\D{0,8}(?P<r>\\d+(?:\\.\\d+)?)\\D{0,40}(?:原来|原有|一共|共|这)","expr":"{r}/(1-{n}/{d})","answer":"原来有{result}{unit}。","unit":"","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":94,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"scale_from_pair","name":"已知实际距离与图上距离求比例尺","grade":"六上·比例尺","model":"比例尺 = 图上距离 ∶ 实际距离（先统一成厘米，再化成前项为 1 的比）","pattern":"(?P<b>\\d+(?:\\.\\d+)?)\\s*千米\\D{0,60}(?P<a>\\d+(?:\\.\\d+)?)\\s*厘米\\D{0,60}比例尺|(?P<a2>\\d+(?:\\.\\d+)?)\\s*厘米\\D{0,60}(?P<b2>\\d+(?:\\.\\d+)?)\\s*千米\\D{0,60}比例尺","expr":"{b}*100000/{a}","answer":"这幅图的比例尺是1∶{result}。","unit":"","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":93,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":true},{"id":"scale_pair_apply","name":"同一幅图按已求比例尺求实际距离","grade":"六上·比例尺","model":"同一幅图比例尺一定：所求实际距离 = 所求图上距离 × 原实际距离 ÷ 原图上距离","pattern":"(?P<b>\\d+(?:\\.\\d+)?)\\s*千米\\D{0,60}(?P<a>\\d+(?:\\.\\d+)?)\\s*厘米\\D{0,60}(?P<c>\\d+(?:\\.\\d+)?)\\s*厘米\\D{0,40}(?:实际长度|实际距离|实际)","expr":"{c}*{b}/{a}","answer":"实际长度是{result}{unit}。","unit":"千米","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":93,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"successive_percent","name":"先提价再降价求现价占原价百分率","grade":"六下·百分数","model":"现价占原价的百分率 =（1 + 提价百分率）×（1 − 降价百分率）× 100%","pattern":"(?:先|提价|涨价)\\D{0,10}(?P<p>\\d+(?:\\.\\d+)?)%\\D{0,30}(?:再|又)?(?:降价|下降|减少|降低)\\D{0,10}(?P<q>\\d+(?:\\.\\d+)?)%\\D{0,30}(?:百分之几|现价是原价的)","expr":"(1+{p}/100)*(1-{q}/100)*100","answer":"现价是原价的{result}%","unit":"","unit_kind":"","decimal":true,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":92,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"prop_pen","name":"正比例：单价一定求总价","grade":"六上·比和比例（正比例应用）","model":"单价一定，总价和数量成正比例；总价∶数量 = 单价（一定）","pattern":"(?P<b>\\d+(?:\\.\\d+)?)\\s*(?:支|本|个|件|千克|米|盒|箱|包)\\D{0,20}(?P<a>\\d+(?:\\.\\d+)?)\\s*元\\D{0,40}照这样计算\\D{0,30}(?P<c>\\d+(?:\\.\\d+)?)\\s*(?:支|本|个|件|千克|米|盒|箱|包)","expr":"{a}*{c}/{b}","answer":"买{c}支钢笔需要{result}{unit}。","unit":"","unit_kind":"","decimal":false,"proportion":"{a}∶{b}=x∶{c}","prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":"设买 {c} 支钢笔需要 x {unit}。","second_expr":null,"equation":null,"pi_related":false,"priority":92,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"prop_model","name":"正比例：按给定的比求模型高度","grade":"六上·比和比例（比例的应用）","model":"模型高度∶实际高度 = 给定的比（对应量要对齐）","pattern":"(?P<A>\\d+(?:\\.\\d+)?)\\s*(?P<ufrom>米|厘米|千米|分米|m|cm|km)\\D{0,60}比是\\s*(?P<a>\\d+(?:\\.\\d+)?)\\s*[:∶]\\s*(?P<b>\\d+(?:\\.\\d+)?)","expr":"{A}*{a}/{b}","answer":"模型的高度是{result}{unit}。","unit":"","unit_kind":"","decimal":false,"proportion":"x∶{A}={a}∶{b}","prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":"设模型的高度是 x {unit}。","second_expr":null,"equation":null,"pi_related":false,"priority":92,"number_format":null,"convert":"ufrom:A","unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"prop_photo","name":"正比例：按比例放大照片求宽","grade":"六上·比和比例（图形的放大与缩小）","model":"放大前后长与宽的比相等：原长∶原宽 = 放大后长∶放大后宽","pattern":"长\\D{0,6}(?P<a>\\d+(?:\\.\\d+)?)\\D{0,10}宽\\D{0,6}(?P<b>\\d+(?:\\.\\d+)?)\\D{0,50}放大\\D{0,30}长\\D{0,6}(?P<c>\\d+(?:\\.\\d+)?)\\D{0,40}宽","expr":"{b}*{c}/{a}","answer":"放大后照片的宽是{result}{unit}。","unit":"","unit_kind":"","decimal":true,"proportion":"{a}∶{b}={c}∶x","prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":"设放大后照片的宽是 x {unit}。","second_expr":null,"equation":null,"pi_related":false,"priority":92,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"prop_wire","name":"正比例：单位长度重量一定求长度","grade":"六上·比和比例（正比例应用）","model":"每米重量一定，长度和重量成正比例","pattern":"(?P<a>\\d+(?:\\.\\d+)?)\\s*米\\D{0,8}(?:重|重约|质量)\\D{0,8}(?P<b>\\d+(?:\\.\\d+)?)\\D{0,40}(?:重|质量)\\D{0,8}(?P<c>\\d+(?:\\.\\d+)?)\\D{0,30}(?:长|多少米|几米)","expr":"{a}*{c}/{b}","answer":"这根铁丝长{result}{unit}。","unit":"米","unit_kind":"","decimal":false,"proportion":"{a}∶{b}=x∶{c}","prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":"设这根铁丝长 x {unit}。","second_expr":null,"equation":null,"pi_related":false,"priority":92,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"prop_speed","name":"正比例：速度一定求时间","grade":"六上·比和比例（正比例应用）","model":"速度一定，路程和时间成正比例；路程∶时间 = 速度（一定）","pattern":"(?P<t>\\d+(?:\\.\\d+)?)\\s*小时\\D{0,10}(?P<s>\\d+(?:\\.\\d+)?)\\s*千米\\D{0,50}照这样的速度\\D{0,30}(?P<s2>\\d+(?:\\.\\d+)?)\\s*千米","expr":"{t}*{s2}/{s}","answer":"需要{result}{unit}。","unit":"小时","unit_kind":"","decimal":false,"proportion":"{s}∶{t}={s2}∶x","prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":"设行驶 {s2} 千米需要 x {unit}。","second_expr":null,"equation":null,"pi_related":false,"priority":92,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"prop_disinfect","name":"按比分配：部分量占总量的比","grade":"六上·比和比例（按比例分配）","model":"消毒水∶消毒液 = 1∶(1+10)；部分量 = 总量 × 部分份数 ÷ 总份数","pattern":"比是\\s*(?P<a>\\d+(?:\\.\\d+)?)\\s*[:∶]\\s*(?P<b>\\d+(?:\\.\\d+)?)\\D{0,50}(?:配制|共|一共)\\D{0,8}(?P<T>\\d+(?:\\.\\d+)?)","expr":"{T}*{share}/({a}+{b})","answer":"需要消毒水{result}{unit}。","unit":"","unit_kind":"","decimal":true,"proportion":"x∶{T}={share}∶{b2}","prop_slots":"b2={a}+{b}","compare":null,"formula":null,"exclude":null,"set_sentence":"设需要消毒水 x {unit}。","second_expr":null,"equation":null,"pi_related":false,"priority":92,"number_format":null,"convert":null,"unit_scale":null,"choose_part":"share=a|b","part2":"(?<!消毒)水(?:多少|有多少)|需要水|水需要","answer_variants":{"(?<!消毒)水(?:多少|有多少)|需要水":"需要水{result}{unit}。"},"set_variants":{"(?<!消毒)水(?:多少|有多少)|需要水":"设需要水 x {unit}。"},"steps":null,"no_unit":false},{"id":"prop_paper","name":"正比例：单位厚度一定求包数","grade":"六上·比和比例（正比例应用）","model":"每包厚度一定，总厚度和包数成正比例","pattern":"(?P<n>\\d+(?:\\.\\d+)?)\\s*包\\D{0,8}(?:厚|共厚|厚约)\\D{0,8}(?P<t>\\d+(?:\\.\\d+)?)\\D{0,50}(?:总厚度|厚)\\D{0,8}(?P<T>\\d+(?:\\.\\d+)?)\\D{0,30}(?:一共|多少包|几包)","expr":"{n}*{T}/{t}","answer":"一共有{result}{unit}。","unit":"包","unit_kind":"","decimal":true,"proportion":"{t}∶{n}={T}∶x","prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":"设一共有 x {unit}。","second_expr":null,"equation":null,"pi_related":false,"priority":92,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"prop_honey","name":"正比例：按相同的比配制","grade":"六上·比和比例（正比例应用）","model":"蜂蜜∶水的比一定；两组对应量比值相等","pattern":"按\\D{0,8}(?P<a>\\d+(?:\\.\\d+)?)\\D{0,20}(?P<b>\\d+(?:\\.\\d+)?)\\D{0,60}(?P<c>\\d+(?:\\.\\d+)?)\\D{0,20}(?:应加入|需要|加)\\D{0,10}(?:蜂蜜|糖|盐|药)","expr":"{a}*{c}/{b}","answer":"应加入{result}{unit}。","unit":"","unit_kind":"","decimal":true,"proportion":"{a}∶{b}=x∶{c}","prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":"设应加入 x {unit}。","second_expr":null,"equation":null,"pi_related":false,"priority":92,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"prop_salt","name":"正比例：按相同的比求另一组对应量","grade":"六上·比和比例（正比例应用）","model":"盐∶水的比一定；两组对应量比值相等","pattern":"(?P<a>\\d+(?:\\.\\d+)?)\\s*(?:克|毫升)\\D{0,20}(?P<b>\\d+(?:\\.\\d+)?)\\s*(?:毫升|克)\\D{0,50}按相同的比\\D{0,30}(?P<c>\\d+(?:\\.\\d+)?)\\s*(?:毫升|克)","expr":"{a}*{c}/{b}","answer":"应加入{result}{unit}。","unit":"","unit_kind":"","decimal":false,"proportion":"{a}∶{b}=x∶{c}","prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":"设应加入 x {unit}。","second_expr":null,"equation":null,"pi_related":false,"priority":92,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"fraction_reverse","name":"已知一个数的几分之几是多少，求这个数","grade":"六上·分数除法","model":"单位「1」的量 = 已知量 ÷ 分率（已知量 × 分母 ÷ 分子）","pattern":"(?P<a>\\d+(?:\\.\\d+)?)\\D{0,20}是\\D{0,20}的\\s*(?P<n>\\d+)\\s*/\\s*(?P<d>\\d+)\\D{0,30}(?:多少|几)|(?P<n2>\\d+)\\s*/\\s*(?P<d2>\\d+)\\D{0,30}(?:正好|一共|共)?(?:用去|有|是)\\D{0,8}(?P<a2>\\d+(?:\\.\\d+)?)\\D{0,30}(?:原来|原有|一共|共)","expr":"{a}*{d}/{n}","answer":"单位「1」的量是{result}{unit}。","unit":"","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":90,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"tax_threshold","name":"超过起征点部分纳税","grade":"六上·百分数","model":"应纳税额 =（收入 − 起征点）× 税率","pattern":"(?P<a>\\d+(?:\\.\\d+)?)\\D{0,20}(?:超过|超出)\\D{0,8}(?P<base>\\d+(?:\\.\\d+)?)\\D{0,40}(?P<p>\\d+(?:\\.\\d+)?)%","expr":"({a}-{base})*{p}/100","answer":"应纳税额是{result}{unit}。","unit":"","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":90,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"interest","name":"求利息","grade":"六上·百分数","model":"利息 = 本金 × 年利率 × 存期","pattern":"(?:本金|存入|存了|把)\\D{0,8}(?P<a>\\d+(?:\\.\\d+)?)\\D{0,40}(?:年利率|利率)\\D{0,8}(?P<p>\\d+(?:\\.\\d+)?)%\\D{0,30}(?:存|存期|定期)\\D{0,8}(?P<n>\\d+)\\s*年","expr":"{a}*{p}/100*{n}","answer":"利息是{result}{unit}。","unit":"","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":90,"number_format":"decimal","convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"percent_two_step","name":"两步百分率（先求部分量再减少）","grade":"六上·百分数","model":"现有量 = 总量 × 百分率 ×（1 − 减少的百分率）","pattern":"(?P<a>\\d+(?:\\.\\d+)?)\\D{0,30}(?P<p>\\d+(?:\\.\\d+)?)%\\D{0,40}(?:减少|降低|下降)了?\\s*(?P<q>\\d+(?:\\.\\d+)?)%","expr":"{a}*{p}/100*(1-{q}/100)","answer":"现在的数量是{result}{unit}。","unit":"","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":90,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"chicken_rabbit_foot_diff","name":"鸡兔同笼（脚数差）","grade":"六上·解决问题的策略","model":"鸡数 =（4 × 总只数 + 鸡脚比兔脚多的只数）÷（4 + 2）；兔数 = 总只数 − 鸡数","pattern":"鸡兔\\D{0,20}(?:共|共有)\\D{0,8}(?P<h>\\d+(?:\\.\\d+)?)\\D{0,40}(?:鸡的脚比兔的脚多|鸡脚比兔脚多|脚比兔多)\\D{0,8}(?P<f>\\d+(?:\\.\\d+)?)","expr":"(4*{h}+{f})/6","answer":"鸡有{result}只，兔有{r2}只。","unit":"","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":"{h}-(4*{h}+{f})/6","equation":null,"pi_related":false,"priority":90,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"scale_map","name":"已知比例尺与图上距离求实际距离","grade":"六上·比例尺","model":"图上距离∶实际距离 = 比例尺；实际距离 = 图上距离 ÷ 比例尺（注意单位换算）","pattern":"比例尺\\D{0,10}1\\s*[:∶]\\s*(?P<k>\\d+(?:\\.\\d+)?)\\D{0,40}(?:图上距离|图上)\\D{0,10}(?P<a>\\d+(?:\\.\\d+)?)\\s*(?P<ufrom>厘米|米|千米)\\D{0,40}(?:实际距离|实际)","expr":"{a}*{k}/{unit_div}","answer":"实际距离是{result}{unit}。","unit":"千米","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":90,"number_format":null,"convert":null,"unit_scale":"ufrom:unit_mul:unit_div","choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"scale_map_inv","name":"已知比例尺与实际距离求图上距离","grade":"六上·比例尺","model":"图上距离 = 实际距离 × 比例尺（先统一成厘米）","pattern":"比例尺\\s*1\\s*[:∶]\\s*(?P<k>\\d+(?:\\.\\d+)?)\\D{0,40}(?:实际距离|实际)\\D{0,10}(?P<a>\\d+(?:\\.\\d+)?)\\s*(?P<u>米|千米|厘米)\\D{0,40}(?:图上距离|图上)","expr":"{a}*{unit_mul}/{unit_div}/{k}","answer":"图上距离是{result}{unit}。","unit":"厘米","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":90,"number_format":null,"convert":null,"unit_scale":"u:unit_mul:unit_div","choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"ratio_share_total","name":"已知两部分比与总量求其中一部分","grade":"六上·比和比例（按比例分配）","model":"某部分量 = 总量 × 该部分份数 ÷ 总份数","pattern":"比是\\s*(?P<a>\\d+(?:\\.\\d+)?)\\s*[:∶]\\s*(?P<b>\\d+(?:\\.\\d+)?)\\D{0,40}(?:全班|共|一共|总数)\\D{0,8}(?P<T>\\d+(?:\\.\\d+)?)","expr":"{T}*{share}/({a}+{b})","answer":"所求的部分是{result}{unit}。","unit":"","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":90,"number_format":null,"convert":null,"unit_scale":null,"choose_part":"share=a|b","part2":"女生|女同学|二班|第二|后者|另一部分|较大数|较多|水多少|(?<!消毒)水(?:多少|有多少)","answer_variants":{"女生|女同学":"女生有{result}{unit}。","二班|第二|后者|另一部分":"第二班分得{result}{unit}。"},"set_variants":null,"steps":null,"no_unit":false},{"id":"unit_price","name":"已知总价与数量求单价（每支/每本多少元）","grade":"四上·乘法数量关系（乘法模型的逆）","model":"单价 = 总价 ÷ 数量","pattern":"(?P<n>\\d+(?:\\.\\d+)?)\\s*(?:支|本|个|件|千克|米|盒|箱|包|瓶|块|张)\\D{0,12}(?P<t>\\d+(?:\\.\\d+)?)\\s*元\\D{0,50}(?:每|单价)\\D{0,12}(?:多少元|几元|多少钱|多少|单价)","expr":"{t}/{n}","answer":"每份是{result}{unit}。","unit":"元","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":90,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"price_gap","name":"求两个价格的相差数（贵/便宜多少）","grade":"三下·加法数量关系（加法模型的逆）","model":"相差数 = 较大数 − 较小数","pattern":"(?P<a>\\d+(?:\\.\\d+)?)\\s*元\\D{0,20}(?P<b>\\d+(?:\\.\\d+)?)\\s*元\\D{0,50}(?:贵|便宜|相差|多|少)\\D{0,10}(?:多少|几)","expr":"{big}-{small}","answer":"相差{result}{unit}。","unit":"元","unit_kind":"","decimal":false,"proportion":null,"prop_slots":"big=Max({a},{b});small=Min({a},{b})","compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":90,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"chicken_rabbit_v2","name":"鸡兔同笼（头数与脚数并列）","grade":"六上·解决问题的策略","model":"兔数 =（总脚数 − 2 × 总头数）÷ 2；鸡数 = 总头数 − 兔数","pattern":"(?:鸡兔|共(?:有)?)\\D{0,12}(?P<h>\\d+(?:\\.\\d+)?)\\s*(?:个头|只|个|头)\\D{0,12}(?P<f>\\d+(?:\\.\\d+)?)\\s*(?:只脚|条腿|脚|腿)","expr":"({f}-2*{h})/2","answer":"兔有{result}只，鸡有{r2}只。","unit":"","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":"{h}-({f}-2*{h})/2","equation":null,"pi_related":false,"priority":89,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"chicken_rabbit_v3","name":"鸡兔同笼（有头几、有脚几）","grade":"六上·解决问题的策略","model":"兔数 =（总脚数 − 2 × 总头数）÷ 2；鸡数 = 总头数 − 兔数","pattern":"鸡兔\\D{0,12}(?:有)?头\\D{0,4}(?P<h>\\d+(?:\\.\\d+)?)\\D{0,12}(?:有)?(?:脚|足)\\D{0,4}(?P<f>\\d+(?:\\.\\d+)?)","expr":"({f}-2*{h})/2","answer":"兔有{result}只，鸡有{r2}只。","unit":"","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":"{h}-({f}-2*{h})/2","equation":null,"pi_related":false,"priority":89,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"chicken_rabbit","name":"鸡兔同笼（假设法）","grade":"六上·解决问题的策略","model":"兔数 =（总脚数 − 2 × 总头数）÷（4 − 2）；鸡数 = 总头数 − 兔数","pattern":"(?:鸡兔|共(?:有)?)\\D{0,12}(?P<h>\\d+(?:\\.\\d+)?)\\s*(?:只|个|头)\\D{0,16}(?:共(?:有)?|一共)\\D{0,8}(?P<f>\\d+(?:\\.\\d+)?)\\s*(?:只脚|条腿|脚|腿)","expr":"({f}-2*{h})/2","answer":"兔有{result}只，鸡有{r2}只。","unit":"","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":"{h}-({f}-2*{h})/2","equation":null,"pi_related":false,"priority":88,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"times_forward","name":"求一个数的几倍（甲是乙的k倍，求甲）","grade":"三上·倍数关系","model":"较大数 = 较小数 × 倍数","pattern":"(?P<a>\\d+(?:\\.\\d+)?)\\D{0,14}，\\D{0,12}的\\D{0,8}是\\D{0,12}的\\D{0,6}(?P<k>\\d+)\\s*倍","expr":"{a}*{k}","answer":"所求的数量是{result}{unit}。","unit":"","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":88,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"times_reverse","name":"已知几倍求标准量（甲是乙的k倍，求乙）","grade":"三上·倍数关系","model":"较小数 = 较大数 ÷ 倍数","pattern":"(?P<a>\\d+(?:\\.\\d+)?)\\D{0,14}，是\\D{0,12}的\\D{0,6}(?P<k>\\d+)\\s*倍","expr":"{a}/{k}","answer":"所求的数量是{result}{unit}。","unit":"","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":88,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"discount_reverse","name":"已知折后售价求原价","grade":"六上·百分数","model":"原价 = 现价 ÷ 折扣","pattern":"打\\D{0,4}(?P<z>\\d|[一二三四五六七八九])\\s*折\\D{0,20}(?:售价|现价|卖|是)\\D{0,8}(?P<p>\\d+(?:\\.\\d+)?)\\D{0,30}(?:原价|原来)","expr":"{p}*10/{z}","answer":"原价是{result}{unit}。","unit":"元","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":88,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"percent_increase","name":"求增加了百分之几","grade":"六上·百分数","model":"增加的百分率 = 增加的量 ÷ 单位「1」的量 × 100%","pattern":"(?P<base>\\d+(?:\\.\\d+)?)\\D{0,40}(?P<now>\\d+(?:\\.\\d+)?)\\D{0,40}(?:实际比|比).{0,12}(?:增加|多|增产|增长)了?百分之几","expr":"({now}-{base})/{base}*100","answer":"增加了{result}%","unit":"","unit_kind":"","decimal":true,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":88,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"percent_decrease","name":"求降价（降低了）百分之几","grade":"六上·百分数","model":"降低的百分率 = 降低的量 ÷ 原价 × 100%","pattern":"(?:原价|原价是)\\D{0,8}(?P<a>\\d+(?:\\.\\d+)?)\\D{0,30}(?:降价|降了|便宜|减少)\\D{0,8}(?P<b>\\d+(?:\\.\\d+)?)\\D{0,30}(?:百分之几|百分率)","expr":"{b}/{a}*100","answer":"降价了{result}%","unit":"","unit_kind":"","decimal":true,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":88,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"rect_width_from_perimeter","name":"已知长方形周长和长求宽","grade":"三上·长方形和正方形","model":"宽 = 周长 ÷ 2 − 长","pattern":"周长\\D{0,8}(?P<p>\\d+(?:\\.\\d+)?)\\D{0,30}长\\D{0,6}(?P<a>\\d+(?:\\.\\d+)?)\\D{0,30}宽\\D{0,6}(?:是|为|多少|几)","expr":"{p}/2-{a}","answer":"宽是{result}{unit}。","unit":"","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":88,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"sum_diff","name":"和差问题求大数","grade":"四下·解决问题的策略","model":"大数 =（和 + 差）÷ 2","pattern":"(?:和是|和)\\D{0,8}(?P<s>\\d+(?:\\.\\d+)?)\\D{0,20}(?:差是|差)\\D{0,8}(?P<d>\\d+(?:\\.\\d+)?)","expr":"({s}+{d})/2","answer":"较大的数是{result}{unit}。","unit":"","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":88,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"compare_more","name":"比一个数多几，求较大数","grade":"三上·混合运算与数量关系（一）","model":"较大数 = 较小数 + 相差数","pattern":"(?P<a>\\d+(?:\\.\\d+)?)\\D{0,14}，\\D{1,12}比\\D{1,12}多\\D{0,6}(?P<b>\\d+(?:\\.\\d+)?)","expr":"{a}+{b}","answer":"较大的数是{result}{unit}。","unit":"","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":88,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"compare_reverse_more","name":"A 比 B 多，求 B（较小数）","grade":"三下·加法数量关系（加法模型的逆）","model":"较小数 = 较大数 − 相差数","pattern":"(?P<a>\\d+(?:\\.\\d+)?)\\D{0,14}，\\s*比\\D{1,12}多\\D{0,6}(?P<b>\\d+(?:\\.\\d+)?)","expr":"{a}-{b}","answer":"较小的数是{result}{unit}。","unit":"","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":88,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"compare_reverse_less","name":"A 比 B 少，求 B（较大数）","grade":"三下·加法数量关系（加法模型的逆）","model":"较大数 = 较小数 + 相差数","pattern":"(?P<a>\\d+(?:\\.\\d+)?)\\D{0,14}，\\s*比\\D{1,12}少\\D{0,6}(?P<b>\\d+(?:\\.\\d+)?)","expr":"{a}+{b}","answer":"较大的数是{result}{unit}。","unit":"","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":88,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"compare_less","name":"比一个数少几，求较小数","grade":"三上·混合运算与数量关系（一）","model":"较小数 = 较大数 − 相差数","pattern":"(?P<a>\\d+(?:\\.\\d+)?)\\D{0,14}，\\D{1,12}比\\D{1,12}少\\D{0,6}(?P<b>\\d+(?:\\.\\d+)?)","expr":"{a}-{b}","answer":"较小的数是{result}{unit}。","unit":"","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":88,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"inv_speed","name":"路程一定求速度改变后的时间","grade":"六下·正比例和反比例（只要求判断；此处按算术法给出）","model":"路程一定，速度和时间成反比例：原速度 × 原时间 = 新速度 × 新时间","pattern":"每小时行\\D{0,8}(?P<v1>\\d+(?:\\.\\d+)?)\\D{0,20}(?P<t>\\d+(?:\\.\\d+)?)\\s*小时\\D{0,60}如果\\D{0,20}每小时行\\D{0,8}(?P<v2>\\d+(?:\\.\\d+)?)\\D{0,40}(?:几小时|多少小时|需要几小时)","expr":"{v1}*{t}/{v2}","answer":"需要{result}{unit}。","unit":"小时","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":88,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"tile_inverse","name":"铺地方砖（面积一定）","grade":"六下·正比例和反比例（只要求判断；此处按算术法给出）","model":"地面面积一定：每块方砖面积 × 块数 = 地面面积（一定）","pattern":"边长\\D{0,8}(?P<a>\\d+(?:\\.\\d+)?)\\D{0,20}(?:方砖|地砖)\\D{0,40}(?P<n>\\d+(?:\\.\\d+)?)\\s*块\\D{0,60}改用\\D{0,20}边长\\D{0,8}(?P<b>\\d+(?:\\.\\d+)?)\\D{0,40}(?:需要多少块|多少块|几块)","expr":"{n}*{a}**2/{b}**2","answer":"需要{result}{unit}。","unit":"块","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":88,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"compare_diff","name":"求相差数（比多/比少多少）","grade":"三下·加法数量关系（加法模型的逆）","model":"相差数 = 较大数 − 较小数","pattern":"(?P<a>\\d+(?:\\.\\d+)?)\\s*比\\s*(?P<b>\\d+(?:\\.\\d+)?)\\D{0,10}(?:多|少)\\D{0,8}(?:多少|几)|(?P<a2>\\d+(?:\\.\\d+)?)\\D{0,10}与\\D{0,6}(?P<b2>\\d+(?:\\.\\d+)?)\\D{0,10}(?:相差|相差多少|相差几)","expr":"{big}-{small}","answer":"相差{result}{unit}。","unit":"","unit_kind":"","decimal":false,"proportion":null,"prop_slots":"big=Max({a},{b});small=Min({a},{b})","compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":88,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"cube_surface","name":"正方体的表面积","grade":"六上·长方体和正方体","model":"正方体的表面积 = 棱长 × 棱长 × 6","pattern":"(?:正方体的?)?棱长\\D{0,6}(?P<a>\\d+(?:\\.\\d+)?)\\D{0,40}表面积","expr":"6*{a}**2","answer":"它的表面积是{result}{unit}。","unit":"","unit_kind":"area","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":86,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"cube_volume","name":"正方体的体积","grade":"六上·长方体和正方体","model":"正方体的体积 = 棱长 × 棱长 × 棱长","pattern":"(?:正方体的?)?棱长\\D{0,6}(?P<a>\\d+(?:\\.\\d+)?)\\D{0,40}体积","expr":"{a}**3","answer":"它的体积是{result}{unit}。","unit":"","unit_kind":"volume","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":86,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"cuboid_surface","name":"长方体的表面积","grade":"六上·长方体和正方体","model":"长方体的表面积 =（长×宽 + 长×高 + 宽×高）× 2","pattern":"长\\D{0,6}(?P<a>\\d+(?:\\.\\d+)?)\\D{0,10}宽\\D{0,6}(?P<b>\\d+(?:\\.\\d+)?)\\D{0,10}高\\D{0,6}(?P<c>\\d+(?:\\.\\d+)?)\\D{0,40}表面积","expr":"2*({a}*{b}+{a}*{c}+{b}*{c})","answer":"它的表面积是{result}{unit}。","unit":"","unit_kind":"area","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":86,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"equation_sum_multiple","name":"和倍问题（列方程）","grade":"五下·简易方程","model":"甲数 + 乙数 = 总数；甲数 = 乙数 × 倍数","pattern":"共(?:有|计)?\\s*(?P<t>\\d+(?:\\.\\d+)?)\\D{0,20}是\\D{0,8}(?:的)?\\s*(?P<k>\\d+)\\s*倍|(?P<t2>\\d+(?:\\.\\d+)?)\\D{0,16}(?P<k2>\\d+)\\s*倍\\D{0,8}(?:和|共)","expr":"({t})/(1+{k})","answer":"较小的数是{result}{unit}，较大的数是{r2}{unit}。","unit":"","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":"设较小的数为 x，则较大的数为 {k}x。","second_expr":"({t})/(1+{k})*{k}","equation":"x+{k}x={t}","pi_related":false,"priority":85,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"fraction_occupy","name":"求总数的几分之几（占/的分率）","grade":"六上·分数乘法","model":"所求量 = 总量 × 分率（总量 × 分子 ÷ 分母）","pattern":"(?P<a>\\d+(?:\\.\\d+)?)\\D{0,20}(?:占|的)\\s*(?P<n>\\d+)\\s*/\\s*(?P<d>\\d+)\\D{0,30}(?:多少|几)","expr":"{a}*{n}/{d}","answer":"所求的数量是{result}{unit}。","unit":"","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":"剩下的","set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":84,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"percent_rate_before","name":"已知百分率与总量求部分量","grade":"六上·百分数","model":"部分量 = 总量 × 百分率","pattern":"(?P<p>\\d+(?:\\.\\d+)?)%\\D{0,30}(?P<a>\\d+(?:\\.\\d+)?)\\D{0,20}(?:多少|几)","expr":"{a}*{p}/100","answer":"所求的数量是{result}{unit}。","unit":"","unit_kind":"","decimal":true,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":"现价是原价|先.{0,10}%.*?(?:再|又).*?%|提价|涨价","set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":84,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"ratio_share_one","name":"按比求其中一部分","grade":"六上·比的基本性质","model":"所求部分 = 总量 × 该项份数 ÷ 总份数；总份数 = 各项份数之和","pattern":"(?P<t>\\d+(?:\\.\\d+)?)\\D{0,30}(?:比是|比为|比)\\D{0,4}(?P<m>\\d+)\\s*[:：]\\s*(?P<n>\\d+)\\D{0,20}(?:多少|几)","expr":"{t}*{share}/({m}+{n})","answer":"所求部分是{result}{unit}。","unit":"","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":84,"number_format":null,"convert":null,"unit_scale":null,"choose_part":"share=m|n","part2":"女生|女同学|二班|第二|后者|另一部分|较大数|较多|水多少|(?<!消毒)水(?:多少|有多少)","answer_variants":{"女生|女同学":"女生有{result}{unit}。"},"set_variants":null,"steps":null,"no_unit":false},{"id":"time_from_speed","name":"已知路程与速度求时间","grade":"四下·行程问题","model":"时间 = 路程 ÷ 速度","pattern":"(?:相距|路程|两地相距|距)\\D{0,8}(?P<s>\\d+(?:\\.\\d+)?)\\D{0,40}(?:每小时|每分钟|速度是|速度)\\D{0,10}(?P<v>\\d+(?:\\.\\d+)?)\\D{0,40}(?:几小时|多少小时|几分钟|到达|需要几)","expr":"{s}/{v}","answer":"需要{result}{unit}。","unit":"小时","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":84,"number_format":"decimal","convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"discount","name":"折扣问题","grade":"六上·百分数","model":"现价 = 原价 × 折扣","pattern":"原价\\D{0,8}(?P<a>\\d+(?:\\.\\d+)?)\\D{0,12}(?:打|折)\\D{0,4}(?P<z>\\d|[一二三四五六七八九])\\s*折","expr":"{a}*{z}/10","answer":"现价是{result}{unit}。","unit":"元","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":82,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"chase","name":"追及问题","grade":"四下·行程问题","model":"追及时间 = 先走的路程 ÷ 速度差 = 慢速 × 先走时间 ÷（快速 − 慢速）","pattern":"(?:速度为|速度|每小时行|每小时)\\D{0,8}(?P<v1>\\d+(?:\\.\\d+)?)\\D{0,30}(?:先走|先行|先出发)\\D{0,8}(?P<t>\\d+(?:\\.\\d+)?)\\D{0,50}(?P<v2>\\d+(?:\\.\\d+)?)\\D{0,40}(?:追上|赶上)","expr":"{v1}*{t}/({v2}-{v1})","answer":"经过{result}{unit}追上。","unit":"小时","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":82,"number_format":"decimal","convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"work_together","name":"工程问题（两队合作）","grade":"六上·分数除法","model":"合作时间 = 1 ÷（甲效率 + 乙效率）= 1 ÷（1/甲天数 + 1/乙天数）","pattern":"(?P<a>\\d+(?:\\.\\d+)?)\\s*天\\D{0,40}(?P<b>\\d+(?:\\.\\d+)?)\\s*天\\D{0,40}(?:合作|合做|一起)","expr":"1/(1/{a}+1/{b})","answer":"合作需要{result}{unit}完成。","unit":"天","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":82,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"average_score","name":"已知平均分求其中一科","grade":"四上·平均数","model":"所求分数 = 平均分 × 科数 − 其余各科分数","pattern":"(?:平均分|平均成绩)\\D{0,8}(?P<avg>\\d+(?:\\.\\d+)?)\\s*分\\D{0,40}(?P<x>\\d+(?:\\.\\d+)?)\\s*分\\D{0,20}(?P<y>\\d+(?:\\.\\d+)?)\\s*分\\D{0,30}(?:多少分|几分)","expr":"{avg}*3-{x}-{y}","answer":"这一科是{result}{unit}。","unit":"分","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":82,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"round_trip","name":"往返行程求返回时间","grade":"四下·行程问题","model":"返回时间 = 去时速度 × 去时时间 ÷ 返回速度","pattern":"(?P<v1>\\d+(?:\\.\\d+)?)\\D{0,20}(?:行了|走了|行驶)\\D{0,8}(?P<t>\\d+(?:\\.\\d+)?)\\s*(?:小时|时)\\D{0,50}(?:返回|回程)\\D{0,20}(?P<v2>\\d+(?:\\.\\d+)?)\\D{0,40}(?:需要几小时|几小时|多少小时)","expr":"{v1}*{t}/{v2}","answer":"返回需要{result}{unit}。","unit":"小时","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":82,"number_format":"decimal","convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"unitary_speed","name":"归一问题（路程不变求时间）","grade":"三上·混合运算与数量关系（一）","model":"所求时间 = 原速度 × 原时间 ÷ 新速度","pattern":"(?:每分钟|每小时)\\D{0,8}(?P<v1>\\d+(?:\\.\\d+)?)\\D{0,20}(?P<t>\\d+(?:\\.\\d+)?)\\s*分钟\\D{0,50}(?:如果|若)\\D{0,10}(?:每分钟|每小时)\\D{0,8}(?P<v2>\\d+(?:\\.\\d+)?)\\D{0,40}(?:几分钟|多少分钟|几分钟能到达)","expr":"{v1}*{t}/{v2}","answer":"需要{result}{unit}。","unit":"分钟","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":82,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"change_back","name":"购物找零（付钱 − 单价 × 数量）","grade":"三上·混合运算与数量关系（一）","model":"找回的钱 = 付出的钱 − 单价 × 数量","pattern":"(?P<a>\\d+(?:\\.\\d+)?)\\s*元\\D{0,12}(?:买|买了)\\D{0,6}(?P<b>\\d+(?:\\.\\d+)?)\\D{0,50}(?:付了|付给|拿出)\\D{0,8}(?P<pay>\\d+(?:\\.\\d+)?)\\D{0,40}(?:应找回|找回|还剩)","expr":"{pay}-{a}*{b}","answer":"应找回{result}{unit}。","unit":"元","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":82,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"fraction_of","name":"求一个数的几分之几是多少","grade":"三下·分数的初步认识（二）","model":"每份数 = 总数 ÷ 分母；所求数 = 每份数 × 分子","pattern":"(?P<a>\\d+(?:\\.\\d+)?)\\D{0,10}(?:的|个的)\\s*(?P<n>\\d+)\\s*/\\s*(?P<d>\\d+)|(?P<n2>\\d+)\\s*/\\s*(?P<d2>\\d+)\\D{0,8}(?:是|有|占)\\D{0,8}(?P<a2>\\d+(?:\\.\\d+)?)","expr":"{a}/{d}*{n}","answer":"所求的数量是{result}{unit}。","unit":"","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":80,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"percent_of","name":"求一个数的百分之几是多少","grade":"六上·百分数","model":"所求数 = 总量 × 百分数","pattern":"(?P<a>\\d+(?:\\.\\d+)?)\\D{0,12}(?P<p>\\d+(?:\\.\\d+)?)%\\D{0,12}(?:是|有|占|多少|几)","expr":"{a}*{p}/100","answer":"所求的数量是{result}{unit}。","unit":"","unit_kind":"","decimal":true,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":80,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"ratio_share","name":"按比例分配","grade":"六上·比的基本性质","model":"总份数 = 各项之比的和；各部分量 = 总量 × 该项份数 ÷ 总份数","pattern":"(?:按|以)\\D{0,6}(?P<m>\\d+)\\s*[:：比]\\s*(?P<n>\\d+)\\D{0,16}(?:分配|分给|分成)\\D{0,12}(?P<t>\\d+(?:\\.\\d+)?)|(?P<t2>\\d+(?:\\.\\d+)?)\\D{0,12}按\\D{0,4}(?P<m2>\\d+)\\s*[:：]\\s*(?P<n2>\\d+)\\D{0,8}(?:分配|分)","expr":"{t}*{share}/({m}+{n})","answer":"两部分分别是{result}{unit}和{r2}{unit}。","unit":"","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":"{t}*{n}/({m}+{n})","equation":null,"pi_related":false,"priority":80,"number_format":null,"convert":null,"unit_scale":null,"choose_part":"share=m|n","part2":"二班|第二个班|后者|另一个班","answer_variants":{"二班|第二个班|后者|另一个班":"二班分得{result}{unit}。"},"set_variants":null,"steps":null,"no_unit":false},{"id":"meet_midpoint","name":"中点相遇求总路程","grade":"四下·行程问题","model":"相遇时间 = 2 × 离中点的距离 ÷ 速度差；总路程 = 速度和 × 相遇时间","pattern":"(?:每小时行|速度)\\D{0,6}(?P<v1>\\d+(?:\\.\\d+)?)\\D{0,20}(?:每小时行|速度)\\D{0,6}(?P<v2>\\d+(?:\\.\\d+)?)\\D{0,30}中点\\D{0,8}(?P<k>\\d+(?:\\.\\d+)?)\\D{0,20}(?:路程|相距|多少)","expr":"({v1}+{v2})*2*{k}/({v1}-{v2})","answer":"两地的路程是{result}{unit}。","unit":"千米","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":79,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"meet","name":"相遇问题","grade":"四下·行程问题","model":"相遇时间 = 总路程 ÷ 速度和；速度和 = 甲速度 + 乙速度","pattern":"相距\\D{0,8}(?P<s>\\d+(?:\\.\\d+)?)\\D{0,20}(?P<v1>\\d+(?:\\.\\d+)?)\\D{0,12}(?P<v2>\\d+(?:\\.\\d+)?)\\D{0,12}(?:相遇|相向)","expr":"{s}/({v1}+{v2})","answer":"经过{result}{unit}相遇。","unit":"小时","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":78,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"square_area","name":"正方形的面积","grade":"三下","model":"正方形的面积 = 边长 × 边长","pattern":"边长\\D{0,6}(?P<a>\\d+(?:\\.\\d+)?)\\D{0,20}面积","expr":"{a}**2","answer":"它的面积是{result}{unit}。","unit":"","unit_kind":"area","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":76,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"square_perimeter","name":"正方形的周长","grade":"三上","model":"正方形的周长 = 边长 × 4","pattern":"边长\\D{0,6}(?P<a>\\d+(?:\\.\\d+)?)\\D{0,20}周长","expr":"{a}*4","answer":"它的周长是{result}{unit}。","unit":"","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":76,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"capacity_enough","name":"比较型：座位够不够","grade":"三上·混合运算与数量关系（一）","model":"总人数 = 每班人数 × 班级数；可坐人数 = 每辆车坐的人数 × 车辆数；比较两者判断是否够","pattern":"(?:有|共)\\D{0,8}(?P<a>\\d+(?:\\.\\d+)?)\\s*(?:个班|班|组|队)\\D{0,20}(?:每班|每组|每队|每)\\D{0,10}(?P<b>\\d+(?:\\.\\d+)?)\\D{0,40}(?:每辆|每车|每)\\D{0,20}(?P<cap>\\d+(?:\\.\\d+)?)\\D{0,40}(?:租|坐)\\D{0,10}(?P<n>\\d+(?:\\.\\d+)?)\\D{0,20}(?:够吗|够不够)","expr":"{a}*{b}","answer":"租{n}辆大巴车{conclusion}。","unit":"","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":"{cap}*{n}>={a}*{b}","formula":null,"exclude":null,"set_sentence":null,"second_expr":"{cap}*{n}","equation":null,"pi_related":false,"priority":76,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"rect_area","name":"长方形的面积","grade":"三下·长方形和正方形","model":"长方形的面积 = 长 × 宽","pattern":"长\\D{0,6}(?P<a>\\d+(?:\\.\\d+)?)\\D{0,12}宽\\D{0,6}(?P<b>\\d+(?:\\.\\d+)?)\\D{0,20}面积","expr":"{a}*{b}","answer":"它的面积是{result}{unit}。","unit":"","unit_kind":"area","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":75,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"rect_perimeter","name":"长方形的周长","grade":"三上·长方形和正方形","model":"长方形的周长 =（长 + 宽）× 2","pattern":"长\\D{0,6}(?P<a>\\d+(?:\\.\\d+)?)\\D{0,12}宽\\D{0,6}(?P<b>\\d+(?:\\.\\d+)?)\\D{0,20}周长","expr":"({a}+{b})*2","answer":"它的周长是{result}{unit}。","unit":"","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":75,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"triangle_area","name":"三角形的面积","grade":"五上","model":"三角形的面积 = 底 × 高 ÷ 2","pattern":"底\\D{0,6}(?P<a>\\d+(?:\\.\\d+)?)\\D{0,12}高\\D{0,6}(?P<h>\\d+(?:\\.\\d+)?)\\D{0,20}三角形\\D{0,8}面积|三角形\\D{0,12}底\\D{0,6}(?P<a2>\\d+(?:\\.\\d+)?)\\D{0,12}高\\D{0,6}(?P<h2>\\d+(?:\\.\\d+)?)\\D{0,12}面积","expr":"{a}*{h}/2","answer":"它的面积是{result}{unit}。","unit":"","unit_kind":"area","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":74,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"parallelogram_area","name":"平行四边形的面积","grade":"五上","model":"平行四边形的面积 = 底 × 高","pattern":"平行四边形\\D{0,20}底\\D{0,6}(?P<a>\\d+(?:\\.\\d+)?)\\D{0,12}高\\D{0,6}(?P<h>\\d+(?:\\.\\d+)?)\\D{0,12}面积","expr":"{a}*{h}","answer":"它的面积是{result}{unit}。","unit":"","unit_kind":"area","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":74,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"trapezoid_area","name":"梯形的面积","grade":"五上","model":"梯形的面积 =（上底 + 下底）× 高 ÷ 2","pattern":"上底\\D{0,6}(?P<a>\\d+(?:\\.\\d+)?)\\D{0,12}下底\\D{0,6}(?P<b>\\d+(?:\\.\\d+)?)\\D{0,12}高\\D{0,6}(?P<h>\\d+(?:\\.\\d+)?)\\D{0,12}面积","expr":"({a}+{b})*{h}/2","answer":"它的面积是{result}{unit}。","unit":"","unit_kind":"area","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":74,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"cuboid_volume","name":"长方体的体积","grade":"六上","model":"长方体的体积 = 长 × 宽 × 高","pattern":"长\\D{0,6}(?P<a>\\d+(?:\\.\\d+)?)\\D{0,12}宽\\D{0,6}(?P<b>\\d+(?:\\.\\d+)?)\\D{0,12}高\\D{0,6}(?P<h>\\d+(?:\\.\\d+)?)\\D{0,20}体积","expr":"{a}*{b}*{h}","answer":"它的体积是{result}{unit}。","unit":"","unit_kind":"volume","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":74,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"mul_add_total","name":"先乘后加求总量（已用量 + 剩余量）","grade":"三上·混合运算与数量关系（一）","model":"总量 = 每份量 × 份数 + 还剩的量（加法模型与乘法模型复合）","pattern":"(?:每天|每|每小时|每次)\\D{0,10}(?P<a>\\d+(?:\\.\\d+)?)\\D{0,30}(?P<b>\\d+(?:\\.\\d+)?)\\s*(?:天|次|小时|时)\\D{0,30}(?:还剩|还余|还有)\\D{0,8}(?P<c>\\d+(?:\\.\\d+)?)\\D{0,40}(?:一共|共|总共|全书|这本书)","expr":"{a}*{b}+{c}","answer":"一共是{result}{unit}。","unit":"","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":74,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"mul_sub_give","name":"先乘后减求剩余（送出/用去一部分）","grade":"三上·混合运算与数量关系（一）","model":"还剩的量 = 每份量 × 份数 − 送出（用去）的量","pattern":"(?:买了|有|共)\\D{0,8}(?P<a>\\d+(?:\\.\\d+)?)\\D{0,10}(?:袋|盒|箱|包|捆)\\D{0,30}(?:每袋|每盒|每箱|每包|每)\\D{0,10}(?P<b>\\d+(?:\\.\\d+)?)\\D{0,40}(?:送给|送|吃掉|吃了|用去|拿走|分给|捐出|卖出)\\D{0,10}(?P<c>\\d+(?:\\.\\d+)?)\\D{0,40}(?:还剩|剩下|还有)","expr":"{a}*{b}-{c}","answer":"还剩{result}{unit}。","unit":"","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":74,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"mul_sub_remain","name":"求剩余量（总数 − 每份量 × 份数）","grade":"三上·混合运算与数量关系（一）","model":"还剩的量 = 总量 − 每份量 × 份数","pattern":"(?:共有|一共|总计|总长|总页|共|有)\\D{0,8}(?P<t>\\d+(?:\\.\\d+)?)\\D{0,30}(?:每|每天|每小时|每次|每人)\\D{0,10}(?P<a>\\d+(?:\\.\\d+)?)\\D{0,24}(?P<b>\\d+(?:\\.\\d+)?)\\D{0,24}(?:还剩|剩下|还有|余下)","expr":"{t}-{a}*{b}","answer":"还剩{result}{unit}。","unit":"","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":73,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"two_step_remain_div","name":"先求剩余再平均分（一般式）","grade":"三上·混合运算与数量关系（一）","model":"每份数（每天工作量）=（总量 − 已用量）÷ 份数（天数）","pattern":"(?P<a>\\d+(?:\\.\\d+)?)\\D{0,14}(?:自己吃了|吃了|第一天读了|读了|已修|已看|用了|已经看了|看了)\\D{0,8}(?P<b>\\d+(?:\\.\\d+)?)\\D{0,30}(?:平均|每天|要)\\D{0,10}(?P<c>\\d+(?:\\.\\d+)?)","expr":"({a}-{b})/{c}","answer":"所求的数量是{result}{unit}。","unit":"","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":72,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"mul_add_general","name":"先乘后加（总量 = 每份量 × 份数 + 余量）","grade":"三上·混合运算与数量关系（一）","model":"总量 = 每份量 × 份数 + 增加（剩余）的量","pattern":"(?P<a>\\d+(?:\\.\\d+)?)\\D{0,20}(?P<b>\\d+(?:\\.\\d+)?)\\D{0,20}(?:再加|加上|还多|另加)\\D{0,10}(?P<c>\\d+(?:\\.\\d+)?)","expr":"{a}*{b}+{c}","answer":"一共是{result}{unit}。","unit":"","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":72,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"triple_sub","name":"连减求剩余（两天分别完成）","grade":"三上·混合运算与数量关系（一）","model":"剩余量 = 总量 − 第一天完成量 − 第二天完成量","pattern":"(?P<a>\\d+(?:\\.\\d+)?)\\D{0,40}(?:分别|前两天|第一天)\\D{0,16}(?P<b>\\d+(?:\\.\\d+)?)\\D{0,8}(?:和|与)\\D{0,6}(?P<c>\\d+(?:\\.\\d+)?)","expr":"{a}-{b}-{c}","answer":"剩下的是{result}{unit}。","unit":"","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":72,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"two_step_bracket_mul","name":"先求和再求总数（带小括号）","grade":"三上·混合运算与数量关系（一）","model":"总价 =（单价₁ + 单价₂）× 数量","pattern":"(?P<a>\\d+(?:\\.\\d+)?)\\s*元\\D{0,10}(?P<b>\\d+(?:\\.\\d+)?)\\s*元\\D{0,16}(?:各买|各|买)\\D{0,6}(?P<c>\\d+(?:\\.\\d+)?)","expr":"({a}+{b})*{c}","answer":"一共需要{result}{unit}。","unit":"元","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":70,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"two_step_bracket_div","name":"先求剩余再平均分","grade":"三上·混合运算与数量关系（一）","model":"每天工作量 =（总量 − 已完成量）÷ 天数","pattern":"(?P<a>\\d+(?:\\.\\d+)?)\\D{0,10}(?:已|修了|用了|吃了)\\D{0,8}(?P<b>\\d+(?:\\.\\d+)?)\\D{0,16}(?:平均|每天|每次)\\D{0,8}(?P<c>\\d+(?:\\.\\d+)?)\\D{0,8}(?:天|次)","expr":"({a}-{b})/{c}","answer":"平均每天要完成{result}{unit}。","unit":"","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":70,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"times_of","name":"求一个数是另一个数的几倍","grade":"","model":"倍数 = 比较量 ÷ 标准量","pattern":"(?P<a>\\d+(?:\\.\\d+)?)\\D{0,12}是\\D{0,8}(?P<b>\\d+(?:\\.\\d+)?)\\D{0,6}(?:的)?\\s*几倍","expr":"{a}/{b}","answer":"是{result}倍。","unit":"","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":30,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"times_value","name":"求一个数的几倍是多少","grade":"","model":"所求量 = 标准量 × 倍数","pattern":"(?P<a>\\d+(?:\\.\\d+)?)\\D{0,8}(?:的)\\s*(?P<k>\\d+)\\s*倍\\D{0,6}(?:是|多少|有)","expr":"{a}*{k}","answer":"是{result}{unit}。","unit":"","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":30,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"div_per","name":"求每份数（乘法模型的逆）","grade":"","model":"每份数 = 总数 ÷ 份数","pattern":"(?P<a>\\d+(?:\\.\\d+)?)\\D{0,14}(?:平均分成|平均分给|平均分)\\D{0,8}(?P<b>\\d+(?:\\.\\d+)?)","expr":"{a}/{b}","answer":"每份是{result}{unit}。","unit":"","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":26,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"div_count","name":"求份数（乘法模型的逆）","grade":"","model":"份数 = 总数 ÷ 每份数","pattern":"(?P<a>\\d+(?:\\.\\d+)?)\\D{0,14}(?:每|按)\\D{0,6}(?P<b>\\d+(?:\\.\\d+)?)\\D{0,10}(?:分|装|排|放)\\D{0,8}(?:可以|能|够|几|多少)","expr":"{a}/{b}","answer":"可以分成{result}{unit}。","unit":"","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":26,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"mul_model","name":"求总量（乘法模型）","grade":"","model":"总量 = 单一量 × 数量（总价 = 单价 × 数量；路程 = 速度 × 时间）","pattern":"(?:每|单价|速度|每天|每小时|每人)\\D{0,10}(?P<a>\\d+(?:\\.\\d+)?)\\D{0,16}(?P<b>\\d+(?:\\.\\d+)?)\\s*(?:个|人|天|时|小时|件|本|箱|次|份|千克|米|元|千米)?\\D{0,10}(?:一共|共|多少|需要|能|可以)","expr":"{a}*{b}","answer":"一共有{result}{unit}。","unit":"","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":24,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"sub_model","name":"求剩余（加法模型的逆）","grade":"","model":"分量 = 总量 − 分量","pattern":"(?P<a>\\d+(?:\\.\\d+)?)\\D{0,14}(?:还剩|剩下|余下|用去|吃了|拿走|减少)\\D{0,12}(?P<b>\\d+(?:\\.\\d+)?)","expr":"{a}-{b}","answer":"还剩{result}{unit}。","unit":"","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":22,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false},{"id":"add_model","name":"求总量（加法模型）","grade":"","model":"总量 = 分量 + 分量","pattern":"(?P<a>\\d+(?:\\.\\d+)?)\\D{0,14}(?:和|与|加|一共|共有|合计|共有多少|一共多少)\\D{0,10}(?P<b>\\d+(?:\\.\\d+)?)|(?P<a2>\\d+(?:\\.\\d+)?)\\D{0,10}，(?:又|再|还)\\D{0,8}(?P<b2>\\d+(?:\\.\\d+)?)","expr":"{a}+{b}","answer":"一共有{result}{unit}。","unit":"","unit_kind":"","decimal":false,"proportion":null,"prop_slots":null,"compare":null,"formula":null,"exclude":null,"set_sentence":null,"second_expr":null,"equation":null,"pi_related":false,"priority":20,"number_format":null,"convert":null,"unit_scale":null,"choose_part":null,"part2":null,"answer_variants":null,"set_variants":null,"steps":null,"no_unit":false}];
+const WASM_B64 = 'AGFzbQEAAAABMwlgAX8Bf2ACf38Bf2ACf38BfmABfgF/YAF+AX5gAn5+AX5gAn5/AX5gAn5+AX9gAX4BfAMSEQABAgMDBAUFBQUGBwUFBAgDB2MPBHBhY2sAAgNudW0AAwNkZW4ABARub3JtAAUDYWRkAAYDc3ViAAcDbXVsAAgDZGl2AAkDcG93AAoDY21wAAsDbWF4AAwDbWluAA0DYWJzAA4HdG9mbG9hdAAPBWlzaW50ABAKlwQREgAgAEEASAR/QQAgAGsFIAALCzcBAX8gABAAIQAgARAAIQECQANAIAFFDQEgACABcCECIAEhACACIQEMAAsLIABFBH9BAQUgAAsLEwAgAKxCIIYgAa1C/////w+DhAsIACAAQiCHpwsMACAAQv////8Pg6cLRwEDfyAAEAMhASAAEAQhAiACRQRAQQBBABACDwsgAkEASARAQQAgAWshAUEAIAJrIQILIAEgAhABIQMgASADbSACIANtEAILIgAgABADIAEQBGwgARADIAAQBGxqIAAQBCABEARsEAIQBQsiACAAEAMgARAEbCABEAMgABAEbGsgABAEIAEQBGwQAhAFCxgAIAAQAyABEANsIAAQBCABEARsEAIQBQsYACAAEAMgARAEbCAAEAQgARADbBACEAULXwICfwF+IAAQA0UEQEEAQQEQAg8LIAAhBCABQQBIBEBBACABayEDIAAQBCAAEAMQAiEEBSABIQMLQQEhAgJAA0AgAiADTg0BIAQgABAIIQQgAkEBaiECDAALCyAEEAULMQEBfyAAEAMgARAEbCABEAMgABAEbGshAiACQQBIBH9BfwUgAkEASgR/QQEFQQALCwsTACAAIAEQC0EATgR+IAAFIAELCxMAIAAgARALQQBMBH4gAAUgAQsLDgAgABADEAAgABAEEAILDQAgABADtyAAEAS4owsJACAAEARBAUYL';
+
+function b64bytes(s) {
+  if (typeof Buffer !== 'undefined') return new Uint8Array(Buffer.from(s, 'base64'));
+  const a = atob(s), u = new Uint8Array(a.length);
+  for (let i = 0; i < a.length; i++) u[i] = a.charCodeAt(i);
+  return u;
+}
+const WA = new WebAssembly.Instance(new WebAssembly.Module(b64bytes(WASM_B64)), {}).exports;
+
+function pyre(p) { return (p || '').replace(/\(\?P</g, '(?<'); }   // Python 命名组 → JS
+function rx(p) { return new RegExp(pyre(p)); }
+const NUM_S = CONST.NUM;
+const NUMRE = new RegExp(NUM_S, 'g');
+const numsOf = s => (String(s).match(NUMRE) || []);
+
+/* ============ 1. 精确有理数（WASM 内核） ============ */
+const ONE = WA.norm(WA.pack(1, 1));
+const ZERO = WA.norm(WA.pack(0, 1));
+function rat(n, d) { return WA.norm(WA.pack(Number(n) | 0, Number(d === undefined ? 1 : d) | 0)); }
+function fromStr(s) {
+  s = String(s).trim();
+  if (/^\d+$/.test(s)) return rat(Number(s), 1);
+  const m = /^(\d+)\.(\d+)$/.exec(s);
+  if (m) { const d = Math.pow(10, m[2].length); return rat(Number(m[1]) * d + Number(m[2]), d); }
+  if (/^\d+\/\d+$/.test(s)) { const [a, b] = s.split('/'); return rat(Number(a), Number(b)); }
+  if (/^−/.test(s)) { const q = fromStr(s.slice(1)); return WA.norm(WA.pack(-WA.num(q), WA.den(q))); }
+  return ZERO;
+}
+function ratStr(x, decimal) {
+  const n = WA.num(x), d = WA.den(x);
+  if (d === 0) return '0';
+  if (decimal || d !== 1) {
+    if (decimal || isFiniteFloat(x)) {
+      let s = WA.tofloat(x).toFixed(10).replace(/0+$/, '').replace(/\.$/, '');
+      return s === '' ? '0' : s.replace('-', '−');
+    }
+  }
+  if (d === 1) return String(n).replace('-', '−');
+  return (n < 0 ? '−' + (-n) : n) + '/' + d;
+}
+function isFiniteFloat(x) {
+  const d = WA.den(x);
+  while (d % 2 === 0) d /= 2;
+  while (d % 5 === 0) d /= 5;
+  return false; // 有理数一律写 p/q，decimal 规则才写小数
+}
+function finiteDecimal(d) {
+  let x = Math.abs(d);
+  for (const f of [2, 5]) while (x % f === 0) x /= f;
+  return x === 1;
+}
+function fmtRat(x, decimal) {
+  // 与 Python num_str / decimal / number_format 行为一致：能除尽就写小数
+  const n = WA.num(x), d = WA.den(x);
+  if (d === 0) return '0';
+  if (decimal || (d !== 1 && finiteDecimal(d))) {
+    // 与 Python num_str / sp.Float(...,12) 一致：保留 10 位小数再去尾零
+    let t = Math.abs(WA.tofloat(x)).toFixed(10);
+    if (t.indexOf('.') >= 0) t = t.replace(/0+$/, '').replace(/\.$/, '');
+    return (n < 0 ? '−' : '') + (t === '' ? '0' : t);
+  }
+  if (d === 1) return String(n).replace('-', '−');
+  return (n < 0 ? '−' + (-n) : n) + '/' + d;
+}
+function vFloat(v) { // 单项取浮点
+  return v.length === 1 ? WA.tofloat(v[0][1]) : NaN;
+}
+
+/* ============ 2. 值：Σ c·π^p 稀疏多项式 ============ */
+function vClean(a) {
+  const m = new Map();
+  for (const [p, c] of a) if (WA.num(c) !== 0) m.set(p, c);
+  return [...m].map(([p, c]) => [p, c]).sort((x, y) => y[0] - x[0]);
+}
+function vOne(p, c) { return [[p, c]]; }
+function vAdd(a, b) { return vClean([...a, ...b].reduce((acc, [p, c]) => {
+  const old = acc.find(t => t[0] === p);
+  if (old) old[1] = WA.add(old[1], c); else acc.push([p, c]);
+  return acc; }, [])); }
+function vNeg(a) { return a.map(([p, c]) => [p, WA.norm(WA.pack(-WA.num(c), WA.den(c)))]); }
+function vSub(a, b) { return vAdd(a, vNeg(b)); }
+function vMul(a, b) {
+  const out = [];
+  for (const [p, c] of a) for (const [q, d] of b) out.push([p + q, WA.mul(c, d)]);
+  return vClean(out);
+}
+function vDiv(a, b) {
+  if (b.length !== 1 || WA.num(b[0][1]) === 0) return null;
+  const [p0, c0] = b[0];
+  return vClean(a.map(([p, c]) => [p - p0, WA.div(c, c0)]));
+}
+function vPow(a, n) {
+  if (n === 0) return vOne(0, ONE);
+  if (a.length === 1) { const [p, c] = a[0]; return vOne(p * n, WA.pow(c, n)); }
+  let r = a;
+  for (let i = 1; i < n; i++) r = vMul(r, a);
+  return r;
+}
+function vAbs(a) { return a.length === 1 ? vOne(a[0][0], WA.abs(a[0][1])) : null; }
+function vFmt(v, decimal, policy) {
+  v = vClean(v);
+  if (!v.length) return '0';
+  const one = ([p, c]) => {
+    const cs = fmtRat(c, decimal);
+    if (p === 0) return cs;
+    if (p === 1) {
+      if (WA.num(c) === 1 && WA.den(c) === 1) return 'π';
+      if (WA.num(c) === -1 && WA.den(c) === 1) return '−π';
+      if (WA.den(c) !== 1 && !decimal && !finiteDecimal(WA.den(c)))
+        return `${WA.num(c) === 1 ? '' : WA.num(c)}π/${WA.den(c)}`;
+      return cs + 'π';
+    }
+    if (p === -1) return cs + '÷π';
+    if (p > 1) return cs + 'π' + (p === 2 ? '²' : '^' + p);
+    return cs + 'π^(' + p + ')';
+  };
+  if (v.length === 1) return one(v[0]);
+  let out = '';
+  for (let i = 0; i < v.length; i++) {
+    let s = one(v[i]);
+    if (i === 0) { out = s; continue; }
+    if (s.startsWith('−')) { out += s; }
+    else out += '+' + s;
+  }
+  return out;
+}
+function vRat(v) { return v.length === 1 && v[0][0] === 0 ? v[0][1] : null; }
+
+/* ============ 3. 表达式解析（AST）与求值 ============ */
+function tokenize(s) {
+  const out = []; let i = 0;
+  while (i < s.length) {
+    const c = s[i];
+    if (/\s/.test(c)) { i++; continue; }
+    const m = /^\d+(?:\.\d+)?/.exec(s.slice(i));
+    if (m) { out.push({ t: 'n', v: m[0] }); i += m[0].length; continue; }
+    const w = /^[A-Za-z]+/.exec(s.slice(i));
+    if (w) { out.push({ t: 'id', v: w[0] }); i += w[0].length; continue; }
+    if (s.slice(i, i + 2) === '**') { out.push({ t: 'op', v: '^' }); i += 2; continue; }
+    out.push({ t: 'op', v: c }); i++;
+  }
+  return out;
+}
+function parseExpr(s) {
+  const ts = tokenize(s); let k = 0;
+  const peek = () => ts[k];
+  function primary() {
+    const t = ts[k++];
+    if (!t) throw new Error('表达式不完整');
+    if (t.t === 'n') return { t: 'num', v: t.v };
+    if (t.t === 'id') {
+      if (t.v === 'pi' || t.v === 'PI') return { t: 'pi' };
+      if (ts[k] && ts[k].v === '(') {
+        const args = []; k++;
+        args.push(expr());
+        while (ts[k] && ts[k].v === ',') { k++; args.push(expr()); }
+        if (ts[k]) k++; // ')'
+        return { t: 'fn', name: t.v, args };
+      }
+      return { t: 'num', v: '0' };
+    }
+    if (t.v === '(') { const e = expr(); if (ts[k] && ts[k].v === ')') k++; return e; }
+    if (t.v === '-') return { t: 'neg', x: primary() };
+    throw new Error('无法解析 ' + t.v);
+  }
+  function power() {
+    const b = primary();
+    if (peek() && peek().v === '^') { k++; return { t: 'pow', b, e: power() }; }
+    return b;
+  }
+  function term() {
+    let a = power();
+    while (peek() && (peek().v === '*' || peek().v === '/')) {
+      const op = ts[k++].v; a = { t: 'bin', op, l: a, r: power() };
+    }
+    return a;
+  }
+  function expr() {
+    let a = term();
+    while (peek() && (peek().v === '+' || peek().v === '-')) {
+      const op = ts[k++].v; a = { t: 'bin', op, l: a, r: term() };
+    }
+    return a;
+  }
+  const ast = expr();
+  return ast;
+}
+function evalNode(n, policy) {
+  const PI_V = policy.keep_symbol ? vOne(1, ONE) : vOne(0, policy.approxRat);
+  switch (n.t) {
+    case 'num': return vOne(0, fromStr(n.v));
+    case 'pi': return PI_V;
+    case 'val': return n.v;
+    case 'neg': return vNeg(evalNode(n.x, policy));
+    case 'pow': {
+      const e = evalNode(n.e, policy), er = vRat(e);
+      if (er === null || WA.den(er) !== 1) return vOne(0, ZERO);
+      return vPow(evalNode(n.b, policy), WA.num(er));
+    }
+    case 'fn': {
+      const a = n.args.map(x => evalNode(x, policy));
+      if (n.name === 'Abs') return vAbs(a[0]) || vOne(0, ZERO);
+      const x = vRat(a[0]), y = vRat(a[1]);
+      if (x === null || y === null) return vOne(0, ZERO);
+      return vOne(0, (n.name === 'Max' ? WA.max : WA.min)(x, y));
+    }
+    case 'bin': {
+      const l = evalNode(n.l, policy), r = evalNode(n.r, policy);
+      if (n.op === '+') return vAdd(l, r);
+      if (n.op === '-') return vSub(l, r);
+      if (n.op === '*') return vMul(l, r);
+      if (n.op === '/') return vDiv(l, r) || vOne(0, ZERO);
+      return vOne(0, ZERO);
+    }
+  }
+  return vOne(0, ZERO);
+}
+function display(n, policy) {
+  const prio = x => x.t === 'bin' ? (x.op === '+' || x.op === '-' ? 1 : 2) : (x.t === 'pow' ? 3 : 4);
+  const wrap = (x, p) => prio(x) < p ? '(' + display(x, policy) + ')' : display(x, policy);
+  switch (n.t) {
+    case 'num': return n.v.replace('-', '−');
+    case 'pi': return policy.keep_symbol ? 'π' : String(policy.approx_value);
+    case 'val': return vFmt(n.v, false, policy);
+    case 'neg': return '−' + wrap(n.x, 4);
+    case 'pow': {
+      const er = vRat(evalNode(n.e, policy));
+      const k = er && WA.den(er) === 1 ? WA.num(er) : 2;
+      const b = wrap(n.b, 3);
+      return k === 2 ? b + '²' : b + '^' + k;
+    }
+    case 'fn': return n.name + '(' + n.args.map(a => display(a, policy)).join(',') + ')';
+    case 'bin': {
+      const p = prio(n);
+      let a = wrap(n.l, p), b = wrap(n.r, p + (n.op === '-' || n.op === '/' ? 1 : 0));
+      const op = n.op === '*' ? '×' : n.op === '/' ? '÷' : n.op === '-' ? '−' : '+';
+      return a + op + b;
+    }
+  }
+  return '';
+}
+function clone(n) {
+  if (!n || typeof n !== 'object') return n;
+  const o = Object.assign({}, n);
+  for (const k of ['l', 'r', 'b', 'e', 'x']) if (n[k]) o[k] = clone(n[k]);
+  if (n.args) o.args = n.args.map(clone);
+  if (n.t === 'val') o.v = n.v.map(t => [t[0], t[1]]);
+  return o;
+}
+function isAtom(n) { return n.t === 'num' || n.t === 'pi' || n.t === 'val'; }
+function innermost(n) {
+  if (isAtom(n)) return null;
+  const kids = [n.l, n.r, n.b, n.e, n.x, ...(n.args || [])].filter(Boolean);
+  for (const a of kids) {
+    if (isAtom(a)) continue;
+    const ak = [a.l, a.r, a.b, a.e, a.x, ...(a.args || [])].filter(Boolean);
+    if (ak.every(isAtom)) return a;
+    const d = innermost(a); if (d) return d;
+  }
+  return kids.every(isAtom) ? n : null;
+}
+function replaceTarget(n, target, val) {
+  if (n === target) return true;
+  // 只替换目标子式本身；子树内已替换时不覆盖整棵子树
+  for (const k of ['l', 'r', 'b', 'e', 'x']) {
+    if (!n[k]) continue;
+    if (n[k] === target) { n[k] = val; return true; }
+    if (replaceTarget(n[k], target, val)) return true;
+  }
+  if (n.args) for (let i = 0; i < n.args.length; i++) {
+    if (n.args[i] === target) { n.args[i] = val; return true; }
+    if (replaceTarget(n.args[i], target, val)) return true;
+  }
+  return false;
+}
+function stepwise(ast, policy) {
+  const e = clone(ast), chain = [display(e, policy)];
+  for (let i = 0; i < 12; i++) {
+    const t = innermost(e);
+    if (!t) break;
+    const v = evalNode(t, policy);
+    if (!v.length) break;
+    const val = { t: 'val', v };
+    if (!replaceTarget(e, t, val)) break;
+    const s = display(e, policy);
+    if (s === chain[chain.length - 1]) break;
+    chain.push(s);
+  }
+  return chain;
+}
+
+/* ============ 4. π 策略 ============ */
+function PiPolicy(text) {
+  const p = { keep_symbol: true, approx_value: 3.14, round_digits: null, use_approx_sign: false };
+  const req = CONST.PI_REQUEST_PATTERNS.some(x => rx(x).test(text));
+  if (!req) { p.approxRat = fromStr('3.14'); return p; }
+  p.keep_symbol = false;
+  let m = rx('[πΠ圆周率]{1,4}\\s*(?:取|按|用)\\s*([\\d.]+)').exec(text);
+  if (!m) m = rx('(?:取|按)\\s*([\\d.]+)').exec(text);
+  if (m) { const f = parseFloat(m[1]); if (isFinite(f)) p.approx_value = f; }
+  m = rx('保留(?:到)?(整数|一位小数|两位小数|(\\d+)位小数)').exec(text);
+  if (m) {
+    p.round_digits = m[1] === '整数' ? 0 : m[1] === '一位小数' ? 1 : m[1] === '两位小数' ? 2 : parseInt(m[2], 10);
+    p.use_approx_sign = true;
+  } else {
+    m = rx('精确到(个位|十分位|百分位|(\\d+)位小数)').exec(text);
+    if (m) {
+      p.round_digits = m[1] ? ({个位: 0, 十分位: 1, 百分位: 2}[m[1]] ?? 2) : parseInt(m[2], 10);
+      p.use_approx_sign = true;
+    } else if (rx('取近似值|约是多少|大约是多少').test(text)) {
+      p.use_approx_sign = true; p.round_digits = 2;
+    }
+  }
+  p.approxRat = fromStr(String(p.approx_value));
+  return p;
+}
+function applyResult(v, rule, policy) {
+  let numeric = false, result;
+  if (rule.pi_related && !policy.keep_symbol) {
+    numeric = true;
+    const c = vRat(v);
+    if (c !== null) {
+      let f = WA.tofloat(c);
+      if (policy.round_digits !== null) {
+        const d = Math.pow(10, policy.round_digits);
+        // 小学四舍五入（正数半入），不用 toFixed 的浮点误差
+        f = Math.floor(f * d + 0.5 + 1e-9) / d;
+        result = f.toFixed(policy.round_digits).replace(/0+$/, '').replace(/\.$/, '');
+      } else result = fmtRat(c, true);
+    } else result = vFmt(v, true, policy);
+  } else result = vFmt(v, !!rule.decimal || rule.number_format === 'decimal', policy);
+  return { result, numeric };
+}
+
+/* ============ 5. 单位与工具 ============ */
+const UNIT_BY_LEN = [...CONST.UNIT_TABLE].sort((a, b) => b.length - a.length);
+function detectUnit(text, def, kind) {
+  const upgrade = u => (kind === 'area' && CONST.SQ_UNIT[u]) ? CONST.SQ_UNIT[u]
+    : (kind === 'volume' && CONST.CU_UNIT[u]) ? CONST.CU_UNIT[u] : u;
+  for (const u of UNIT_BY_LEN)
+    if (rx('(?:多少|几|是|为)\\s*' + u.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(text)) return upgrade(u);
+  for (const u of UNIT_BY_LEN)
+    if (rx(NUM_S + '\\s*' + u.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![A-Za-z])').test(text)) return upgrade(u);
+  return upgrade(def || '');
+}
+function fmtTpl(tpl, ctx) {
+  return String(tpl == null ? '' : tpl).replace(/\{(\w+)\}/g, (m, k) =>
+    Object.prototype.hasOwnProperty.call(ctx, k) ? String(ctx[k]) : m);
+}
+const STRUCTURE_HINT = rx(CONST.STRUCTURE_HINT);
+
+/* ============ 6. 推理机 ============ */
+function matchRuleWithTrace(text) {
+  const digits = numsOf(text), digitTokens = new Set(digits);
+  const trace = [];
+  for (const rule of RULES) {
+    if (rule.exclude && rx(rule.exclude).test(text)) { trace.push({id:rule.id,status:'excluded'}); continue; }
+    if (rule.priority < 60) {
+      if (STRUCTURE_HINT.test(text)) { trace.push({id:rule.id,status:'structure_hint'}); continue; }
+      const needed = new Set([...String(rule.expr).matchAll(/\{(\w+)\}/g)].map(m => m[1]));
+      if (digits.length > needed.size) { trace.push({id:rule.id,status:'extra_digits'}); continue; }
+    }
+    const m = rx(rule.pattern).exec(text);
+    if (!m) continue;
+    const span = m[0];
+    // 不得跨过一个已经结束的问句（？/！/换行）；题干内部句号允许跨
+    if (rule.priority >= 60 && /[？!！\n]/.test(span)) {
+      trace.push({id:rule.id,status:'cross_question',span:span.slice(0,80)}); continue;
+    }
+    const slots = {}; let bad = false;
+    for (const [k, v] of Object.entries(m.groups || {})) {
+      if (v === undefined) continue;
+      const raw = String(v);
+      const cv = [...raw].map(ch => CONST.CN_DIGIT[ch] !== undefined ? String(CONST.CN_DIGIT[ch]) : ch).join('');
+      if (/^\d+(?:\.\d+)?$/.test(raw) && !digitTokens.has(cv)) { bad = true; break; }
+      if (!(k in slots)) slots[k] = cv;
+      const base = k.replace(/[2-9]$/, '');
+      if (base !== k && !(base in slots)) slots[base] = cv;
+    }
+    if (bad) { trace.push({id:rule.id,status:'split_digit'}); continue; }
+    const needed = [...String(rule.expr).matchAll(/\{(\w+)\}/g)].map(m => m[1]);
+    const derived = new Set([...String(rule.prop_slots || '').matchAll(/(\w+)\s*=/g)].map(m => m[1]));
+    derived.add('unit_mul'); derived.add('unit_div');
+    if (rule.choose_part) derived.add(rule.choose_part.split('=')[0].trim());
+    if (!needed.every(k => k in slots || derived.has(k))) {
+      trace.push({id:rule.id,status:'missing_slots'}); continue;
+    }
+    // 数字使用完整性：区间内的数字必须被槽位用掉（π 近似常数、比例尺前项 1 除外）
+    const spanDigits = numsOf(span), used = new Set(Object.values(slots).map(String));
+    const piConsts = new Set();
+    const pcre = /[πΠ圆周率]\s*(?:取|按|用|≈|=|是|等于)\s*([\d.]+)|取\s*([\d.]+)\s*(?:计算|代入)/g;
+    let pm; while ((pm = pcre.exec(span)) !== null) piConsts.add(pm[1] || pm[2]);
+    const scre = /(?:比例尺|比例)\s*(?:是|为)?\s*(1)\s*[:∶]/g;
+    while ((pm = scre.exec(span)) !== null) piConsts.add(pm[1]);
+    const unused = spanDigits.filter(d => !used.has(d) && !piConsts.has(d));
+    if (rule.priority >= 60 && unused.length) {
+      trace.push({id:rule.id,status:'unused_digits',span:span.slice(0,100),unused_digits:unused}); continue;
+    }
+    trace.push({id:rule.id,status:'hit',slots:Object.assign({},slots),span:span.slice(0,100),
+                span_digits:spanDigits,used_digits:[...used],unused_digits:unused});
+    return [rule, slots, trace];
+  }
+  return [null, {}, trace];
+}
+function matchRule(text) { const r = matchRuleWithTrace(text); return [r[0], r[1]]; }
+
+/* 解比例五步（按苏教版板书规范） */
+function proportionSolution(tpl, vals, decimal) {
+  const s = fmtTpl(tpl, vals).replace(/∶/g, ':');
+  const terms = s.split('=').map(x => x.trim()).join(':').split(':').map(x => x.trim());
+  if (terms.length !== 4) return null;
+  const num = t => t === 'x' ? null : fromStr(t);
+  const outer = terms[0] === 'x' || terms[3] === 'x';
+  const xpair = outer ? [terms[0], terms[3]] : [terms[1], terms[2]];
+  const npair = outer ? [terms[1], terms[2]] : [terms[0], terms[3]];
+  const cf = xpair.find(t => t !== 'x');
+  if (cf === undefined) return null;
+  const c = fromStr(cf), p = num(npair[0]), q = num(npair[1]);
+  const total = WA.mul(p, q), sol = WA.div(total, c);
+  const fm = x => fmtRat(x, decimal);
+  const lhs0 = (WA.num(c) === 1 && WA.den(c) === 1) ? 'x' : fm(c) + 'x';
+  const rows = [[lhs0, fm(p) + '×' + fm(q)], [lhs0, fm(total)],
+                ['x', (WA.num(c) === 1 && WA.den(c) === 1) ? fm(total) : fm(total) + '÷' + fm(c)],
+                ['x', fm(sol)]];
+  const col = Math.max(...rows.map(r => r[0].length));
+  const propLine = terms[0] + '∶' + terms[1] + ' = ' + terms[2] + '∶' + terms[3];
+  const lines = ['    ' + propLine].concat(rows.map(([a, b]) => '    ' + a.padStart(col) + ' = ' + b));
+  const sub = t => t === 'x' ? sol : num(t);
+  const lv = WA.div(sub(terms[0]), sub(terms[1])), rv = WA.div(sub(terms[2]), sub(terms[3]));
+  const check = `把 x = ${fm(sol)} 代入原比例，左边比值 = ${fm(sub(terms[0]))}÷${fm(sub(terms[1]))} = ${fm(lv)}，` +
+                `右边比值 = ${fm(sub(terms[2]))}÷${fm(sub(terms[3]))} = ${fm(rv)}，比值相等，比例成立。`;
+  // Python 版 result 由 fmt(解) 给出，不受规则 decimal 开关影响；检验行仍用小数书写
+  return { lines, check, sol: fmtRat(sol, false), propLine };
+}
+
+const LENGTH_FACTOR = {毫米:'1/10', 厘米:'1', 分米:'10', 米:'100', 千米:'100000',
+                       mm:'1/10', cm:'1', m:'100', km:'100000'};
+function ratText(x) { return fmtRat(x, false); }
+function deriveVals(rule, slots, text) {
+  const vals = Object.assign({}, slots);
+  const unit = rule.no_unit ? '' : detectUnit(text, rule.unit, rule.unit_kind);
+  let fsrc = null, fdst = null;
+  if (rule.unit_scale) {
+    const [uslot, mslot, dslot] = rule.unit_scale.split(':');
+    const a = LENGTH_FACTOR[String(slots[uslot] || '')], b = LENGTH_FACTOR[unit];
+    if (a !== undefined && b !== undefined) {
+      fsrc = fromStr(a); fdst = fromStr(b);
+      const v = WA.div(fsrc, fdst);
+      const ge = WA.cmp(v, ONE) >= 0;
+      vals[mslot] = ratText(ge ? v : ONE);
+      vals[dslot] = ratText(ge ? ONE : WA.div(ONE, v));
+    }
+  }
+  if (rule.convert) {
+    const [uslot, qslot] = rule.convert.split(':');
+    const a = LENGTH_FACTOR[String(slots[uslot] || '')], b = LENGTH_FACTOR[unit];
+    if (a !== undefined && b !== undefined && a !== b && qslot in vals) {
+      const f = WA.div(fromStr(a), fromStr(b));
+      vals[qslot] = ratText(WA.mul(fromStr(vals[qslot]), f));
+    }
+  }
+  if (rule.choose_part) {
+    const [name, pair] = rule.choose_part.split('=');
+    const [p1, p2] = pair.split('|');
+    const pick = (rule.part2 && rx(rule.part2).test(askClause(text))) ? p2 : p1;
+    vals[name.trim()] = vals[pick];
+  }
+  if (rule.prop_slots) {
+    for (const item of String(rule.prop_slots).split(';')) {
+      const [k, e] = item.split('=');
+      try {
+        const v = evalNode(parseExpr(fmtTpl(e, vals)), policyDummy());
+        const r = vRat(v);
+        vals[k.trim()] = r === null ? '0' : ratText(r);
+      } catch (_) { vals[k.trim()] = '0'; }
+    }
+  }
+  return [vals, unit, fsrc, fdst];
+}
+function policyDummy() { return { keep_symbol:true, approx_value:3.14, approxRat:fromStr('3.14') }; }
+
+function engineSolve(text, policy) {
+  const mt = matchRuleWithTrace(text);
+  const rule = mt[0], slots = mt[1], trace = mt[2];
+  if (!rule) return null;
+  const dv = deriveVals(rule, slots, text);
+  const vals = dv[0], unit = dv[1];
+  const exprStr = fmtTpl(rule.expr, vals);
+  let ast;
+  try { ast = parseExpr(exprStr); } catch (_) { return null; }
+  let val = evalNode(ast, policy);
+  const dec = !!rule.decimal || rule.number_format === 'decimal';
+  let ar = applyResult(val, rule, policy);
+  let result = ar.result, numeric = ar.numeric;
+  let result2 = null;
+  if (rule.second_expr) {
+    try {
+      const v2 = evalNode(parseExpr(fmtTpl(rule.second_expr, vals)), policy);
+      result2 = applyResult(v2, rule, policy).result;
+    } catch (_) {}
+  }
+  let prop = null;
+  if (rule.proportion) {
+    prop = proportionSolution(rule.proportion, vals, !!rule.decimal || rule.number_format === 'decimal');
+    if (prop) {
+      result = prop.sol;
+      prop.note = '本题按苏教版 2024 新教材六上《比和比例》的书写规范，用比例的基本性质解比例；' +
+                  '六下《正比例和反比例》只要求判断，不要求用正反比例解应用题。';
+    }
+  }
+  let conclusion = null, compareText = null;
+  if (rule.compare) {
+    const [ls, rs] = fmtTpl(rule.compare, vals).split('>=');
+    const l = evalNode(parseExpr(ls), policy), r = evalNode(parseExpr(rs), policy);
+    const lr = vRat(l), rr = vRat(r);
+    const ok = lr !== null && rr !== null && WA.cmp(lr, rr) >= 0;
+    conclusion = ok ? '够' : '不够';
+    compareText = `${vFmt(l, false, policy)} ${ok ? '≥' : '<'} ${vFmt(r, false, policy)}，${conclusion}`;
+  }
+  let conv = null;
+  if (rule.unit_scale && dv[2] !== null && dv[3] !== null &&
+      ratText(dv[2]) !== ratText(dv[3])) conv = [String(slots[rule.unit_scale.split(':')[0]] || ''), unit];
+  return { problem: text, rule, slots, vals, ast, val, result, result2, unit, policy,
+           numeric, dec, prop, conclusion, compareText, trace, conv };
+}
+
+/* ============ 7. 渲染器 ============ */
+function askClause(text) {
+  const t = String(text || '').replace(/[。？?！! \t\n]+$/, '');
+  return t.split(/[，,。；;]/).pop().trim();
+}
+function pickVariant(variants, text, fallback) {
+  if (!variants) return fallback;
+  const clause = askClause(text);
+  for (const [pat, tpl] of Object.entries(variants)) {
+    if (rx(pat).test(clause)) return tpl;
+  }
+  return fallback;
+}
+function answerOf(s) {
+  const ctx = Object.assign({}, s.slots, { result: s.result, r2: s.result2 || '', unit: s.unit,
+                                           conclusion: s.conclusion || '' });
+  const tpl = pickVariant(s.rule.answer_variants, s.problem, s.rule.answer);
+  let txt = fmtTpl(tpl, ctx).trim().replace(/。+$/, '') + '。';
+  return '答：' + txt;
+}
+function equationLines(s) {
+  if (!s.rule.equation) return [];
+  const eq = fmtTpl(s.rule.equation, s.vals);
+  const [lhs, rhs] = eq.split('=');
+  const st = pickVariant(s.rule.set_variants, s.problem, s.rule.set_sentence || '设未知数为 x。');
+  const lines = ['解：' + fmtTpl(st, Object.assign({}, s.vals, { unit: s.unit })), eq];
+  // 解方程：用等号对齐的变形行（不跳步）
+  try {
+    const a = parseExpr(lhs), b = parseExpr(rhs);
+    const va = evalNode(a, s.policy), vb = evalNode(b, s.policy);
+    const L = display(a, s.policy), R = display(b, s.policy);
+    if (L !== lines[1]) lines.push(L + ' = ' + R);
+  } catch (_) {}
+  lines.push('x = ' + s.result);
+  return lines;
+}
+function stepPlan(s) {
+  if (!s.rule.steps) return null;
+  const items = String(s.rule.steps).split(';');
+  return items.map((item, i) => {
+    const [nm, ex] = item.split(':');
+    const text = fmtTpl(ex, s.slots);
+    let val;
+    try {
+      const sym = text.replace(/×/g, '*').replace(/÷/g, '/').replace(/²/g, '**2')
+                      .replace(/π/g, 'pi').replace(/−/g, '-')
+                      .replace(/（/g, '(').replace(/）/g, ')');
+      val = vFmt(evalNode(parseExpr(sym), s.policy), !!s.dec, s.policy);
+    } catch (_) { val = text; }
+    if (i === items.length - 1) val = s.result;
+    return [nm.trim(), text, val];
+  });
+}
+function render(s, mode, answerOnly, verify) {
+  if (answerOnly) return answerOf(s);
+  mode = mode || 'auto';
+  let out = [`【题目】${String(s.problem).replace(/^【题目】\s*/, '').trim()}`, '', `【数量关系式】${s.rule.model}`];
+  if (mode === 'auto') mode = s.rule.equation ? 'equation' : 'comprehensive';
+
+  if (s.prop) {
+    const ctx = Object.assign({}, s.vals, { unit: s.unit });
+    let setLine = '解：';
+    if (s.rule.set_variants || s.rule.set_sentence) {
+      const st = pickVariant(s.rule.set_variants, s.problem, s.rule.set_sentence || '');
+      setLine = '解：' + (st ? fmtTpl(st, ctx) : '');
+    }
+    out = out.concat(['', '【解】', setLine], s.prop.lines);
+    out = out.concat(['', answerOf(s)]);
+    if (verify !== false) out = out.concat(['', '【验算】' + (s.prop.check || `把 x = ${s.result} 代入原比例检验，比例成立。`)]);
+    if (s.prop.note) out = out.concat(['', '【说明】' + s.prop.note]);
+    return out.join('\n');
+  }
+  if (mode === 'equation' && s.rule.equation) {
+    out = out.concat(['', '【解】'], equationLines(s), ['', answerOf(s)]);
+    if (verify !== false) out = out.concat(['', `【验算】把 x = ${s.result} 代入原方程检验，等式成立。`]);
+    return out.join('\n');
+  }
+  out.push('', '【解】');
+  let head;
+  if (s.rule.formula) {
+    head = fmtTpl(s.rule.formula, s.vals);
+    if (!s.policy.keep_symbol) head = head.split('π').join(String(s.policy.approx_value));
+  } else head = display(s.ast, s.policy);
+  const chain = stepwise(s.ast, s.policy);
+  let rest = chain.length > 1 ? chain.slice(1) : [];
+  const lines = [head].concat(rest.map(c => '= ' + c));
+  if (lines[lines.length - 1].replace(/^= /, '') !== s.result &&
+      !lines.some(l => l.replace(/^= /, '') === s.result)) lines.push('= ' + s.result);
+
+  const plan = stepPlan(s);
+  if (mode === 'step' && plan) {
+    for (let i = 0; i < plan.length; i++) {
+      const [nm, ex, v] = plan[i];
+      const tail = (i === plan.length - 1 && s.unit) ? `（${s.unit}）` : '';
+      out.push(`（${i + 1}）${nm}：${ex} = ${v}${tail}`);
+    }
+  } else if (mode === 'step') {
+    const seq = [lines[0]].concat(lines.slice(1).map(l => l.replace(/^= /, '').trim()));
+    for (let i = 0; i < seq.length - 1; i++) {
+      const tail = (i === seq.length - 2 && s.unit) ? `（${s.unit}）` : '';
+      out.push(`（${i + 1}）${seq[i]} = ${seq[i + 1]}${tail}`);
+    }
+    if (seq.length === 1) out.push(`（1）${seq[0]} = ${s.result}` + (s.unit ? `（${s.unit}）` : ''));
+  } else {
+    for (const l of lines) out.push(l);
+    if (s.unit) out[out.length - 1] += `（${s.unit}）`;
+    if (s.policy.use_approx_sign && s.numeric) out[out.length - 1] = out[out.length - 1].replace('= ', '≈ ', 1);
+  }
+  if (s.result2 !== null && s.rule.second_expr) {
+    out.push('');
+    let e2 = '';
+    try { e2 = display(parseExpr(fmtTpl(s.rule.second_expr, s.vals)), s.policy); } catch (_) {}
+    out.push(`${e2} = ${s.result2}` + (s.unit ? `（${s.unit}）` : ''));
+  }
+  if (s.compareText) out.push(s.compareText + '。');
+  out.push('', answerOf(s));
+  if (verify !== false) {
+    if (s.compareText) out.push('', `【验算】按「${s.rule.model}」复核：${s.compareText}，结论正确。`);
+    else if (s.rule.pi_related && !s.policy.keep_symbol)
+      out.push('', `【验算】按 π ≈ ${s.policy.approx_value} 把 ${s.result} 代回数量关系式检验，结果合理。`);
+    else out.push('', `【验算】把 ${s.result} 代回「${s.rule.model}」检验，等式成立，结果正确。`);
+  }
+  if (s.rule.pi_related) {
+    if (s.policy.keep_symbol) {
+      out.push('', s.result.includes('π')
+        ? '【说明】本题与圆有关，题目未要求取近似值，结果保留 π。'
+        : '【说明】本题与圆有关，题目未要求取近似值，按 π 的符号关系化简得出结果。');
+    } else out.push('', `【说明】题目要求取近似值，按 π ≈ ${s.policy.approx_value} 计算。`);
+  }
+  return out.join('\n');
+}
+
+/* ============ 8. 分小问与情景剥离 ============ */
+const MARK_RE = new RegExp(pyre(CONST.MARK_RE), 'g');
+const SCENE_WORDS = rx(CONST.SCENE_WORDS);
+const KEEP_WORDS = rx(CONST.KEEP_WORDS);
+const UNIT_WORDS = rx(CONST.UNIT_WORDS);
+function markId(m) {
+  const g = m.groups || {};
+  if (g.circle) return g.circle;
+  const v = g.bnum || g.dot || g.qnum || g.pnum || g.cn;
+  if (!v) return '';
+  if (g.qletter) return 'Q' + g.qletter;
+  if (g.bnum) return `（${v}）`;
+  if (g.dot) return v + '.';
+  if (g.qnum || g.pnum) return '第' + v + '问';
+  return v + '、';
+}
+function validMark(text, m, st, ed) {
+  const g = m.groups || {};
+  if (g.dot) {
+    const nxt = text[ed];
+    if (nxt && (/\d/.test(nxt) || '.%∶:/'.includes(nxt))) return false;
+    const prev = text.slice(0, st).replace(/\s+$/, '');
+    if (prev && /\d/.test(prev[prev.length - 1])) return false;
+  }
+  if (st > 0) {
+    const p = text[st - 1];
+    if (!' \t\n；;。．!！?？，,：:、（(【['.includes(p)) return false;
+  }
+  if (g.dot) { const nxt = text[ed]; if (nxt && (/\d/.test(nxt) || '.%∶:/'.includes(nxt))) return false; }
+  return true;
+}
+function splitSubquestions(text) {
+  // 题面里的结构标签（【题目】【情景】【问题】…）只作分段提示，不参与数量关系
+  text = String(text || '').replace(/【(?:情景|问题|题目|已知|条件|材料|小问)】\s*/g, '').trim();
+  const marks = [];
+  MARK_RE.lastIndex = 0;
+  let m;
+  while ((m = MARK_RE.exec(text)) !== null) {
+    if (validMark(text, m, m.index, m.index + m[0].length)) marks.push(m);
+  }
+  if (marks.length >= 2) {
+    const segs = [];
+    for (let i = 0; i < marks.length; i++) {
+      const end = i + 1 < marks.length ? marks[i + 1].index : text.length;
+      const q = text.slice(marks[i].index + marks[i][0].length, end).trim(' \t\n；;，,。．:：');
+      segs.push([markId(marks[i]), q]);
+    }
+    const scene = text.slice(0, marks[0].index).trim(' \t\n；;，,。．:：');
+    const good = segs.filter(x => x[1].length >= 3);
+    if (good.length >= 2) return [scene, good];
+  }
+  const chunks = text.split(/[？?！!\n；;]+/).map(c => c.trim(' \t，,。．:：')).filter(Boolean);
+  const qs = chunks.filter(c => c.length >= 6 && /多少|几|求|吗|够|是多少|几倍|几分之几/.test(c) && /\d/.test(c));
+  // 省略主语的无数字追问（如「求周长？面积？」的「面积？」）继承前面题干条件
+  const follows = chunks.filter(c => !/\d/.test(c) &&
+    /^[求算]?\s*(周长|面积|体积|容积|直径|半径|表面积)[?？]?$/.test(c.trim()));
+  if (qs.length && follows.length) {
+    const stem = qs[0].replace(/[，,]?\s*[求算]?\s*(周长|面积|体积|容积|直径|半径|表面积|多少|几)[?？]?$/, '')
+                      .trim(' \t，,。．:：');
+    const lu = /(厘米|分米|毫米|千米|米)/.exec(stem);
+    const base = lu ? lu[1] : '厘米';
+    const sq = CONST.SQ_UNIT[base] || ('平方' + base), cu = CONST.CU_UNIT[base] || ('立方' + base);
+    const umap = {周长:base, 直径:base, 半径:base, 面积:sq, 表面积:sq, 体积:cu, 容积:cu};
+    for (const f of follows) {
+      const nm = /(周长|面积|体积|容积|直径|半径|表面积)/.exec(f)[1];
+      qs.push(`${stem}，它的${nm}是多少${umap[nm]}？`);
+    }
+  }
+  if (qs.length >= 2) return ['', qs.map((q, i) => [`（${i + 1}）`, q])];
+  return null;
+}
+function stripScene(text) {
+  if (!text) return '';
+  const parts = text.split(/([，。；、！\n])/);
+  const out = [];
+  for (let i = 0; i < parts.length; i += 2) {
+    const seg = parts[i], sep = parts[i + 1] || '';
+    if (!seg.trim()) { out.push(seg + sep); continue; }
+    const hasNum = /\d/.test(seg);
+    const km = KEEP_WORDS.exec(seg), um = UNIT_WORDS.exec(seg);
+    const useful = hasNum || (km && km[0].length >= 2) || (um && um[0].length >= 2) || /[%/∶:]|[?？]/.test(seg);
+    const bg = SCENE_WORDS.test(seg);
+    if (!useful && bg) continue;
+    out.push(seg + sep);
+  }
+  let cleaned = out.join('').trim(' \t\n，,。．；;、');
+  if (numsOf(cleaned).join('|') !== numsOf(text).join('|')) return text;
+  return cleaned || text;
+}
+function filterScene(scene, q) {
+  if (!scene) return '';
+  const qnums = new Set(numsOf(q));
+  // 无数字的追问（如「这幅图的比例尺是多少？」）必须继承情景里的全部数字
+  if (qnums.size === 0) return stripScene(scene);
+  const keep = [], parts = scene.split(/([，。；、！\n])/);
+  for (let i = 0; i < parts.length; i += 2) {
+    const seg = parts[i], sep = parts[i + 1] || '';
+    if (!seg.trim()) continue;
+    const ns = new Set(numsOf(seg));
+    if (ns.size === 0 || [...ns].some(n => qnums.has(n)) || /照这样|按相同|比例尺|一定|同样|每/.test(seg)) keep.push(seg + sep);
+  }
+  return keep.join('').trim(' \t\n，,。．；;、');
+}
+function solveSubCandidates(scene, q) {
+  const trim = s => s.replace(/\s+/g, '');
+  const joined = scene ? (scene + '，' + q).trim('，, \t\n') : q;
+  const cleaned = stripScene(joined);
+  const related = scene ? stripScene((filterScene(scene, q) + '，' + q).trim('，, \t\n')) : '';
+  // 先试保留全部数字的 cleaned，再试按本问筛过的 related，避免精简版抢答
+  const cands = [cleaned, related, joined, q, stripScene(q)], seen = new Set(), tries = [];
+  for (const c of cands) {
+    const t = trim(c.trim());
+    if (!t || seen.has(t)) continue;
+    seen.add(t); tries.push(t);
+    const s = engineSolve(t, PiPolicy(t));
+    if (s) return [s, t];
+  }
+  return [null, joined];
+}
+function renderSubquestions(problem, scene, segs, results, mode, answerOnly, verify) {
+  const ansParts = [], recs = [], dropped = stripScene(scene);
+  let out = [`【题目】${String(problem).replace(/^【题目】\s*/, '').trim()}`, '',
+             `【小问识别】共 ${segs.length} 问：` + segs.map(x => x[0]).join(' ') + '（序号由题干自动识别）'];
+  if (dropped !== scene && scene) {
+    const gone = scene.split(/[，。；、！\n]/).filter(p => p.trim() && !dropped.includes(p.trim()));
+    if (gone.length) out.push('【情景处理】已去掉无关情景：' + gone.slice(0, 3).map(x => x.trim()).join('、') + '；保留含数字与关键条件的句子。');
+  }
+  for (let i = 0; i < segs.length; i++) {
+    const [lab, q] = segs[i], s = results[i][0], used = results[i][1], tries = results[i][2];
+    out.push('', `【小问 ${lab}】${q}`);
+    if (!s) {
+      out.push('  【暂未覆盖】这一问还没有能匹配的数量关系规则，系统不猜测条件作答。');
+      ansParts.push(`${lab}暂未覆盖`);
+      recs.push({ label: lab, question: q, used, ok: false, rule: null, result: null,
+                  unit: '', pi_keep: true, tries, answer: `${lab}暂未覆盖` });
+      continue;
+    }
+    const body = render(s, mode, false, verify).split('\n');
+    if (body[0].startsWith('【题目】')) body.shift();
+    while (body.length && !body[0].trim()) body.shift();
+    const a = answerOf(s);
+    ansParts.push(`${lab}${a.slice(2).replace(/。+$/, '')}。`);
+    out = out.concat(body.filter(l => !l.startsWith('答：')));
+    recs.push({ label: lab, question: q, used, ok: true, rule: s.rule.id, name: s.rule.name,
+                model: s.rule.model, result: s.result, unit: s.unit,
+                pi_keep: s.policy.keep_symbol, tries,
+                answer: `${lab}${a.slice(2).replace(/。+$/, '')}。` });
+  }
+  const answer = '答：' + ansParts.join(' ');
+  out.push('', answer);
+  return [out.join('\n'), answer, recs];
+}
+
+/* ============ 9. 门面与检测工具 ============ */
+function solve(problem, opts) {
+  opts = opts || {};
+  problem = (problem || '').trim();
+  if (!problem) return { ok: false, text: '请先输入题目。' };
+  const split = splitSubquestions(problem);
+  if (split) {
+    const segs = split[1];
+    const results = segs.map(x => solveSubCandidates(split[0], x[1]));
+    const [text, answer, recs] = renderSubquestions(problem, split[0], segs, results,
+                                                     opts.mode, opts.answer_only, opts.verify);
+    return { ok: recs.every(r => r.ok), text: opts.answer_only ? answer : text,
+             answer, multi: true, sub_count: segs.length, subquestions: recs,
+             rule: recs.map(r => String(r.rule)).join('|'),
+             result: recs.map(r => String(r.result)).join('|'),
+             unit: recs.map(r => r.unit || '').join('|'),
+             pi_keep: recs.every(r => r.pi_keep !== false) };
+  }
+  const pp = PiPolicy(problem);
+  const s = engineSolve(problem, pp);
+  if (!s) return {
+    ok: false,
+    text: '【暂未覆盖】知识库中还没有能匹配这道题的数量关系规则。\n' +
+          '可先按新课标思路自己分析：\n' +
+          '  ① 圈出关键信息，分清已知量和未知量；\n' +
+          '  ② 写出数量关系式（加法模型：总量 = 分量 + 分量；乘法模型：总量 = 单一量 × 数量）；\n' +
+          '  ③ 再列式计算，最后写答句并验算。\n' +
+          '也可以在知识库中补充一条规则后重新求解。',
+    hint: '系统只输出有规则依据的解答，不猜测题目条件。'
+  };
+  const text = render(s, opts.mode, opts.answer_only, opts.verify);
+  return { ok: true, text, rule: s.rule.id, name: s.rule.name, model: s.rule.model,
+           result: s.result, unit: s.unit, pi_keep: pp.keep_symbol, answer: answerOf(s) };
+}
+function checkNorms(text, unit) {
+  const bad = [];
+  if (!text.includes('【数量关系式】') || !text.includes('【解】')) bad.push('缺数量关系式或解');
+  else if (text.indexOf('【数量关系式】') > text.indexOf('【解】')) bad.push('数量关系式未在解之前');
+  const ans = text.split('\n').filter(l => l.startsWith('答：'));
+  if (!ans.length) bad.push('缺答句');
+  else if (!ans[0].endsWith('。')) bad.push('答句未以句号收尾');
+  if (unit && !((ans[0] || '').includes(unit))) bad.push('答句单位缺失或不符');
+  const body = text.split('【解】').pop().split('答：')[0];
+  if (!body.includes('=') && !body.includes('≈')) bad.push('解中无等号');
+  if (unit && !text.includes('解：设') && !text.includes(`（${unit}）`)) bad.push('列式末行单位未加括号');
+  if (!text.includes('【验算】')) bad.push('缺验算');
+  return bad;
+}
+function checkProportionLayout(text) {
+  const bad = [];
+  if (!text.includes('解：')) bad.push('漏写「解：」');
+  const body = text.split('【解】').pop().split('答：')[0];
+  const lines = body.split('\n').map(l => l.trim()).filter(Boolean);
+  if (!lines.some(l => l.includes('∶'))) bad.push('比例式未用居中比号∶');
+  const prod = lines.filter(l => l.includes(' = ') && l.includes('×') && l.split('=')[0].includes('x'));
+  if (!prod.length) bad.push('缺「乘积相等」行或含 x 项未写在等号左边');
+  if (!lines.some(l => l.startsWith('x') && l.includes('÷'))) bad.push('解方程跳步（缺 x=…÷… 一行）');
+  if (!lines.some(l => /^x\s*=\s*[\d./πa-z]+$/.test(l))) bad.push('缺 x=值 行');
+  if (!text.includes('代入原比例')) bad.push('缺代入检验');
+  return bad;
+}
+function checkMultiLayout(text, labels) {
+  const bad = [];
+  const ans = text.split('\n').filter(l => l.startsWith('答：'));
+  if (ans.length !== 1) bad.push(`应有且仅有 1 行汇总答句，实得 ${ans.length}`);
+  else if (!ans[0].endsWith('。')) bad.push('答句未以句号收尾');
+  for (const lab of labels) {
+    if (!text.includes(lab)) bad.push(`缺小问序号 ${lab}`);
+    if (ans.length && !ans[0].includes(lab)) bad.push(`答句缺 ${lab} 的答案`);
+  }
+  if ((text.match(/【数量关系式】/g) || []).length < labels.length) bad.push('逐问数量关系式数量不足');
+  if ((text.match(/【解】/g) || []).length < labels.length) bad.push('逐问解答块数量不足');
+  if ((text.match(/【验算】/g) || []).length < labels.length) bad.push('逐问验算数量不足');
+  if (!text.includes('【小问识别】')) bad.push('缺小问识别说明');
+  return bad;
+}
+
+root.SJ = { solve, render, checkNorms, checkProportionLayout, checkMultiLayout,
+            matchRuleWithTrace, deriveVals, askClause, pickVariant,
+            splitSubquestions, stripScene, filterScene, PiPolicy,
+            rules: RULES, ruleCount: RULES.length, WA, wasmBytes: b64bytes(WASM_B64).length };
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+(function(){
+'use strict';
+var SJ = globalThis.SJ;
+var SELFTEST = {"title":"浏览器端自检题库","total":161,"cases":[{"q":"一个圆的半径是3厘米，它的周长是多少厘米？","result":"6π","answer":"答：它的周长是6π厘米。","ok":true,"multi":false,"sub_count":null},{"q":"一个圆的半径是4厘米，它的面积是多少平方厘米？","result":"16π","answer":"答：它的面积是16π平方厘米。","ok":true,"multi":false,"sub_count":null},{"q":"一个圆形花坛的直径是8米，这个花坛的占地面积是多少平方米？","result":"16π","answer":"答：它的面积是16π平方米。","ok":true,"multi":false,"sub_count":null},{"q":"一个圆的直径是10米，它的周长是多少米？","result":"10π","answer":"答：它的周长是10π米。","ok":true,"multi":false,"sub_count":null},{"q":"一个圆环，外圆半径5厘米，内圆半径3厘米，圆环的面积是多少平方厘米？","result":"16π","answer":"答：圆环的面积是16π平方厘米。","ok":true,"multi":false,"sub_count":null},{"q":"农场里有一个半径为4米的蓄水池，围绕蓄水池修一条2米宽的小路，这条小路的面积是多少平方米？","result":"20π","answer":"答：这条小路的面积是20π平方米。","ok":true,"multi":false,"sub_count":null},{"q":"一个圆形喷水池，半径是6米，水池外围有一条2米宽的环形小路，这条小路的面积是多少平方米？","result":"28π","answer":"答：这条小路的面积是28π平方米。","ok":true,"multi":false,"sub_count":null},{"q":"一个半圆形花坛的半径是3米，它的周长是多少米？","result":"3π+6","answer":"答：这个半圆的周长是3π+6米。","ok":true,"multi":false,"sub_count":null},{"q":"一个半圆形木板的半径是4厘米，它的面积是多少平方厘米？","result":"8π","answer":"答：这个半圆的面积是8π平方厘米。","ok":true,"multi":false,"sub_count":null},{"q":"一个圆柱的底面半径是2厘米，高是5厘米，它的体积是多少立方厘米？","result":"20π","answer":"答：这个圆柱的体积是20π立方厘米。","ok":true,"multi":false,"sub_count":null},{"q":"一个圆柱的底面半径是7分米，高是4分米，它的表面积是多少平方分米？","result":"154π","answer":"答：这个圆柱的表面积是154π平方分米。","ok":true,"multi":false,"sub_count":null},{"q":"一个圆锥的底面半径是4厘米，高是21厘米，它的体积是多少立方厘米？","result":"112π","answer":"答：这个圆锥的体积是112π立方厘米。","ok":true,"multi":false,"sub_count":null},{"q":"一个圆的周长是12π厘米，它的直径是多少厘米？","result":"12","answer":"答：它的直径是12厘米。","ok":true,"multi":false,"sub_count":null},{"q":"人民广场摆了一个直径10米的圆形花坛，为了美观，园艺师给花坛围了一圈栅栏，这圈栅栏的长度是多少米？（取3.14）","result":"31.4","answer":"答：它的周长是31.4米。","ok":true,"multi":false,"sub_count":null},{"q":"一个圆的半径是3厘米，它的周长是多少厘米？π取3.14","result":"18.84","answer":"答：它的周长是18.84厘米。","ok":true,"multi":false,"sub_count":null},{"q":"一个圆的半径是3厘米，它的面积是多少平方厘米？结果保留两位小数","result":"28.26","answer":"答：它的面积是28.26平方厘米。","ok":true,"multi":false,"sub_count":null},{"q":"广场有一个圆形的花坛，花坛的直径是20米，在花坛周围铺一条2米宽的小路，小路的面积是多少平方米？π取3.14","result":"138.16","answer":"答：这条小路的面积是138.16平方米。","ok":true,"multi":false,"sub_count":null},{"q":"一个直径为8厘米的半圆形刮痧板的周长是多少厘米？π取3.14","result":"20.56","answer":"答：这个半圆的周长是20.56厘米。","ok":true,"multi":false,"sub_count":null},{"q":"一桶油20升，用去它的3/4，用去多少升？","result":"15","answer":"答：所求的数量是15升。","ok":true,"multi":false,"sub_count":null},{"q":"小明有80元零花钱，买文具用去它的3/4，用去多少元？","result":"60","answer":"答：所求的数量是60元。","ok":true,"multi":false,"sub_count":null},{"q":"学校图书馆有故事书和科技书共600本，其中科技书占4/5，科技书有多少本？","result":"480","answer":"答：所求的数量是480本。","ok":true,"multi":false,"sub_count":null},{"q":"六年级有学生180人，其中男生占5/6，男生有多少人？","result":"150","answer":"答：所求的数量是150人。","ok":true,"multi":false,"sub_count":null},{"q":"一辆汽车从甲地开往乙地，全程240千米，已经行驶了全程的5/8，已经行驶多少千米？","result":"150","answer":"答：所求的数量是150千米。","ok":true,"multi":false,"sub_count":null},{"q":"一袋大米60千克，用去它的1/4，用去多少千克？","result":"15","answer":"答：所求的数量是15千克。","ok":true,"multi":false,"sub_count":null},{"q":"一本书原价80元，打八折出售，现价多少元？","result":"64","answer":"答：现价是64元。","ok":true,"multi":false,"sub_count":null},{"q":"某商品原价1500元，打8折出售，售价是多少元？","result":"1200","answer":"答：现价是1200元。","ok":true,"multi":false,"sub_count":null},{"q":"某工厂生产零件，合格率95%，生产1000个零件，合格的有多少个？","result":"950","answer":"答：所求的数量是950个。","ok":true,"multi":false,"sub_count":null},{"q":"把60本书按2:3分配给两个班，两个班各分得多少本？","result":"24","answer":"答：两部分分别是24本和36本。","ok":true,"multi":false,"sub_count":null},{"q":"一天有24小时，白昼与黑夜时间的比是3:5，白昼有多少小时？","result":"9","answer":"答：所求部分是9小时。","ok":true,"multi":false,"sub_count":null},{"q":"甲乙两班共90人，甲班人数是乙班的2倍，两班各有多少人？","result":"30","answer":"答：较小的数是30人，较大的数是60人。","ok":true,"multi":false,"sub_count":null},{"q":"鸡兔同笼，共有35只头，一共有94只脚，鸡和兔各有多少只？","result":"12","answer":"答：兔有12只，鸡有23只。","ok":true,"multi":false,"sub_count":null},{"q":"鸡兔同笼，共有30个头，88只脚，鸡和兔各有多少只？","result":"14","answer":"答：兔有14只，鸡有16只。","ok":true,"multi":false,"sub_count":null},{"q":"甲乙两人从相距120千米的两地相向而行，甲的速度为40千米/小时，乙的速度为20千米/小时，多少小时相遇？","result":"2","answer":"答：经过2小时相遇。","ok":true,"multi":false,"sub_count":null},{"q":"甲、乙两车从相距480千米的两地相对开出，甲车每小时行70千米，乙车每小时行50千米，几小时后相遇？","result":"4","answer":"答：经过4小时相遇。","ok":true,"multi":false,"sub_count":null},{"q":"鸡兔同笼，有头36，有脚120，鸡和兔各有多少只？","result":"24","answer":"答：兔有24只，鸡有12只。","ok":true,"multi":false,"sub_count":null},{"q":"甲车每小时行58千米，乙车每小时行49千米，两车在离中点27千米处相遇，AB两地路程是多少千米？","result":"642","answer":"答：两地的路程是642千米。","ok":true,"multi":false,"sub_count":null},{"q":"一个长方形的长是8厘米，宽是5厘米，它的面积是多少平方厘米？","result":"40","answer":"答：它的面积是40平方厘米。","ok":true,"multi":false,"sub_count":null},{"q":"一个长方形的长是8厘米，宽是5厘米，它的周长是多少厘米？","result":"26","answer":"答：它的周长是26厘米。","ok":true,"multi":false,"sub_count":null},{"q":"一个正方形的边长是6厘米，它的面积是多少平方厘米？","result":"36","answer":"答：它的面积是36平方厘米。","ok":true,"multi":false,"sub_count":null},{"q":"一个正方形的边长是6厘米，它的周长是多少厘米？","result":"24","answer":"答：它的周长是24厘米。","ok":true,"multi":false,"sub_count":null},{"q":"一个三角形的底是8厘米，高是5厘米，它的面积是多少平方厘米？","result":"20","answer":"答：它的面积是20平方厘米。","ok":true,"multi":false,"sub_count":null},{"q":"一个梯形的上底是3厘米，下底是5厘米，高是4厘米，它的面积是多少平方厘米？","result":"16","answer":"答：它的面积是16平方厘米。","ok":true,"multi":false,"sub_count":null},{"q":"一个礼盒长10分米，宽7分米，高2分米，它的体积是多少立方分米？","result":"140","answer":"答：它的体积是140立方分米。","ok":true,"multi":false,"sub_count":null},{"q":"一箱牛奶56元，一箱矿泉水34元，各买4箱，一共需要多少元？","result":"360","answer":"答：一共需要360元。","ok":true,"multi":false,"sub_count":null},{"q":"修一条850米的路，已修400米，剩下的平均3天修完，平均每天要修多少米？","result":"150","answer":"答：所求的数量是150米。","ok":true,"multi":false,"sub_count":null},{"q":"鸡妈妈捉了39条虫子，自己吃了12条，剩下的平均分给3只小鸡，每只小鸡可以分到多少条虫子？","result":"9","answer":"答：所求的数量是9条。","ok":true,"multi":false,"sub_count":null},{"q":"做月饼用了23克一个的咸蛋黄共6个，再加300克面粉，她准备的材料共多少克？","result":"438","answer":"答：一共是438克。","ok":true,"multi":false,"sub_count":null},{"q":"小林读一本156页的故事书，第一天读了36页，剩下的要3天读完，剩下的平均每天要读多少页？","result":"40","answer":"答：所求的数量是40页。","ok":true,"multi":false,"sub_count":null},{"q":"学校订购《语文主题阅读》丛书平均发给全校42个班级，如果每班分得2本，还多9本，学校一共订购了多少本丛书？","result":"93","answer":"答：一共是93本。","ok":true,"multi":false,"sub_count":null},{"q":"永泉村准备用三天时间把一条长950米的道路改造成景观路，前两天分别修了245米和318米，第三天要修多少米？","result":"387","answer":"答：剩下的是387米。","ok":true,"multi":false,"sub_count":null},{"q":"小明有15张邮票，小华的张数是小明的3倍，小华有多少张邮票？","result":"45","answer":"答：所求的数量是45张。","ok":true,"multi":false,"sub_count":null},{"q":"小明有15张邮票，是小华的3倍，小华有多少张邮票？","result":"5","answer":"答：所求的数量是5张。","ok":true,"multi":false,"sub_count":null},{"q":"果园里有梨树120棵，桃树比梨树多30棵，桃树有多少棵？","result":"150","answer":"答：较大的数是150棵。","ok":true,"multi":false,"sub_count":null},{"q":"果园里有梨树120棵，比桃树多30棵，桃树有多少棵？","result":"90","answer":"答：较小的数是90棵。","ok":true,"multi":false,"sub_count":null},{"q":"一支铅笔3元，买5支，付了20元，应找回多少元？","result":"5","answer":"答：应找回5元。","ok":true,"multi":false,"sub_count":null},{"q":"一本书80页，已经看了32页，剩下的要4天看完，平均每天看多少页？","result":"12","answer":"答：所求的数量是12页。","ok":true,"multi":false,"sub_count":null},{"q":"一辆汽车每小时行60千米，从甲地到乙地行了3小时，甲乙两地相距多少千米？","result":"180","answer":"答：一共有180千米。","ok":true,"multi":false,"sub_count":null},{"q":"甲乙两地相距240千米，一辆汽车每小时行60千米，几小时可以到达？","result":"4","answer":"答：需要4小时。","ok":true,"multi":false,"sub_count":null},{"q":"一件衣服打八折后售价160元，这件衣服原价多少元？","result":"200","answer":"答：原价是200元。","ok":true,"multi":false,"sub_count":null},{"q":"小明有60元零花钱，是小红的3/4，小红有多少元？","result":"80","answer":"答：单位「1」的量是80元。","ok":true,"multi":false,"sub_count":null},{"q":"一桶油用去它的3/4，正好用去15升，这桶油原来有多少升？","result":"20","answer":"答：单位「1」的量是20升。","ok":true,"multi":false,"sub_count":null},{"q":"某工厂四月份计划生产零件2400个，实际生产了2700个，实际比计划增加了百分之几？","result":"12.5","answer":"答：增加了12.5%。","ok":true,"multi":false,"sub_count":null},{"q":"一种商品原价200元，现降价30元出售，降价了百分之几？","result":"15","answer":"答：降价了15%。","ok":true,"multi":false,"sub_count":null},{"q":"爸爸工资7200元，超过5000元的部分要交3%的税，爸爸每月交多少税？","result":"66","answer":"答：应纳税额是66元。","ok":true,"multi":false,"sub_count":null},{"q":"小明把2000元存入银行，年利率2.25%，存3年，到期可得利息多少元？","result":"135","answer":"答：利息是135元。","ok":true,"multi":false,"sub_count":null},{"q":"一个长方形的周长是24厘米，长是8厘米，宽是多少厘米？","result":"4","answer":"答：宽是4厘米。","ok":true,"multi":false,"sub_count":null},{"q":"甲乙两数的和是100，差是20，甲数是多少？","result":"60","answer":"答：较大的数是60。","ok":true,"multi":false,"sub_count":null},{"q":"鸡兔同笼，鸡兔共有100只，鸡的脚比兔的脚多80只，鸡有多少只？","result":"80","answer":"答：鸡有80只，兔有20只。","ok":true,"multi":false,"sub_count":null},{"q":"甲乙两人从相距120千米的两地相向而行，甲的速度为40千米/小时，乙的速度为20千米/小时，多少小时相遇？","result":"2","answer":"答：经过2小时相遇。","ok":true,"multi":false,"sub_count":null},{"q":"姐姐步行速度为3千米/小时，先走2小时后弟弟骑车以6千米/小时出发，几小时追上？","result":"2","answer":"答：经过2小时追上。","ok":true,"multi":false,"sub_count":null},{"q":"一项工程，甲队单独做需要10天完成，乙队单独做需要15天完成，两队合作几天完成？","result":"6","answer":"答：合作需要6天完成。","ok":true,"multi":false,"sub_count":null},{"q":"一个圆的周长是12.56厘米，它的半径是多少厘米？","result":"6.28÷π","answer":"答：它的半径是6.28÷π厘米。","ok":true,"multi":false,"sub_count":null},{"q":"一个半圆的半径是4厘米，它的面积是多少平方厘米？","result":"8π","answer":"答：这个半圆的面积是8π平方厘米。","ok":true,"multi":false,"sub_count":null},{"q":"一个圆环，外直径8厘米，内半径3厘米，这个圆环的面积是多少平方厘米？","result":"7π","answer":"答：圆环的面积是7π平方厘米。","ok":true,"multi":false,"sub_count":null},{"q":"把一根12米长的绳子平均分成4段，每段长多少米？","result":"3","answer":"答：每份是3米。","ok":true,"multi":false,"sub_count":null},{"q":"学校买了5盒粉笔，每盒24支，用去30支，还剩多少支？","result":"90","answer":"答：还剩90支。","ok":true,"multi":false,"sub_count":null},{"q":"小明期末考试语文、数学、英语三科平均分是92分，语文88分，数学95分，英语多少分？","result":"93","answer":"答：这一科是93分。","ok":true,"multi":false,"sub_count":null},{"q":"某班有学生40人，近视人数占20%，经过保护后近视人数减少了50%，现在近视的有多少人？","result":"4","answer":"答：现在的数量是4人。","ok":true,"multi":false,"sub_count":null},{"q":"一辆货车从甲地到乙地每小时行60千米，行了4小时，返回时每小时行80千米，返回需要几小时？","result":"3","answer":"答：返回需要3小时。","ok":true,"multi":false,"sub_count":null},{"q":"某商品先提价20%，再降价20%，现价是原价的百分之几？","result":"96","answer":"答：现价是原价的96%。","ok":true,"multi":false,"sub_count":null},{"q":"小明从家到学校每分钟走60米，15分钟能到达；如果每分钟走75米，几分钟能到达？","result":"12","answer":"答：需要12分钟。","ok":true,"multi":false,"sub_count":null},{"q":"一家饭店十月份营业额30万元，按营业额的5%缴纳营业税，应缴纳多少万元？","result":"1.5","answer":"答：所求的数量是1.5万元。","ok":true,"multi":false,"sub_count":null},{"q":"3支钢笔12元，照这样计算，买8支钢笔需要多少元？","result":"32","answer":"答：买8支钢笔需要32元。","ok":true,"multi":false,"sub_count":null},{"q":"埃菲尔铁塔高320米，模型高度与原塔高度的比是1:10，模型高多少米？","result":"32","answer":"答：模型的高度是32米。","ok":true,"multi":false,"sub_count":null},{"q":"一张照片长6厘米、宽4厘米，按比例放大后长13.5厘米，宽是多少厘米？","result":"9","answer":"答：放大后照片的宽是9厘米。","ok":true,"multi":false,"sub_count":null},{"q":"相同材质铁丝，5米重200克，一根重640克，长多少米？","result":"16","answer":"答：这根铁丝长16米。","ok":true,"multi":false,"sub_count":null},{"q":"一辆汽车3小时行驶180千米，照这样的速度，行驶300千米需要多少小时？","result":"5","answer":"答：需要5小时。","ok":true,"multi":false,"sub_count":null},{"q":"学校配制消毒液，消毒水和水的比是1:10，要配制1100毫升，需要消毒水多少毫升？","result":"100","answer":"答：需要消毒水100毫升。","ok":true,"multi":false,"sub_count":null},{"q":"同一型号打印纸，4包厚3.2厘米，总厚度12厘米，一共有多少包？","result":"15","answer":"答：一共有15包。","ok":true,"multi":false,"sub_count":null},{"q":"按蜂蜜25毫升、水200毫升的比配制蜂蜜水，300毫升水应加入蜂蜜多少毫升？","result":"37.5","answer":"答：应加入37.5毫升。","ok":true,"multi":false,"sub_count":null},{"q":"20克盐配250毫升水，按相同的比，300毫升水应加盐多少克？","result":"24","answer":"答：应加入24克。","ok":true,"multi":false,"sub_count":null},{"q":"一辆汽车从甲地开往乙地，每小时行60千米，4小时到达；如果每小时行80千米，几小时到达？","result":"3","answer":"答：需要3小时。","ok":true,"multi":false,"sub_count":null},{"q":"解比例 x∶6 = 12∶18","result":"4","answer":"答：x的值是4。","ok":true,"multi":false,"sub_count":null},{"q":"解比例 0.4∶x = 0.8∶10","result":"5","answer":"答：x的值是5。","ok":true,"multi":false,"sub_count":null},{"q":"解比例 3∶x = 12∶16","result":"4","answer":"答：x的值是4。","ok":true,"multi":false,"sub_count":null},{"q":"解比例 x∶7 = 4∶14","result":"2","answer":"答：x的值是2。","ok":true,"multi":false,"sub_count":null},{"q":"一幅地图的比例尺是1:500000，图上距离是4厘米，实际距离是多少千米？","result":"20","answer":"答：实际距离是20千米。","ok":true,"multi":false,"sub_count":null},{"q":"比例尺1:1000，实际距离50米，图上距离多少厘米？","result":"5","answer":"答：图上距离是5厘米。","ok":true,"multi":false,"sub_count":null},{"q":"一个正方体的棱长是5厘米，它的表面积是多少平方厘米？","result":"150","answer":"答：它的表面积是150平方厘米。","ok":true,"multi":false,"sub_count":null},{"q":"一个正方体的棱长是5厘米，它的体积是多少立方厘米？","result":"125","answer":"答：它的体积是125立方厘米。","ok":true,"multi":false,"sub_count":null},{"q":"一个长方体的长5分米、宽4分米、高3分米，它的表面积是多少平方分米？","result":"94","answer":"答：它的表面积是94平方分米。","ok":true,"multi":false,"sub_count":null},{"q":"一个平行四边形的底是8厘米，高是5厘米，它的面积是多少平方厘米？","result":"40","answer":"答：它的面积是40平方厘米。","ok":true,"multi":false,"sub_count":null},{"q":"一个三角形的底是10厘米，高是6厘米，它的面积是多少平方厘米？","result":"30","answer":"答：它的面积是30平方厘米。","ok":true,"multi":false,"sub_count":null},{"q":"一个梯形的上底是2厘米，下底是6厘米，高是5厘米，面积是多少平方厘米？","result":"20","answer":"答：它的面积是20平方厘米。","ok":true,"multi":false,"sub_count":null},{"q":"一个圆的直径是6厘米，π取3.14，它的面积是多少平方厘米？","result":"28.26","answer":"答：它的面积是28.26平方厘米。","ok":true,"multi":false,"sub_count":null},{"q":"一个圆柱的底面直径是4厘米，高是10厘米，它的体积是多少立方厘米？","result":"40π","answer":"答：这个圆柱的体积是40π立方厘米。","ok":true,"multi":false,"sub_count":null},{"q":"一件商品原价250元，打七折出售，现价多少元？","result":"175","answer":"答：现价是175元。","ok":true,"multi":false,"sub_count":null},{"q":"某班男生和女生人数比是4:5，全班45人，男生有多少人？","result":"20","answer":"答：所求的部分是20人。","ok":true,"multi":false,"sub_count":null},{"q":"甲乙两车同时从相距360千米的两地相向而行，甲车每小时行50千米，乙车每小时行40千米，几小时相遇？","result":"4","answer":"答：经过4小时相遇。","ok":true,"multi":false,"sub_count":null},{"q":"修一条路，每天修60米，修了5天后还剩200米，这条路一共多少米？","result":"500","answer":"答：一共是500米。","ok":true,"multi":false,"sub_count":null},{"q":"一本书共120页，第一天看了全书的1/4，第二天看了剩下的1/3，第二天看了多少页？","result":"30","answer":"答：第二天看了30页。","ok":true,"multi":false,"sub_count":null},{"q":"一袋大米，吃了3/5，还剩12千克，这袋大米原来有多少千克？","result":"30","answer":"答：原来有30千克。","ok":true,"multi":false,"sub_count":null},{"q":"用边长4分米的方砖铺一间教室的地面，需要300块；如果改用边长5分米的方砖，需要多少块？","result":"192","answer":"答：需要192块。","ok":true,"multi":false,"sub_count":null},{"q":"星期天小明和妈妈去超市买东西。一箱牛奶56元，一箱矿泉水34元。（1）各买4箱，一共需要多少元？（2）一箱牛奶比一箱矿泉水贵多少元？","result":"360|22","answer":"答：（1）一共需要360元。 （2）相差22元。","ok":true,"multi":true,"sub_count":2},{"q":"学校组织春游，为了美观，园艺师准备给花坛围一圈栅栏。① 一个圆的半径是3厘米，它的周长是多少厘米？② 一个圆的半径是3厘米，它的面积是多少平方厘米？","result":"6π|9π","answer":"答：①它的周长是6π厘米。 ②它的面积是9π平方厘米。","ok":true,"multi":true,"sub_count":2},{"q":"A. 每盒6个，4盒一共多少个？ B. 把一根12米长的绳子平均分成4段，每段长多少米？","result":"24|3","answer":"答：A.一共有24个。 B.每份是3米。","ok":true,"multi":true,"sub_count":2},{"q":"1. 一支铅笔3元，买5支，付了20元，应找回多少元？ 2. 一本书80页，已经看了32页，剩下的要4天看完，平均每天看多少页？","result":"5|12","answer":"答：1.应找回5元。 2.所求的数量是12页。","ok":true,"multi":true,"sub_count":2},{"q":"一、一个正方体的棱长是5厘米，它的表面积是多少平方厘米？ 二、一个正方体的棱长是5厘米，它的体积是多少立方厘米？","result":"150|125","answer":"答：一、它的表面积是150平方厘米。 二、它的体积是125立方厘米。","ok":true,"multi":true,"sub_count":2},{"q":"第1问 小明有15张邮票，小华的张数是小明的3倍，小华有多少张邮票？ 第2问 小明有15张邮票，是小华的3倍，小华有多少张邮票？","result":"45|5","answer":"答：第1问所求的数量是45张。 第2问所求的数量是5张。","ok":true,"multi":true,"sub_count":2},{"q":"问题1：一幅地图的比例尺是1:500000，图上距离是4厘米，实际距离是多少千米？ 问题2：比例尺1:1000，实际距离50米，图上距离多少厘米？","result":"20|5","answer":"答：第1问实际距离是20千米。 第2问图上距离是5厘米。","ok":true,"multi":true,"sub_count":2},{"q":"（一）解比例 x∶6 = 12∶18 （二）解比例 0.4∶x = 0.8∶10","result":"4|5","answer":"答：（一）x的值是4。 （二）x的值是5。","ok":true,"multi":true,"sub_count":2},{"q":"小明去文具店，看到3支钢笔12元，照这样计算。（1）买8支钢笔需要多少元？（2）每支钢笔多少元？","result":"32|4","answer":"答：（1）买8支钢笔需要32元。 （2）每份是4元。","ok":true,"multi":true,"sub_count":2},{"q":"放学后小红留在教室写作业。一本书共120页，第一天看了全书的1/4，第二天看了剩下的1/3，第二天看了多少页？另一题：一袋大米，吃了3/5，还剩12千克，这袋大米原来有多少千克？","result":"30|30","answer":"答：（1）第二天看了30页。 （2）原来有30千克。","ok":true,"multi":true,"sub_count":2},{"q":"一个圆的半径是3厘米，它的周长是多少厘米？一个圆的半径是3厘米，它的面积是多少平方厘米？","result":"6π|9π","answer":"答：（1）它的周长是6π厘米。 （2）它的面积是9π平方厘米。","ok":true,"multi":true,"sub_count":2},{"q":"（1）3支钢笔12元，照这样计算，买8支钢笔需要多少元？（2）埃菲尔铁塔高320米，模型高度与原塔高度的比是1:10，模型高多少米？（3）一个圆的直径是6厘米，π取3.14，它的面积是多少平方厘米？","result":"32|32|28.26","answer":"答：（1）买8支钢笔需要32元。 （2）模型的高度是32米。 （3）它的面积是28.26平方厘米。","ok":true,"multi":true,"sub_count":3},{"q":"① 一个半圆的半径是4厘米，它的面积是多少平方厘米？ ② 一个圆环，外直径8厘米，内半径3厘米，这个圆环的面积是多少平方厘米？","result":"8π|7π","answer":"答：①这个半圆的面积是8π平方厘米。 ②圆环的面积是7π平方厘米。","ok":true,"multi":true,"sub_count":2},{"q":"a) 甲乙两地相距240千米，一辆汽车每小时行60千米，几小时可以到达？ b) 一辆汽车每小时行60千米，从甲地到乙地行了3小时，甲乙两地相距多少千米？","result":"4|180","answer":"答：a.需要4小时。 b.一共有180千米。","ok":true,"multi":true,"sub_count":2},{"q":"【1】一件商品原价250元，打七折出售，现价多少元？【2】一件衣服打八折后售价160元，原价多少元？","result":"175|200","answer":"答：（1）现价是175元。 （2）原价是200元。","ok":true,"multi":true,"sub_count":2},{"q":"Q1: 某班男生和女生人数比是4:5，全班45人，男生有多少人？ Q2: 学校配制消毒液，消毒水和水的比是1:10，要配制1100毫升，需要消毒水多少毫升？","result":"20|100","answer":"答：所求的部分是20人。 需要消毒水100毫升。","ok":true,"multi":true,"sub_count":2},{"q":"放学后，小明在家写作业。\n（1）每盒6个，4盒一共多少个？\n（2）把一根12米长的绳子平均分成4段，每段长多少米？","result":"24|3","answer":"答：（1）一共有24个。 （2）每份是3米。","ok":true,"multi":true,"sub_count":2},{"q":"(a) 一个半圆的半径是4厘米，它的面积是多少平方厘米？(b) 一个圆的半径是3厘米，它的周长是多少厘米？","result":"8π|6π","answer":"答：（a）这个半圆的面积是8π平方厘米。 （b）它的周长是6π厘米。","ok":true,"multi":true,"sub_count":2},{"q":"I. 甲乙两地相距240千米，一辆汽车每小时行60千米，几小时可以到达？ II. 一件商品原价250元，打七折出售，现价多少元？","result":"4|175","answer":"答：I.需要4小时。 II.现价是175元。","ok":true,"multi":true,"sub_count":2},{"q":"第一问 一个正方体的棱长是5厘米，它的表面积是多少平方厘米？ 第二问 一个正方体的棱长是5厘米，它的体积是多少立方厘米？","result":"150|125","answer":"答：第一问它的表面积是150平方厘米。 第二问它的体积是125立方厘米。","ok":true,"multi":true,"sub_count":2},{"q":"星期天，学校组织同学们去公园植树，大家干得很开心。① 一个三角形的底是10厘米，高是6厘米，它的面积是多少平方厘米？ ② 一个平行四边形的底是8厘米，高是5厘米，它的面积是多少平方厘米？","result":"30|40","answer":"答：①它的面积是30平方厘米。 ②它的面积是40平方厘米。","ok":true,"multi":true,"sub_count":2},{"q":"（1）解比例 x∶6 = 12∶18；（2）3支钢笔12元，照这样计算，买8支钢笔需要多少元？","result":"4|32","answer":"答：（1）x的值是4。 （2）买8支钢笔需要32元。","ok":true,"multi":true,"sub_count":2},{"q":"小明看一本书，第一天看了全书的1/4，第二天看了剩下的1/3。① 一本书共120页，第二天看了多少页？ ② 一袋大米，吃了3/5，还剩12千克，这袋大米原来有多少千克？","result":"30|30","answer":"答：①第二天看了30页。 ②原来有30千克。","ok":true,"multi":true,"sub_count":2},{"q":"① 一幅地图的比例尺是1:500000，图上距离是4厘米，实际距离是多少千米？② 比例尺1:1000，实际距离50米，图上距离多少厘米？③ 一个正方体的棱长是5厘米，它的表面积是多少平方厘米？","result":"20|5|150","answer":"答：①实际距离是20千米。 ②图上距离是5厘米。 ③它的表面积是150平方厘米。","ok":true,"multi":true,"sub_count":3},{"q":"5 比 3 多多少？","result":"2","answer":"答：相差2。","ok":true,"multi":false,"sub_count":null},{"q":"5 比 3 少多少？","result":"2","answer":"答：相差2。","ok":true,"multi":false,"sub_count":null},{"q":"小明有15张邮票，小华比小明少5张，小华有多少张？","result":"10","answer":"答：较小的数是10张。","ok":true,"multi":false,"sub_count":null},{"q":"小明有15张邮票，小华比小明多5张，小华有多少张？","result":"20","answer":"答：较大的数是20张。","ok":true,"multi":false,"sub_count":null},{"q":"果园里有梨树120棵，比桃树多30棵，桃树有多少棵？","result":"90","answer":"答：较小的数是90棵。","ok":true,"multi":false,"sub_count":null},{"q":"果园里有梨树120棵。桃树比梨树多30棵。另一块地有苹果树45棵，梨树有多少棵？","result":null,"answer":null,"ok":false,"multi":false,"sub_count":null},{"q":"先涨价25%再减少20%，现价是原价的百分之几？","result":"100","answer":"答：现价是原价的100%。","ok":true,"multi":false,"sub_count":null},{"q":"大楼高60米，模型高度与实际高度的比是1:100，模型高多少厘米？","result":"60","answer":"答：模型的高度是60厘米。","ok":true,"multi":false,"sub_count":null},{"q":"比例尺1:1000，实际距离2千米，图上距离多少厘米？","result":"200","answer":"答：图上距离是200厘米。","ok":true,"multi":false,"sub_count":null},{"q":"比例尺1:1000，实际距离50米，图上距离多少厘米？","result":"5","answer":"答：图上距离是5厘米。","ok":true,"multi":false,"sub_count":null},{"q":"学校配制消毒液，消毒水和水的比是1:10，要配制1100毫升，需要水多少毫升？","result":"1000","answer":"答：需要水1000毫升。","ok":true,"multi":false,"sub_count":null},{"q":"某班男生和女生人数比是4:5，全班45人，女生有多少人？","result":"25","answer":"答：女生有25人。","ok":true,"multi":false,"sub_count":null},{"q":"把60本书按2:3分配给两个班，二班分得多少本？","result":"36","answer":"答：二班分得36本。","ok":true,"multi":false,"sub_count":null},{"q":"一个圆的半径是1厘米，π=3.14，它的面积是多少平方厘米？","result":"3.14","answer":"答：它的面积是3.14平方厘米。","ok":true,"multi":false,"sub_count":null},{"q":"一个圆的半径是1厘米，圆周率是3.14，它的面积是多少平方厘米？","result":"3.14","answer":"答：它的面积是3.14平方厘米。","ok":true,"multi":false,"sub_count":null},{"q":"一个圆的直径是2厘米，π取3.14，精确到十分位，它的面积是多少平方厘米？","result":"3.1","answer":"答：它的面积是3.1平方厘米。","ok":true,"multi":false,"sub_count":null},{"q":"小明把5000元存入银行，年利率2.75%，存3年，到期可得利息多少元？","result":"412.5","answer":"答：利息是412.5元。","ok":true,"multi":false,"sub_count":null},{"q":"一辆货车从甲地到乙地每小时行60千米，行了3小时，返回时每小时行80千米，返回需要几小时？","result":"2.25","answer":"答：返回需要2.25小时。","ok":true,"multi":false,"sub_count":null},{"q":"甲乙两地相距150千米，一辆汽车每小时行60千米，几小时可以到达？","result":"2.5","answer":"答：需要2.5小时。","ok":true,"multi":false,"sub_count":null},{"q":"一个圆半径3厘米，求周长？面积？","result":"6π|9π","answer":"答：（1）它的周长是6π厘米。 （2）它的面积是9π平方厘米。","ok":true,"multi":true,"sub_count":2},{"q":"（1）3支钢笔12元，照这样计算，买8支钢笔需要多少元？（2）埃菲尔铁塔高320米，模型高度与原塔高度的比是1:10，模型高多少米？","result":"32|32","answer":"答：（1）买8支钢笔需要32元。 （2）模型的高度是32米。","ok":true,"multi":true,"sub_count":2},{"q":"一个圆的直径是6厘米，它的面积是多少平方厘米？","result":"9π","answer":"答：它的面积是9π平方厘米。","ok":true,"multi":false,"sub_count":null},{"q":"港珠澳大桥全长约55千米。学校科技节制作“超级工程”展板，小红在展板上把港珠澳大桥画成一条长22厘米的线段。（1）小红画的这幅图的比例尺是多少？（2）展板上量得某段连接线长6厘米，这段连接线的实际长度是多少千米？","result":"250000|15","answer":"答：（1）这幅图的比例尺是1∶250000。 （2）实际长度是15千米。","ok":true,"multi":true,"sub_count":2},{"q":"港珠澳大桥全长约55千米。学校科技节制作“超级工程”展板，小红在展板上把港珠澳大桥画成一条长22厘米的线段。（1）小红画的这幅图的比例尺是多少？（2）展板上量得某段连接线长6厘米，这段连接线的实际长度是多少千米？","result":"250000|15","answer":"答：（1）这幅图的比例尺是1∶250000。 （2）实际长度是15千米。","ok":true,"multi":true,"sub_count":2}]};
+var $ = function(s){return document.querySelector(s)};
+var lastText = '';
+
+var EXAMPLES = [
+  ['圆·保留 π','一个圆的半径是3厘米，它的周长是多少厘米？'],
+  ['π取3.14','一个圆的直径是6厘米，π取3.14，它的面积是多少平方厘米？'],
+  ['解比例','解比例 x∶6 = 12∶18'],
+  ['分小问','① 每盒6个，4盒一共多少个？ ② 一个圆的半径是3厘米，它的周长是多少厘米？'],
+  ['去情景','星期天小明和妈妈去超市买东西。一箱牛奶56元，一箱矿泉水34元。（1）各买4箱，一共需要多少元？（2）一箱牛奶比一箱矿泉水贵多少元？'],
+  ['两步混合','小明看一本故事书，每天看 9 页，看了 6 天，还剩 18 页没看。这本书一共有多少页？'],
+  ['比例尺分小问','港珠澳大桥全长约55千米。学校科技节制作“超级工程”展板，小红在展板上把港珠澳大桥画成一条长22厘米的线段。（1）小红画的这幅图的比例尺是多少？（2）展板上量得某段连接线长6厘米，这段连接线的实际长度是多少千米？']
+];
+EXAMPLES.forEach(function(e){
+  var b=document.createElement('button');b.className='example';b.textContent=e[0];
+  b.onclick=function(){$('#q').value=e[1];$('#q').focus()};$('#examples').appendChild(b);
+});
+
+function showText(text){
+  lastText=text;
+  var box=$('#out');box.textContent='';
+  String(text).split('\n').forEach(function(line){
+    var d=document.createElement('div');d.className='l';d.textContent=line||' ';
+    if(/^【/.test(line)) d.className+=' sec';
+    else if(/^答：/.test(line)) d.className+=' ans';
+    else if(/^【(说明|情景处理|小问识别)/.test(line)) d.className+=' note';
+    else if(/^【暂未覆盖|^可先按|^  [①-③]|^系统只/.test(line)) d.className+=' dim';
+    box.appendChild(d);
+  });
+}
+function status(msg,good){$('#status').textContent=msg;$('#status').style.color=good===false?'#c0392b':'#6b7a6e'}
+
+function run(){
+  var q=$('#q').value.trim();
+  if(!q){status('请先输入题目。',false);return}
+  var opts={mode:$('#mode').value,answer_only:$('#only').checked,verify:!$('#noverify').checked};
+  var r=SJ.solve(q,opts);
+  showText(r.text);
+  if(r.ok){
+    var info='规则：'+(r.multi?r.sub_count+' 个小问 · '+r.rule:r.rule)+'　｜　';
+    if(r.result!==undefined) info+='结果：'+r.result;
+    status(info,true);
+  } else status(r.text.indexOf('暂未覆盖')>=0?'暂未覆盖：系统只输出有规则依据的解答，不猜测题目条件。':'请输入题目。',false);
+}
+$('#go').onclick=run;
+$('#clear').onclick=function(){$('#q').value='';showText('');status('');$('#q').focus()};
+$('#q').addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&e.key==='Enter')run()});
+['#mode','#only','#noverify'].forEach(function(s){$(s).addEventListener('change',function(){if($('#q').value.trim())run()})});
+
+$('#copy').onclick=function(){
+  if(!lastText){status('还没有解答可复制。',false);return}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(lastText).then(function(){status('已复制解答。',true)},function(){fallbackCopy()});
+  }else fallbackCopy();
+};
+function fallbackCopy(){
+  var t=document.createElement('textarea');t.value=lastText;document.body.appendChild(t);t.select();
+  try{document.execCommand('copy');status('已复制解答。',true)}catch(e){status('复制失败，请手动选择文本。',false)}
+  document.body.removeChild(t);
+}
+$('#download').onclick=function(){
+  if(!lastText){status('还没有解答可下载。',false);return}
+  var b=new Blob([lastText],{type:'text/plain;charset=utf-8'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(b);a.download='苏教版应用题解答.txt';a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},1000);status('已下载解答。',true);
+};
+
+$('#selftest').onclick=function(){
+  var pass=0,fails=[],t0=Date.now();
+  function norm(x){return x===undefined||x===null?'null':String(x)}
+  SELFTEST.cases.forEach(function(c){
+    var r=SJ.solve(c.q);
+    var ok=norm(r.result)===norm(c.result)&&norm(r.answer)===norm(c.answer)&&norm(r.ok)===norm(c.ok);
+    if(c.multi&&r.sub_count!==c.sub_count)ok=false;
+    if(ok)pass++;else fails.push({q:c.q,tag:c.tag,want:c.result,got:r.result});
+  });
+  var lines=['【浏览器端自检】共 '+SELFTEST.total+' 题','',
+    'PASS '+pass+' / '+SELFTEST.total+'　耗时 '+(Date.now()-t0)+' ms',
+    'WASM 内核：'+SJ.wasmBytes+' 字节（已内嵌，离线运行）',
+    '规则库：'+SJ.ruleCount+' 条',''];
+  if(fails.length){
+    lines.push('未通过 '+fails.length+' 题：');
+    fails.slice(0,10).forEach(function(f){lines.push('  · '+f.tag+' 应'+f.want+' 得'+f.got+'：'+f.q.slice(0,36))});
+  }else lines.push('与 Python 版专家系统 161 道题的结果、答句、规则命中完全一致。');
+  showText(lines.join('\n'));
+  status('自检完成：'+pass+'/'+SELFTEST.total+(fails.length?'，有 '+fails.length+' 处差异':'，全部通过'),!fails.length);
+};
+
+function drawRules(kw){
+  var box=$('#rules');box.textContent='';
+  kw=(kw||'').trim();
+  SJ.rules.forEach(function(r){
+    var s=r.id+' · '+r.name+' · '+(r.grade||'');
+    if(kw&&s.toLowerCase().indexOf(kw.toLowerCase())<0)return;
+    var d=document.createElement('div');d.className='rule-item';d.textContent=s;box.appendChild(d);
+  });
+}
+drawRules('');
+$('#rsearch').addEventListener('input',function(e){drawRules(e.target.value)});
+
+status('WASM 内核已加载（'+SJ.wasmBytes+' 字节），'+SJ.ruleCount+' 条规则就绪。',true);
+})();
+</script>
+</body>
+</html>

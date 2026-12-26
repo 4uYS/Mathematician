@@ -1,0 +1,264 @@
+{
+ "meta": {
+  "title": "第三轮自定义应用题检测集（解比例与特殊排版专题）",
+  "note": "依据《苏教版全学段课件研读笔记》构造：覆盖六上《比和比例》解比例五步排版、正比例/比例尺/立体图形/分率复合等题型。expect 为人工核算结果；layout=proportion 的题目必须输出解比例五步排版并通过排版 Lint。",
+  "total": 31,
+  "sources": [
+   "苏教版 2024 新教材六上 第四单元 比和比例（比例的基本性质与解比例）",
+   "苏教版 2024 新教材六上 第六单元 图形的放大与缩小、比例尺",
+   "苏教版六下数学 4.4 解比例 课件/教案（旧版板书范式，标注后参考）",
+   "《小学数学苏教版(2024)六年级上册 四 比和比例 第二课时》教习网",
+   "《第3课时 解比例》武汉教育云"
+  ]
+ },
+ "questions": [
+  {
+   "id": 1,
+   "category": "解比例与正比例（特殊排版）",
+   "question": "3支钢笔12元，照这样计算，买8支钢笔需要多少元？",
+   "expect": "32",
+   "unit": "元",
+   "layout": "proportion"
+  },
+  {
+   "id": 2,
+   "category": "解比例与正比例（特殊排版）",
+   "question": "埃菲尔铁塔高320米，模型高度与原塔高度的比是1:10，模型高多少米？",
+   "expect": "32",
+   "unit": "米",
+   "layout": "proportion"
+  },
+  {
+   "id": 3,
+   "category": "解比例与正比例（特殊排版）",
+   "question": "一张照片长6厘米、宽4厘米，按比例放大后长13.5厘米，宽是多少厘米？",
+   "expect": "9",
+   "unit": "厘米",
+   "layout": "proportion"
+  },
+  {
+   "id": 4,
+   "category": "解比例与正比例（特殊排版）",
+   "question": "相同材质铁丝，5米重200克，一根重640克，长多少米？",
+   "expect": "16",
+   "unit": "米",
+   "layout": "proportion"
+  },
+  {
+   "id": 5,
+   "category": "解比例与正比例（特殊排版）",
+   "question": "一辆汽车3小时行驶180千米，照这样的速度，行驶300千米需要多少小时？",
+   "expect": "5",
+   "unit": "小时",
+   "layout": "proportion"
+  },
+  {
+   "id": 6,
+   "category": "解比例与正比例（特殊排版）",
+   "question": "学校配制消毒液，消毒水和水的比是1:10，要配制1100毫升，需要消毒水多少毫升？",
+   "expect": "100",
+   "unit": "毫升",
+   "layout": "proportion"
+  },
+  {
+   "id": 7,
+   "category": "解比例与正比例（特殊排版）",
+   "question": "同一型号打印纸，4包厚3.2厘米，总厚度12厘米，一共有多少包？",
+   "expect": "15",
+   "unit": "包",
+   "layout": "proportion"
+  },
+  {
+   "id": 8,
+   "category": "解比例与正比例（特殊排版）",
+   "question": "按蜂蜜25毫升、水200毫升的比配制蜂蜜水，300毫升水应加入蜂蜜多少毫升？",
+   "expect": "37.5",
+   "unit": "毫升",
+   "layout": "proportion"
+  },
+  {
+   "id": 9,
+   "category": "解比例与正比例（特殊排版）",
+   "question": "20克盐配250毫升水，按相同的比，300毫升水应加盐多少克？",
+   "expect": "24",
+   "unit": "克",
+   "layout": "proportion"
+  },
+  {
+   "id": 10,
+   "category": "反比例（教材只要求判断）",
+   "question": "一辆汽车从甲地开往乙地，每小时行60千米，4小时到达；如果每小时行80千米，几小时到达？",
+   "expect": "3",
+   "unit": "小时",
+   "layout": "standard"
+  },
+  {
+   "id": 11,
+   "category": "解比例与正比例（特殊排版）",
+   "question": "解比例 x∶6 = 12∶18",
+   "expect": "4",
+   "unit": "",
+   "layout": "proportion"
+  },
+  {
+   "id": 12,
+   "category": "解比例与正比例（特殊排版）",
+   "question": "解比例 0.4∶x = 0.8∶10",
+   "expect": "5",
+   "unit": "",
+   "layout": "proportion"
+  },
+  {
+   "id": 13,
+   "category": "解比例与正比例（特殊排版）",
+   "question": "解比例 3∶x = 12∶16",
+   "expect": "4",
+   "unit": "",
+   "layout": "proportion"
+  },
+  {
+   "id": 14,
+   "category": "解比例与正比例（特殊排版）",
+   "question": "解比例 x∶7 = 4∶14",
+   "expect": "2",
+   "unit": "",
+   "layout": "proportion"
+  },
+  {
+   "id": 15,
+   "category": "比例尺",
+   "question": "一幅地图的比例尺是1:500000，图上距离是4厘米，实际距离是多少千米？",
+   "expect": "20",
+   "unit": "千米",
+   "layout": "standard"
+  },
+  {
+   "id": 16,
+   "category": "比例尺",
+   "question": "比例尺1:1000，实际距离50米，图上距离多少厘米？",
+   "expect": "5",
+   "unit": "厘米",
+   "layout": "standard"
+  },
+  {
+   "id": 17,
+   "category": "立体图形与圆",
+   "question": "一个正方体的棱长是5厘米，它的表面积是多少平方厘米？",
+   "expect": "150",
+   "unit": "平方厘米",
+   "layout": "standard"
+  },
+  {
+   "id": 18,
+   "category": "立体图形与圆",
+   "question": "一个正方体的棱长是5厘米，它的体积是多少立方厘米？",
+   "expect": "125",
+   "unit": "立方厘米",
+   "layout": "standard"
+  },
+  {
+   "id": 19,
+   "category": "立体图形与圆",
+   "question": "一个长方体的长5分米、宽4分米、高3分米，它的表面积是多少平方分米？",
+   "expect": "94",
+   "unit": "平方分米",
+   "layout": "standard"
+  },
+  {
+   "id": 20,
+   "category": "其他题型",
+   "question": "一个平行四边形的底是8厘米，高是5厘米，它的面积是多少平方厘米？",
+   "expect": "40",
+   "unit": "平方厘米",
+   "layout": "standard"
+  },
+  {
+   "id": 21,
+   "category": "其他题型",
+   "question": "一个三角形的底是10厘米，高是6厘米，它的面积是多少平方厘米？",
+   "expect": "30",
+   "unit": "平方厘米",
+   "layout": "standard"
+  },
+  {
+   "id": 22,
+   "category": "其他题型",
+   "question": "一个梯形的上底是2厘米，下底是6厘米，高是5厘米，面积是多少平方厘米？",
+   "expect": "20",
+   "unit": "平方厘米",
+   "layout": "standard"
+  },
+  {
+   "id": 23,
+   "category": "立体图形与圆",
+   "question": "一个圆的直径是6厘米，π取3.14，它的面积是多少平方厘米？",
+   "expect": "28.26",
+   "unit": "平方厘米",
+   "layout": "standard"
+  },
+  {
+   "id": 24,
+   "category": "立体图形与圆",
+   "question": "一个圆柱的底面直径是4厘米，高是10厘米，它的体积是多少立方厘米？",
+   "expect": "40π",
+   "unit": "立方厘米",
+   "layout": "standard"
+  },
+  {
+   "id": 25,
+   "category": "其他题型",
+   "question": "一件商品原价250元，打七折出售，现价多少元？",
+   "expect": "175",
+   "unit": "元",
+   "layout": "standard"
+  },
+  {
+   "id": 26,
+   "category": "按比例分配",
+   "question": "某班男生和女生人数比是4:5，全班45人，男生有多少人？",
+   "expect": "20",
+   "unit": "人",
+   "layout": "standard"
+  },
+  {
+   "id": 27,
+   "category": "其他题型",
+   "question": "甲乙两车同时从相距360千米的两地相向而行，甲车每小时行50千米，乙车每小时行40千米，几小时相遇？",
+   "expect": "4",
+   "unit": "小时",
+   "layout": "standard"
+  },
+  {
+   "id": 28,
+   "category": "其他题型",
+   "question": "修一条路，每天修60米，修了5天后还剩200米，这条路一共多少米？",
+   "expect": "500",
+   "unit": "米",
+   "layout": "standard"
+  },
+  {
+   "id": 29,
+   "category": "分率复合与逆问题",
+   "question": "一本书共120页，第一天看了全书的1/4，第二天看了剩下的1/3，第二天看了多少页？",
+   "expect": "30",
+   "unit": "页",
+   "layout": "standard"
+  },
+  {
+   "id": 30,
+   "category": "分率复合与逆问题",
+   "question": "一袋大米，吃了3/5，还剩12千克，这袋大米原来有多少千克？",
+   "expect": "30",
+   "unit": "千克",
+   "layout": "standard"
+  },
+  {
+   "id": 31,
+   "category": "反比例（教材只要求判断）",
+   "question": "用边长4分米的方砖铺一间教室的地面，需要300块；如果改用边长5分米的方砖，需要多少块？",
+   "expect": "192",
+   "unit": "块",
+   "layout": "standard"
+  }
+ ]
+}
