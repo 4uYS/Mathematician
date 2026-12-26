@@ -70,11 +70,11 @@ ck('规则搜索过滤', n > 0 && n < 168, String(n));
 $('#rsearch').value = '';
 $('#rsearch').dispatchEvent(new w.Event('input', { bubbles: true }));
 
-// ⑧ 一键自检（237 题）
+// ⑧ 一键自检（238 题）
 click('#selftest');
 const st = $('#status').textContent;
-ck('一键自检 237/237', /237\/237/.test(st) && /全部通过/.test(st), st);
-ck('自检报告含 WASM 字节', $('#out').textContent.includes('720 字节') && $('#out').textContent.includes('237 题'));
+ck('一键自检 238/238', /238\/238/.test(st) && /全部通过/.test(st), st);
+ck('自检报告含 WASM 字节', $('#out').textContent.includes('720 字节') && $('#out').textContent.includes('238 题'));
 
 
 // ⑤ 第五轮风险项：语义答句、单位换算、π舍入、数字格式、无数字追问

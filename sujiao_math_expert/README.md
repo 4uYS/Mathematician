@@ -64,7 +64,7 @@ python3 detect_custom3.py        # 31 道解比例/特殊排版专题检测
 python3 detect_custom4.py        # 24 道分小问式答题检测
 python3 detect_custom5.py        # 24 道风险清单针对性检测
 python3 detect_custom8.py        # 50 道人工独立编制题检测
-python3 detect_custom9.py        # 26 道复杂题检测
+python3 detect_custom9.py        # 27 道复杂题检测
 ```
 
 程序调用：
@@ -165,7 +165,7 @@ R(id="trapezoid_h", name="已知梯形面积求高", priority=90,
 
 ## 五、算法检测（50 道网络来源应用题）
 
-`testset_50/` 收录 50 道取自公开练习与试卷、改写为纯文字的应用题，以及 32 道第二轮、31 道第三轮（解比例与特殊排版专题）、24 道第四轮（分小问式答题）、24 道第五轮（风险清单针对性）、50 道第八轮（人工独立编制）、26 道第九轮（复杂题）人工构造的自定义题，均附人工核算答案；`detect.py` / `detect_custom.py` / `detect_custom3.py` / `detect_custom4.py` 逐题比对答案、书写规范、解比例排版、分问答句与 π 策略，`mutate_check.py` 把题干整数 +1 做鲁棒性检测。
+`testset_50/` 收录 50 道取自公开练习与试卷、改写为纯文字的应用题，以及 32 道第二轮、31 道第三轮（解比例与特殊排版专题）、24 道第四轮（分小问式答题）、24 道第五轮（风险清单针对性）、50 道第八轮（人工独立编制）、27 道第九轮（复杂题，含真实用户反馈题）人工构造的自定义题，均附人工核算答案；`detect.py` / `detect_custom.py` / `detect_custom3.py` / `detect_custom4.py` 逐题比对答案、书写规范、解比例排版、分问答句与 π 策略，`mutate_check.py` 把题干整数 +1 做鲁棒性检测。
 
 | | 基线 | 修复后 |
 |---|---|---|
@@ -189,6 +189,6 @@ R(id="trapezoid_h", name="已知梯形面积求高", priority=90,
 
 ## WASM 内嵌单文件网页版
 
-`专家系统_单文件网页版.html`：一个 HTML 文件，内嵌 720 字节 WebAssembly 精确有理数内核（base64）、168 条规则、推理与排版引擎、UI 及 237 题自检题库；无外链、无 fetch，断网可用。浏览器直接打开即可输入题目。
+`专家系统_单文件网页版.html`：一个 HTML 文件，内嵌 720 字节 WebAssembly 精确有理数内核（base64）、168 条规则、推理与排版引擎、UI 及 238 题自检题库；无外链、无 fetch，断网可用。浏览器直接打开即可输入题目。
 
 与 Python 版 161 道题的结果、答句、规则命中完全一致；页面「一键自检」可复现。详见 `WASM单文件网页版说明.md`，WAT 源码与构建/回归脚本见 `web_build/`。
