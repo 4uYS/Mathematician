@@ -1,0 +1,152 @@
+[
+ {
+  "q": "一个正方形边长4厘米，里面有一个最大的圆，求正方形与圆之间阴影部分的面积。",
+  "tag": "G1",
+  "result": "16−4π",
+  "answer": "答：阴影部分的面积是16−4π平方厘米。",
+  "ok": true,
+  "multi": false,
+  "sub_count": null,
+  "expect": "16−4π"
+ },
+ {
+  "q": "π取3.14，一个正方形边长4厘米，里面有一个最大的圆，求正方形与圆之间阴影部分的面积。",
+  "tag": "G2",
+  "result": "3.44",
+  "answer": "答：阴影部分的面积是3.44平方厘米。",
+  "ok": true,
+  "multi": false,
+  "sub_count": null,
+  "expect": "3.44"
+ },
+ {
+  "q": "一个圆环外圆半径5米、内圆半径3米，求圆环的面积。",
+  "tag": "G3",
+  "result": "16π",
+  "answer": "答：圆环的面积是16π平方米。",
+  "ok": true,
+  "multi": false,
+  "sub_count": null,
+  "expect": "16π"
+ },
+ {
+  "q": "一个半圆半径2厘米，求半圆的周长。",
+  "tag": "G4",
+  "result": "2π+4",
+  "answer": "答：这个半圆的周长是2π+4厘米。",
+  "ok": true,
+  "multi": false,
+  "sub_count": null,
+  "expect": "2π+4"
+ },
+ {
+  "q": "一个长方形长6厘米、宽4厘米，里面有一个最大的圆，求长方形与圆之间阴影部分的面积。",
+  "tag": "G5",
+  "result": "24−4π",
+  "answer": "答：阴影部分的面积是24−4π平方厘米。",
+  "ok": true,
+  "multi": false,
+  "sub_count": null,
+  "expect": "24−4π"
+ },
+ {
+  "q": "一个扇形半径6厘米、圆心角90度，求扇形的面积。",
+  "tag": "G6",
+  "result": "9π",
+  "answer": "答：扇形的面积是9π平方厘米。",
+  "ok": true,
+  "multi": false,
+  "sub_count": null,
+  "expect": "9π"
+ },
+ {
+  "q": "无盖，一个圆柱底面半径3厘米、高10厘米，求圆柱的表面积。",
+  "tag": "G7",
+  "result": "69π",
+  "answer": "答：至少需要69π平方厘米的材料。",
+  "ok": true,
+  "multi": false,
+  "sub_count": null,
+  "expect": "69π"
+ },
+ {
+  "q": "一个圆柱底面半径2分米、高6分米，削成一个最大的圆锥，求圆锥的体积。",
+  "tag": "G8",
+  "result": "8π",
+  "answer": "答：圆锥的体积是8π立方分米。",
+  "ok": true,
+  "multi": false,
+  "sub_count": null,
+  "expect": "8π"
+ },
+ {
+  "q": "π取3.14，侧面展开，一个圆柱底面半径3厘米，求侧面展开长方形的长。",
+  "tag": "G9",
+  "result": "18.84",
+  "answer": "答：侧面展开长方形的长是18.84厘米。",
+  "ok": true,
+  "multi": false,
+  "sub_count": null,
+  "expect": "18.84"
+ },
+ {
+  "q": "小红12张，小明是小红的3倍，两人一共多少张？",
+  "tag": "G10",
+  "result": "48",
+  "answer": "答：两人一共48张。",
+  "ok": true,
+  "multi": false,
+  "sub_count": null,
+  "expect": "48"
+ },
+ {
+  "q": "条形统计图：周一20本、周二35本、周三25本，一共多少本？",
+  "tag": "G11",
+  "result": "80",
+  "answer": "答：一共80本。",
+  "ok": true,
+  "multi": false,
+  "sub_count": null,
+  "expect": "80"
+ },
+ {
+  "q": "一个圆半径2厘米，里面有一个最大的正方形，求圆与正方形之间阴影部分的面积。",
+  "tag": "G12",
+  "result": "4π−8",
+  "answer": "答：阴影部分的面积是4π−8平方厘米。",
+  "ok": true,
+  "multi": false,
+  "sub_count": null,
+  "expect": "4π−8"
+ },
+ {
+  "q": "一个梯形上底4厘米、下底6厘米、高5厘米，求梯形的面积。",
+  "tag": "G13",
+  "result": "25",
+  "answer": "答：它的面积是25平方厘米。",
+  "ok": true,
+  "multi": false,
+  "sub_count": null,
+  "expect": "25"
+ },
+ {
+  "q": "一个正方体棱长3厘米，求正方体的表面积。",
+  "tag": "G14",
+  "result": "54",
+  "answer": "答：它的表面积是54平方厘米。",
+  "ok": true,
+  "multi": false,
+  "sub_count": null,
+  "expect": "54"
+ },
+ {
+  "q": "π取3.14，一个圆锥底面半径3厘米、高4厘米，求圆锥的体积。",
+  "tag": "G15",
+  "result": "37.68",
+  "answer": "答：这个圆锥的体积是37.68立方厘米。",
+  "ok": true,
+  "multi": false,
+  "sub_count": null,
+  "expect": "37.68"
+ }
+]

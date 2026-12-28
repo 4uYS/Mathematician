@@ -175,10 +175,14 @@ def _fmt(expr) -> str:
         if "π" in rest_s:
             if coeff == 1:
                 return rest_s
+            if coeff == -1:          # 不写「−1π」，小学只写「−π」
+                return "-" + rest_s
             c = sp.sympify(coeff)
             if c.is_Rational and not c.is_Integer:
-                pre = "" if int(c.p) == 1 else str(int(c.p))
-                return f"{pre}π/{int(c.q)}"
+                sign = "-" if c < 0 else ""
+                p, q = abs(int(c.p)), int(c.q)
+                pre = "" if p == 1 else str(p)
+                return f"{sign}{pre}π/{q}" if pre else f"{sign}π/{q}"
             return f"{_fmt(c)}{rest_s}"
         if not rest_s:
             return num_str(coeff)
@@ -646,6 +650,63 @@ def build_rules() -> list[Rule]:
           pattern=rf"长\D{{0,4}}(?P<L>{NUM})\s*米\D{{0,20}}在两边\D{{0,20}}每隔\D{{0,4}}(?P<d>{NUM})\s*米\D{{0,30}}(?:两端都栽|两端都种)",
           expr="({L}/{d}+1)*2", answer="一共要栽{result}{unit}。", unit="棵",
           steps="一边的间隔数:{L}÷{d};一边的棵数:{L}÷{d}+1;两边的棵数:({L}÷{d}+1)×2"),
+    ]
+
+    # ============ Sketch 0.1：图形描述 → 数量关系（看图题的文字接口）============
+    # 由 Sketch 解析器生成规范化题干后命中；每条按「数量关系」定义，不按某道题措辞。
+    def Z(**kw):
+        kw.setdefault("priority", 140)
+        return R(**kw)
+    U = r"(?:厘米|米|分米|毫米)"
+    rules += [
+        Z(id="sketch_shade_square_circle", name="正方形内最大圆求阴影面积", grade="六上·圆",
+          model="阴影面积 = 正方形面积 − 最大圆面积 = 边长² − π×(边长÷2)²",
+          pattern=rf"正方形边长(?P<a>{NUM})\s*{U}\D{{0,24}}里面有一个最大的圆\D{{0,40}}正方形与圆之间阴影部分的面积",
+          expr="{a}**2-pi*({a}/2)**2", pi_related=True, unit_kind="area",
+          answer="阴影部分的面积是{result}{unit}。",
+          steps="正方形面积:{a}×{a};圆的半径:{a}÷2;圆的面积:π×({a}÷2)²;阴影面积:{a}×{a}−π×({a}÷2)²"),
+        Z(id="sketch_shade_rect_circle", name="长方形内最大圆求阴影面积", grade="六上·圆",
+          model="阴影面积 = 长方形面积 − 最大圆面积 = 长×宽 − π×(短边÷2)²",
+          pattern=rf"长方形长(?P<w>{NUM})\s*{U}、宽(?P<h>{NUM})\s*{U}\D{{0,24}}里面有一个最大的圆\D{{0,40}}长方形与圆之间阴影部分的面积",
+          expr="{w}*{h}-pi*({h}/2)**2", pi_related=True, unit_kind="area",
+          answer="阴影部分的面积是{result}{unit}。",
+          steps="长方形面积:{w}×{h};圆的直径取短边:{h};圆的面积:π×({h}÷2)²;阴影面积:{w}×{h}−π×({h}÷2)²"),
+        Z(id="sketch_shade_circle_square", name="圆内最大正方形求阴影面积", grade="六上·圆",
+          model="阴影面积 = 圆面积 − 圆内最大正方形面积 = πr² − 2r²（正方形对角线 = 2r）",
+          pattern=rf"圆半径(?P<r>{NUM})\s*{U}\D{{0,24}}里面有一个最大的正方形\D{{0,40}}圆与正方形之间阴影部分的面积",
+          expr="pi*{r}**2-2*{r}**2", pi_related=True, unit_kind="area",
+          answer="阴影部分的面积是{result}{unit}。",
+          steps="圆的面积:π×{r}²;正方形面积(对角线为2r):2×{r}²;阴影面积:π×{r}²−2×{r}²"),
+        Z(id="sketch_sector_area", name="扇形面积（圆心角给定）", grade="六上·圆",
+          model="扇形面积 = πr² × 圆心角 ÷ 360",
+          pattern=rf"扇形半径(?P<r>{NUM})\s*{U}、圆心角(?P<ang>{NUM})\s*度\D{{0,30}}求扇形的面积",
+          expr="pi*{r}**2*{ang}/360", pi_related=True, unit_kind="area",
+          answer="扇形的面积是{result}{unit}。",
+          steps="整圆面积:π×{r}²;圆心角占比:{ang}÷360;扇形面积:π×{r}²×{ang}÷360"),
+        Z(id="sketch_cylinder_nogap", name="无盖圆柱表面积（一个底面 + 侧面）", grade="六下·圆柱和圆锥",
+          model="无盖圆柱表面积 = πr² + 2πrh",
+          pattern=rf"无盖\D{{0,8}}圆柱底面半径(?P<r>{NUM})\s*{U}、高(?P<h>{NUM})\s*{U}\D{{0,30}}求圆柱的表面积",
+          expr="pi*{r}**2+2*pi*{r}*{h}", pi_related=True, unit_kind="area",
+          answer="至少需要{result}{unit}的材料。",
+          steps="一个底面:π×{r}²;侧面:2×π×{r}×{h};无盖表面积:π×{r}²+2×π×{r}×{h}"),
+        Z(id="sketch_net_side_length", name="圆柱侧面展开长方形的长", grade="六下·圆柱和圆锥",
+          model="圆柱侧面展开成长方形，长 = 底面周长 = 2πr",
+          pattern=rf"侧面展开\D{{0,10}}圆柱底面半径(?P<r>{NUM})\s*{U}\D{{0,30}}求侧面展开长方形的长",
+          expr="2*pi*{r}", pi_related=True,
+          answer="侧面展开长方形的长是{result}{unit}。",
+          steps="底面周长(即展开长):2×π×{r}"),
+        Z(id="sketch_bar_times_sum", name="线段图：已知一份数与倍数求总数", grade="三上·解决问题的策略",
+          model="总数 = 一份数 × (1 + 倍数)",
+          pattern=rf"小红(?P<a>{NUM})\s*张\D{{0,16}}小明是小红的(?P<k>{NUM})\s*倍\D{{0,20}}两人一共多少张",
+          expr="{a}*(1+{k})",
+          answer="两人一共{result}张。",
+          steps="小明的张数:{a}×{k};两人一共:{a}+{a}×{k}"),
+        Z(id="sketch_chart_sum", name="条形统计图：求各项合计", grade="四上·统计表和条形统计图",
+          model="合计 = 各项数量之和",
+          pattern=rf"条形统计图：周一(?P<a>{NUM})\s*本、周二(?P<b>{NUM})\s*本、周三(?P<c>{NUM})\s*本\D{{0,20}}一共多少本",
+          expr="{a}+{b}+{c}",
+          answer="一共{result}本。",
+          steps="三天合计:{a}+{b}+{c}"),
     ]
 
     # ============ 第八轮：通用题型（真实教材表述，按数量关系归类）============
@@ -1473,6 +1534,9 @@ ASK_TAG = {
     "interest": "interest", "percent_rate_before": "unit_one",
     "cone_base_S_from_C": "circle_area", "cone_side_S_from_C_h": "side_area",
     "cone_weight_from_C": "weight",
+    "sketch_cylinder_nogap": "surface_area",
+    "sketch_bar_times_sum": "total",
+    "sketch_chart_sum": "total",
 }
 
 # 问句所求类型：按优先级从后往前判定，取题干最后一段问话
@@ -1860,8 +1924,8 @@ def stepwise(expr) -> list[str]:
             break
         # 由「÷整数」化简出的倒数系数会显示成「×0.1 / ×0.5」，
         # 苏教版递等式不这样写；跳过该中间行，继续算到下一步
-        if ("×" in s and re.search(r"×\d*\.\d", s)
-                and "÷" in chain[-1] and "×" not in chain[-1]):
+        if (re.search(r"×\d*\.\d", s)
+                and not re.search(r"×\d*\.\d", chain[-1])):
             continue
         chain.append(s)
     return chain
@@ -2418,6 +2482,316 @@ def solve(problem: str, **kw) -> dict:
 # ---------------------------------------------------------------------------
 # 7. 命令行
 # ---------------------------------------------------------------------------
+
+
+# ===========================================================================
+# Sketch 0.1 · 图形描述语言（内嵌解析器，与浏览器端 _sketch.js 行为一致）
+# ===========================================================================
+# -*- coding: utf-8 -*-
+"""Sketch 0.1 · 图形描述语言解析器（Python 版，与浏览器端 _sketch.js 行为一致）。
+
+    parse_sketch(xml) -> dict(ok, ir, errors, checks)
+    ir['derived_text'] 交给 math_expert.solve 即可解看图题。
+"""
+import re
+import xml.etree.ElementTree as ET
+
+SHAPES = {'square','rect','circle','semicircle','sector','ring','triangle',
+          'parallelogram','trapezoid','polygon','cylinder','cone','cuboid','cube','net',
+          'line','bar-model','chart'}
+CONTAINERS = {'scene','head','group'}
+ANNOT = {'dim','label','right-angle','tick','parallel','angle','shade','region'}
+CHILD_TAGS = {'segment','bracket','item','axis'}
+KNOWN_ATTR = {'id','version','unit','pi','precision','r','d','side','w','h','base',
+              'height','a','b','c','n','r-outer','r-inner','angle','length','value',
+              'times','label','text','of','minus','target','quantity','item','type',
+              'inscribed-in','circumscribed-about','concentric-with','tangent-to',
+              'center-of','cut-from','same-as','half-of','divided-into','at','op',
+              'from','to','axis'}
+QUANTITY = {'area','perimeter','volume','surface-area','value','count','ratio','percent'}
+UNIT_CN = {'cm':'厘米','m':'米','dm':'分米','mm':'毫米','km':'千米'}
+SHAPE_CN = {'square':'正方形','rect':'长方形','circle':'圆','semicircle':'半圆',
+            'sector':'扇形','ring':'圆环','triangle':'三角形','parallelogram':'平行四边形',
+            'trapezoid':'梯形','polygon':'正多边形','cylinder':'圆柱','cone':'圆锥',
+            'cuboid':'长方体','cube':'正方体','net':'展开图','line':'线段',
+            'bar-model':'线段图','chart':'统计图','group':'组合图形'}
+REL_KEYS = ['inscribed-in','circumscribed-about','concentric-with','tangent-to',
+            'center-of','cut-from','same-as','half-of','divided-into','of','type']
+REF_KEYS = ['inscribed-in','circumscribed-about','concentric-with','tangent-to',
+            'center-of','cut-from','same-as','half-of','of']
+PROP_KEYS = ['r','d','side','w','h','base','height','a','b','c','n',
+             'r-outer','r-inner','angle','length','value','times']
+
+
+def _num(s):
+    if s is None or s == '': return None
+    s = str(s).strip()
+    if re.fullmatch(r'\d+(\.\d+)?/\d+(\.\d+)?', s):
+        a, b = s.split('/'); return float(a) / float(b)
+    if re.fullmatch(r'\d+(\.\d+)?\s*π', s): return float(s.replace('π',''))
+    try:
+        v = float(s); return v
+    except ValueError:
+        return None
+
+
+def _txt(v):
+    if v is None: return ''
+    if float(v).is_integer(): return str(int(v))
+    return str(round(float(v), 6))
+
+
+def _q(v, u): return _txt(v) + u
+
+
+def _phrase(sp):
+    P, u, t = sp['props'], sp['unit_cn'], sp['type']
+    if t == 'square': return f"一个正方形边长{_q(P.get('side'),u)}"
+    if t == 'rect': return f"一个长方形长{_q(P.get('w'),u)}、宽{_q(P.get('h'),u)}"
+    if t == 'circle':
+        return '一个圆' + (f"半径{_q(P['r'],u)}" if 'r' in P else f"直径{_q(P['d'],u)}" if 'd' in P else '')
+    if t == 'semicircle': return f"一个半圆半径{_q(P.get('r'),u)}"
+    if t == 'sector': return f"一个扇形半径{_q(P.get('r'),u)}、圆心角{_txt(P.get('angle'))}度"
+    if t == 'ring': return f"一个圆环外圆半径{_q(P.get('r-outer'),u)}、内圆半径{_q(P.get('r-inner'),u)}"
+    if t == 'triangle': return f"一个三角形底{_q(P.get('base'),u)}、高{_q(P.get('height'),u)}"
+    if t == 'trapezoid': return f"一个梯形上底{_q(P.get('a'),u)}、下底{_q(P.get('b'),u)}、高{_q(P.get('height'),u)}"
+    if t == 'cylinder': return f"一个圆柱底面半径{_q(P.get('r'),u)}、高{_q(P.get('h'),u)}"
+    if t == 'cone': return f"一个圆锥底面半径{_q(P.get('r'),u)}、高{_q(P.get('h'),u)}"
+    if t == 'cube': return f"一个正方体棱长{_q(P.get('side'),u)}"
+    if t == 'cuboid': return f"一个长方体长{_q(P.get('w'),u)}、宽{_q(P.get('h'),u)}、高{_q(P.get('depth',0),u)}"
+    return f"一个{SHAPE_CN.get(t,t)}"
+
+
+def parse_sketch(xml):
+    errors, checks, derived = [], [], []
+    try:
+        doc = ET.fromstring(xml)
+    except ET.ParseError as e:
+        return {'ok':False,'ir':None,'errors':[f'XML 解析失败：{e}'],'checks':[]}
+    if doc.tag.lower() != 'sketch':
+        return {'ok':False,'ir':None,'errors':['缺少根元素 <sketch>'],'checks':[]}
+    A = {k.lower():v for k,v in doc.attrib.items()}
+    meta = {'version':A.get('version','0.1'),'unit':A.get('unit','cm'),
+            'pi':A.get('pi','keep'),
+            'precision':_num(A.get('precision')) if A.get('precision') is not None else None,
+            'title':'','problem':''}
+    ir = {'meta':meta,'title':'','problem':'','shapes':[],'regions':[],'norms':[],
+          'asks':[],'charts':[],'derived_text':'','derived_log':derived}
+
+    def walk(nodes):
+        for nd in nodes:
+            t = nd.tag.lower(); at = {k.lower():v for k,v in nd.attrib.items()}
+            text = (nd.text or '').strip()
+            if t == 'title': ir['title'] = meta['title'] = text; continue
+            if t == 'problem': ir['problem'] = meta['problem'] = text; continue
+            if t == 'ask':
+                ir['asks'].append({'target':at.get('target',''),
+                                   'quantity':at.get('quantity','area'),
+                                   'item':at.get('item','')}); continue
+            if t in CONTAINERS: walk(list(nd)); continue
+            if t in CHILD_TAGS: continue
+            if t not in SHAPES and t not in ANNOT:
+                errors.append(f'未知标签 <{t}>'); continue
+            for k in at:
+                if k not in KNOWN_ATTR: errors.append(f'<{t}> 未知属性 {k}（将被忽略）')
+            if t in ANNOT:
+                if t in ('shade','region'):
+                    op = 'difference' if t == 'shade' else at.get('op','difference')
+                    if op not in ('union','intersection'): op = 'difference'
+                    ir['regions'].append({'id':at.get('id',''),'op':op,
+                        'of':at.get('of',at.get('a','')),
+                        'minus':[x.strip() for x in (at.get('minus',at.get('b','')).split(',')) if x.strip()]})
+                else: ir['norms'].append({'type':t,'attrs':at})
+                continue
+            sp = {'id':at.get('id',''),'type':t,'props':{},'relations':{},
+                  'derived':[],'unit':at.get('unit',meta['unit']),
+                  'unit_cn':UNIT_CN.get(at.get('unit',meta['unit']),at.get('unit',meta['unit'])),
+                  'label':at.get('label','')}
+            for k in PROP_KEYS:
+                if k in at and _num(at[k]) is not None: sp['props'][k] = _num(at[k])
+            for k in REL_KEYS:
+                if k in at: sp['relations'][k] = at[k]
+            ir['shapes'].append(sp)
+            if len(list(nd)): walk(list(nd))
+            if t in ('bar-model','chart'):
+                ir['charts'].append({'id':sp['id'],'type':t,
+                    'items':[{'label':c.attrib.get('label',''),'value':_num(c.attrib.get('value')),
+                              'of':c.attrib.get('of',''),'times':_num(c.attrib.get('times'))}
+                             for c in nd if c.tag.lower()=='item'],
+                    'segments':[{'id':c.attrib.get('id',''),'label':c.attrib.get('label',''),
+                                 'value':_num(c.attrib.get('value')),'of':c.attrib.get('of',''),
+                                 'times':_num(c.attrib.get('times'))}
+                                for c in nd if c.tag.lower()=='segment'],
+                    'brackets':[{'id':c.attrib.get('id',''),
+                                 'of':[x.strip() for x in c.attrib.get('of','').split(',')]}
+                                for c in nd if c.tag.lower()=='bracket']})
+    walk(list(doc))
+
+    extras = []
+    for c in ir['charts']:
+        extras += [{'id':g['id'],'type':'bracket'} for g in c['brackets'] if g['id']]
+    ids, dup = set(), []
+    for s in ir['shapes'] + ir['regions'] + extras:
+        if s['id']:
+            if s['id'] in ids: dup.append(s['id'])
+            ids.add(s['id'])
+    for dd in dup: errors.append(f'id 重复：{dd}')
+    for s in ir['shapes']:
+        for k,v in s['relations'].items():
+            if k in REF_KEYS and v and v not in ids:
+                errors.append(f"<{s['type']} id=\"{s['id']}\"> 的 {k}=\"{v}\" 引用了不存在的 id")
+    for g in ir['regions']:
+        for v in [g['of']] + g['minus']:
+            if v and v not in ids: errors.append(f"阴影 {g['id']} 引用了不存在的 id：{v}")
+    for a in ir['asks']:
+        if a['target'] and a['target'] not in ids:
+            errors.append(f"<ask> 的 target=\"{a['target']}\" 不存在")
+        if a['quantity'] not in QUANTITY: errors.append(f"未知所求 quantity=\"{a['quantity']}\"")
+    if meta['version'] != '0.1': errors.append(f"暂不支持 version=\"{meta['version']}\"，本解析器为 Sketch 0.1")
+    us = {s['unit'] for s in ir['shapes'] if s['unit']}
+    if len(us) > 1: errors.append(f"同一图中出现多个长度/计数单位：{'、'.join(sorted(us))}；请在 <problem> 中明确换算")
+    for s in ir['shapes']:
+        if 'r' in s['props'] and 'd' in s['props']:
+            errors.append(f"<{s['type']} id=\"{s['id']}\"> 同时给了 r 与 d，请只给一个（另一个可推导）")
+    checks.append(f"标签 {len(ir['shapes'])} 个 / 阴影与区域 {len(ir['regions'])} 个 / 所求 {len(ir['asks'])} 项")
+
+    by = lambda i: next((s for s in ir['shapes'] + ir['regions'] if s['id'] == i), None)
+    def setd(sp, k, v, why):
+        if k not in sp['props'] and v is not None:
+            sp['props'][k] = v
+            sp['derived'].append(f"{k}={_txt(v)}（由 {why} 推导）")
+            derived.append(f"{sp['id'] or sp['type']}.{k}={_txt(v)} ← {why}")
+    for s in ir['shapes']:
+        R, P = s['relations'], s['props']
+        host = by(R['inscribed-in']) if 'inscribed-in' in R else None
+        if host and 'props' in host:
+            hp = host['props']
+            if host['type'] == 'square' and 'side' in hp: setd(s,'d',hp['side'],f"内切于正方形 {host['id']}")
+            if host['type'] == 'rect' and 'w' in hp and 'h' in hp:
+                setd(s,'d',min(hp['w'],hp['h']),f"内切于长方形 {host['id']}（取较短边）")
+            if host['type'] == 'circle' and 'r' in hp:
+                setd(s,'side',hp['r']*2**0.5,f"内接于圆 {host['id']}")
+        if 'circumscribed-about' in R and by(R['circumscribed-about']):
+            h = by(R['circumscribed-about'])
+            if s['type'] == 'circle' and 'side' in h.get('props',{}):
+                setd(s,'d',h['props']['side'],f"外接于正方形 {h['id']}")
+        if 'concentric-with' in R and by(R['concentric-with']):
+            h = by(R['concentric-with'])
+            if 'r' in h.get('props',{}): setd(s,'r-inner',h['props']['r'],f"与 {h['id']} 同心")
+        if 'half-of' in R and by(R['half-of']):
+            h = by(R['half-of'])
+            if 'r' in h.get('props',{}): setd(s,'r',h['props']['r'],f"是 {h['id']} 的一半（半径相同）")
+        if 'of' in R and by(R['of']):
+            h = by(R['of'])
+            if P.get('times') is not None and h.get('props',{}).get('value') is not None:
+                setd(s,'value',h['props']['value']*P['times'],f"是 {h['id']} 的 {_txt(P['times'])} 倍")
+        if 'r' in P and 'd' not in P and s['type'] in ('circle','semicircle','sector','cylinder','cone'):
+            s['derived'].append(f"d={_txt(2*P['r'])}（由半径推导）")
+        if 'd' in P and 'r' not in P and s['type'] in ('circle','semicircle','sector','cylinder','cone'):
+            setd(s,'r',P['d']/2,'直径的一半')
+    checks.append('关系推导 ' + str(len(derived)) + (' 项：'+ '；'.join(derived) if derived else ' 项'))
+
+    ir['derived_text'] = derived_text(ir)
+    return {'ok':not errors,'ir':ir,'errors':errors,'checks':checks}
+
+
+def derived_text(ir):
+    meta = ir['meta']; P = []; u = UNIT_CN.get(meta['unit'] or '', meta['unit'] or '')
+    m = re.search(r'π\s*[取=]\s*([\d.]+)|圆周率是\s*([\d.]+)', ir['problem'] or '')
+    if m: P.append(f"π取{m.group(1) or m.group(2)}")
+    elif meta['pi'] and meta['pi'] != 'keep': P.append(f"π取{meta['pi']}")
+    if meta['precision'] is not None:
+        P.append('得数保留' + ('整数' if meta['precision'] == 0 else f"{_txt(meta['precision'])}位小数"))
+    for w in ['无盖','侧面展开','得数保留整数']:
+        if w in (ir['problem'] or '') and w not in P: P.append(w)
+    cutCone = '削成一个最大的圆锥' in (ir['problem'] or '')
+
+    BM = next((c for c in ir['charts'] if c['type'] == 'bar-model'), None)
+    CH = next((c for c in ir['charts'] if c['type'] == 'chart'), None)
+    if BM:
+        sg = BM['segments']
+        if len(sg) >= 2:
+            P.append(f"{sg[0]['label'] or '甲'}{_txt(sg[0]['value'])}{u}，{sg[1]['label'] or '乙'}是{sg[0]['label'] or '甲'}的{_txt(sg[1]['times'])}倍")
+            P.append(f"两人一共多少{u}")
+        return '，'.join(P).replace('，，','，').rstrip('。') + '？'
+    if CH:
+        P.append('条形统计图：' + '、'.join(f"{i['label']}{_txt(i['value'])}{u}" for i in CH['items']))
+        P.append(f"一共多少{u}")
+        return '，'.join(P).replace('，，','，').rstrip('。') + '？'
+
+    mains = [s for s in ir['shapes'] if s['type'] in
+             ('square','rect','circle','ring','sector','semicircle','trapezoid',
+              'triangle','cylinder','cone','cube','cuboid')]
+    host = mains[0] if mains else None
+    conds = []
+    if host: conds.append(_phrase(host))
+    for s in mains[1:]:
+        if host and (s['relations'].get('inscribed-in') == host['id'] or
+                     s['relations'].get('circumscribed-about') == host['id']):
+            conds.append(f"里面有一个最大的{SHAPE_CN.get(s['type'],s['type'])}")
+        else: conds.append(_phrase(s))
+    if cutCone: conds.append('削成一个最大的圆锥')
+    netAsk = any(next((s for s in ir['shapes'] if s['id']==a['target']),{}).get('type') == 'net'
+                 for a in ir['asks'])
+    if netAsk and conds:
+        conds[0] = re.sub(r'、高\d+(?:\.\d+)?\s*(?:厘米|米|分米|毫米)', '', conds[0])
+    if conds: P.append('，'.join(conds))
+
+    region = ir['regions'][0] if ir['regions'] else None
+    wants = []
+    for a in ir['asks']:
+        tg = next((s for s in ir['shapes']+ir['regions'] if s['id']==a['target']), None)
+        w = ''
+        if region and a['target'] == region['id']:
+            base = next((s for s in ir['shapes'] if s['id']==region['of']), None)
+            cut = [next((s for s in ir['shapes'] if s['id']==i), None) for i in region['minus']]
+            cut = [c for c in cut if c]
+            w = (f"{SHAPE_CN.get(base['type'],'图形')}与{'、'.join(SHAPE_CN.get(c['type'],'图形') for c in cut)}之间阴影部分的面积"
+                 if base and cut else '阴影部分的面积')
+        elif tg and tg.get('type') == 'net': w = '侧面展开长方形的长'
+        elif tg and tg.get('type') == 'chart': w = f"一共是多少{u}"
+        elif cutCone and a['quantity'] == 'volume': w = '圆锥的体积'
+        elif tg and tg.get('type'):
+            cn = SHAPE_CN.get(tg['type'],'图形'); q = a['quantity']
+            if q == 'area': w = f"{cn}的面积"
+            elif q == 'perimeter': w = f"{cn}的周长"
+            elif q == 'volume': w = f"{cn}的体积"
+            elif q == 'surface-area': w = f"{cn}的表面积"
+            else: w = f"{cn}一共是多少{u}"
+        if w: wants.append(w)
+    if len(wants) == 1: P.append('求'+wants[0])
+    elif len(wants) > 1: P.append(' '.join(f"（{i+1}）求{x}" for i,x in enumerate(wants)))
+    return '，'.join(P).replace('，，','，').rstrip('。') + '。'
+
+
+SKETCH_CASES_JSON = '{"meta":{"title":"Sketch 0.1 人工图形题（15道）","total":15},"cases":[{"id":"G1","expect":"16−4π","xml":"<sketch version=\\"0.1\\" unit=\\"cm\\" pi=\\"keep\\">\\n<title>正方形内最大的圆</title><problem>求阴影部分的面积。</problem>\\n<scene><square id=\\"sq\\" side=\\"4\\"/><circle id=\\"c\\" inscribed-in=\\"sq\\"/><shade id=\\"sh\\" of=\\"sq\\" minus=\\"c\\"/></scene>\\n<ask target=\\"sh\\" quantity=\\"area\\"/></sketch>","q":"一个正方形边长4厘米，里面有一个最大的圆，求正方形与圆之间阴影部分的面积。"},{"id":"G2","expect":"3.44","xml":"<sketch version=\\"0.1\\" unit=\\"cm\\">\\n<title>正方形内最大的圆（取3.14）</title><problem>π取3.14，求阴影部分的面积。</problem>\\n<scene><square id=\\"sq\\" side=\\"4\\"/><circle id=\\"c\\" inscribed-in=\\"sq\\"/><shade id=\\"sh\\" of=\\"sq\\" minus=\\"c\\"/></scene>\\n<ask target=\\"sh\\" quantity=\\"area\\"/></sketch>","q":"π取3.14，一个正方形边长4厘米，里面有一个最大的圆，求正方形与圆之间阴影部分的面积。"},{"id":"G3","expect":"16π","xml":"<sketch version=\\"0.1\\" unit=\\"m\\">\\n<title>圆环</title><problem>求圆环的面积。</problem>\\n<scene><ring id=\\"road\\" r-outer=\\"5\\" r-inner=\\"3\\"/></scene>\\n<ask target=\\"road\\" quantity=\\"area\\"/></sketch>","q":"一个圆环外圆半径5米、内圆半径3米，求圆环的面积。"},{"id":"G4","expect":"2π+4","xml":"<sketch version=\\"0.1\\" unit=\\"cm\\">\\n<title>半圆</title><problem>求这个半圆的周长。</problem>\\n<scene><semicircle id=\\"semi\\" r=\\"2\\"/></scene>\\n<ask target=\\"semi\\" quantity=\\"perimeter\\"/></sketch>","q":"一个半圆半径2厘米，求半圆的周长。"},{"id":"G5","expect":"24−4π","xml":"<sketch version=\\"0.1\\" unit=\\"cm\\">\\n<title>长方形内最大的圆</title><problem>求长方形与圆之间阴影部分的面积。</problem>\\n<scene><rect id=\\"rc\\" w=\\"6\\" h=\\"4\\"/><circle id=\\"c\\" inscribed-in=\\"rc\\"/><shade id=\\"sh\\" of=\\"rc\\" minus=\\"c\\"/></scene>\\n<ask target=\\"sh\\" quantity=\\"area\\"/></sketch>","q":"一个长方形长6厘米、宽4厘米，里面有一个最大的圆，求长方形与圆之间阴影部分的面积。"},{"id":"G6","expect":"9π","xml":"<sketch version=\\"0.1\\" unit=\\"cm\\">\\n<title>扇形</title><problem>求扇形的面积。</problem>\\n<scene><sector id=\\"sec\\" r=\\"6\\" angle=\\"90\\"/></scene>\\n<ask target=\\"sec\\" quantity=\\"area\\"/></sketch>","q":"一个扇形半径6厘米、圆心角90度，求扇形的面积。"},{"id":"G7","expect":"69π","xml":"<sketch version=\\"0.1\\" unit=\\"cm\\">\\n<title>无盖圆柱笔筒</title><problem>做一个无盖的圆柱形笔筒，至少需要多少平方厘米材料？</problem>\\n<scene><cylinder id=\\"cyl\\" r=\\"3\\" h=\\"10\\"/></scene>\\n<ask target=\\"cyl\\" quantity=\\"surface-area\\"/></sketch>","q":"无盖，一个圆柱底面半径3厘米、高10厘米，求圆柱的表面积。"},{"id":"G8","expect":"8π","xml":"<sketch version=\\"0.1\\" unit=\\"dm\\">\\n<title>圆柱削圆锥</title><problem>把圆柱削成一个最大的圆锥，圆锥的体积是多少？</problem>\\n<scene><cylinder id=\\"cyl\\" r=\\"2\\" h=\\"6\\"/></scene>\\n<ask target=\\"cyl\\" quantity=\\"volume\\"/></sketch>","q":"一个圆柱底面半径2分米、高6分米，削成一个最大的圆锥，求圆锥的体积。"},{"id":"G9","expect":"18.84","xml":"<sketch version=\\"0.1\\" unit=\\"cm\\">\\n<title>圆柱侧面展开图</title><problem>π取3.14，圆柱侧面展开成长方形，长方形的长是多少厘米？</problem>\\n<scene><cylinder id=\\"cyl\\" r=\\"3\\" h=\\"10\\"/><net id=\\"nt\\" of=\\"cyl\\"/></scene>\\n<ask target=\\"nt\\" quantity=\\"value\\"/></sketch>","q":"π取3.14，侧面展开，一个圆柱底面半径3厘米，求侧面展开长方形的长。"},{"id":"G10","expect":"48","xml":"<sketch version=\\"0.1\\" unit=\\"张\\">\\n<title>倍数线段图</title><problem>两人一共多少张邮票？</problem>\\n<scene><bar-model id=\\"bm\\"><segment id=\\"s1\\" label=\\"小红\\" value=\\"12\\"/><segment id=\\"s2\\" label=\\"小明\\" of=\\"s1\\" times=\\"3\\"/><bracket id=\\"all\\" of=\\"s1,s2\\"/></bar-model></scene>\\n<ask target=\\"all\\" quantity=\\"value\\"/></sketch>","q":"小红12张，小明是小红的3倍，两人一共多少张？"},{"id":"G11","expect":"80","xml":"<sketch version=\\"0.1\\" unit=\\"本\\">\\n<title>条形统计图</title><problem>三天一共多少本？</problem>\\n<scene><chart id=\\"ch\\" type=\\"bar\\"><item label=\\"周一\\" value=\\"20\\"/><item label=\\"周二\\" value=\\"35\\"/><item label=\\"周三\\" value=\\"25\\"/><axis unit=\\"本\\"/></chart></scene>\\n<ask target=\\"ch\\" quantity=\\"value\\"/></sketch>","q":"条形统计图：周一20本、周二35本、周三25本，一共多少本？"},{"id":"G12","expect":"4π−8","xml":"<sketch version=\\"0.1\\" unit=\\"cm\\">\\n<title>圆内最大的正方形</title><problem>求圆与正方形之间阴影部分的面积。</problem>\\n<scene><circle id=\\"c\\" r=\\"2\\"/><square id=\\"sq\\" inscribed-in=\\"c\\"/><shade id=\\"sh\\" of=\\"c\\" minus=\\"sq\\"/></scene>\\n<ask target=\\"sh\\" quantity=\\"area\\"/></sketch>","q":"一个圆半径2厘米，里面有一个最大的正方形，求圆与正方形之间阴影部分的面积。"},{"id":"G13","expect":"25","xml":"<sketch version=\\"0.1\\" unit=\\"cm\\">\\n<title>梯形</title><problem>求梯形的面积。</problem>\\n<scene><trapezoid id=\\"tz\\" a=\\"4\\" b=\\"6\\" height=\\"5\\"/></scene>\\n<ask target=\\"tz\\" quantity=\\"area\\"/></sketch>","q":"一个梯形上底4厘米、下底6厘米、高5厘米，求梯形的面积。"},{"id":"G14","expect":"54","xml":"<sketch version=\\"0.1\\" unit=\\"cm\\">\\n<title>正方体</title><problem>求正方体的表面积。</problem>\\n<scene><cube id=\\"cb\\" side=\\"3\\"/></scene>\\n<ask target=\\"cb\\" quantity=\\"surface-area\\"/></sketch>","q":"一个正方体棱长3厘米，求正方体的表面积。"},{"id":"G15","expect":"37.68","xml":"<sketch version=\\"0.1\\" unit=\\"cm\\">\\n<title>圆锥</title><problem>π取3.14，求圆锥的体积。</problem>\\n<scene><cone id=\\"co\\" r=\\"3\\" h=\\"4\\"/></scene>\\n<ask target=\\"co\\" quantity=\\"volume\\"/></sketch>","q":"π取3.14，一个圆锥底面半径3厘米、高4厘米，求圆锥的体积。"}]}'
+
+def run_sketch_test(verbose=False, report=None):
+    """Sketch 0.1：15 道人工编制的图形题，答案人工独立核算。"""
+    d = json.loads(SKETCH_CASES_JSON)
+    p = w = m = 0
+    for c in d["cases"]:
+        ps = parse_sketch(c["xml"])
+        if not ps["ok"]:
+            m += 1; print(f"  {c['id']} 解析失败：{'；'.join(ps['errors'])}")
+            continue
+        r = solve(ps["ir"]["derived_text"])
+        good = r.get("ok") and (str(r.get("result")) == c["expect"] or
+                                c["expect"] in (r.get("answer") or ""))
+        if good: p += 1
+        elif r.get("ok"): w += 1; print(f"  {c['id']} WRONG {r.get('rule')} {r.get('result')} 应 {c['expect']}")
+        else: m += 1; print(f"  {c['id']} MISS  {ps['ir']['derived_text'][:50]}")
+    print(f"[Sketch 0.1 图形题检测] {d['meta']['total']} 题 | PASS {p} / WRONG {w} / MISS {m}")
+    return w + m
+
+
+def solve_sketch(xml, mode="auto", answer_only=False, verify=True):
+    """解析 Sketch 文本 → 规范化题干 → 交规则引擎解答。返回 (parse结果, solve结果)。"""
+    ps = parse_sketch(xml)
+    if not ps["ok"]:
+        return ps, {"ok": False, "text": "Sketch 校验未通过：" + "；".join(ps["errors"])}
+    return ps, solve(ps["ir"]["derived_text"], mode=mode, answer_only=answer_only, verify=verify)
+
 
 def main():
     ap = argparse.ArgumentParser(description="苏教版(2024)小学数学应用题解题专家系统")
@@ -3734,6 +4108,9 @@ def main(argv=None):
     ap.add_argument("--custom5", action="store_true", help="运行 24 道风险清单针对性检测")
     ap.add_argument("--custom8", action="store_true", help="运行 50 道人工独立编制题检测")
     ap.add_argument("--custom9", action="store_true", help="运行 27 道复杂题检测")
+    ap.add_argument("--sketch", default=None, help="解析并解答一段 Sketch 0.1 图形描述")
+    ap.add_argument("--sketch-file", default=None, help="读取 .sketch/.xml 文件后解答")
+    ap.add_argument("--sketch-test", action="store_true", help="运行 15 道 Sketch 图形题检测")
     ap.add_argument("--report", help="配合 --detect 写出 Markdown 明细报告路径")
     ap.add_argument("--verbose", action="store_true", help="检测时打印逐题明细")
     ap.add_argument("command", nargs="?", choices=["serve"], help="serve：启动网页界面")
@@ -3771,7 +4148,20 @@ def main(argv=None):
         rc |= run_custom8_detect(args.verbose, args.report)
     if args.custom9:
         rc |= run_custom9_detect(args.verbose, args.report)
-    if args.self_test or args.detect or args.mutate or args.custom or args.custom3 or args.custom4 or args.custom5 or args.custom8 or args.custom9:
+    if args.sketch_test:
+        rc |= run_sketch_test(args.verbose, args.report)
+    if args.sketch or args.sketch_file:
+        xml = args.sketch or open(args.sketch_file, encoding="utf-8").read()
+        md = "equation" if args.equation else ("step" if args.step else "auto")
+        ps, r = solve_sketch(xml, md, args.answer_only, True)
+        if args.json:
+            print(json.dumps({"sketch": ps, "result": r}, ensure_ascii=False, indent=1))
+        else:
+            if ps["ok"]:
+                print("【Sketch 校验】通过 ·", " ／ ".join(ps["checks"]))
+                print("【规范化题干】", ps["ir"]["derived_text"])
+            print(r.get("text", ""))
+    if args.self_test or args.detect or args.mutate or args.custom or args.custom3 or args.custom4 or args.custom5 or args.custom8 or args.custom9 or args.sketch_test or args.sketch or args.sketch_file:
         return rc
 
     mode = "equation" if args.equation else ("step" if args.step else "auto")

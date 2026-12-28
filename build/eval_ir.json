@@ -1,0 +1,30 @@
+{
+  "schema": "mathematician.eval_ir/0.1",
+  "version": "0.1",
+  "status": "M1 定义，未启用；M5 起成为三端唯一求值入口",
+  "number_encoding": {
+    "rational": "i64 打包 [num:32][den:32]，每步约分，WASM 内核实现",
+    "symbolic_pi": "AST 多项式层：a0 + a1*pi + ... + an*pi^n，系数走有理数",
+    "radical": "显式记录根式来源，不隐式注入数值",
+    "decimal": "Decimal + ROUND_HALF_UP（小学四舍五入），仅题目明确要求时使用",
+    "forbidden_in_expr": ["abs()", "sqrt()", "min()", "max()", "round()", "floor()", "ceil()", "int()", "后行断言", "(?P=name) 反向引用"]
+  },
+  "operators": [
+    {"op": "add", "args": 2}, {"op": "sub", "args": 2}, {"op": "mul", "args": 2},
+    {"op": "div", "args": 2}, {"op": "pow", "args": 2, "note": "指数必须为非负整数或有理数且两端一致"},
+    {"op": "ratio", "args": 2, "note": "输出 a∶b 并化简"},
+    {"op": "reduce", "args": 1}, {"op": "neg", "args": 1},
+    {"op": "convert", "args": 2, "note": "第二参为目标单位，由量纲表推导进率"},
+    {"op": "compare", "args": 2}, {"op": "solve", "args": 2, "note": "线性方程，输出解方程五步排版"},
+    {"op": "proportion", "args": 4, "note": "解比例五步排版"},
+    {"op": "assume", "args": 2, "note": "假设法，配合 implied 常量表"}
+  ],
+  "dimensions": ["N", "L", "L2", "L3", "M", "T", "V", "C", "R", "P", "PCT"],
+  "dimension_rule": "参与运算的量 dim 必须相容；不相容时规划器插入 convert 算子，不把进率写进算式",
+  "guards_elevated_to_planner": [
+    "all_digits_used", "ask_match", "dim_consistent", "grade_allowed", "pi_policy",
+    "role_binding", "rate_not_amount", "no_implicit_value"
+  ],
+  "answer_freeze": "M1–M3 答句逐字冻结（口径 1），渲染措辞优化单列提案",
+  "legacy": "M1–M3 仍走 legacy 500 条模式；legacy_enabled=true 保留一个版本回滚（口径 2）"
+}

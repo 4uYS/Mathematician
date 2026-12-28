@@ -1,31 +1,45 @@
 # Mathematician
 
-**Mathematician Flash v0.0.1 preview**
+**Mathematician Pro v0.3.0 alpha · Axiom + Snapshot 0.1**（当前发布版，代号 `Axiom`）
 
 苏教版（2024 新课标新版教材）小学数学应用题解题专家系统。规则驱动，按「数量关系式 → 解 → 答 → 验算」书写；**圆相关题目默认结果保留 π**，仅当题目明确要求时才取近似值。
 
 ## 在线访问（GitHub Pages）
 
-**https://4uys.github.io/Mathematician/**
+**https://4uys.github.io/Mathematician/** — 蓝色主题、白色背景、直角按钮，单文件自包含、断网可用。
 
-蓝色主题、白色背景、直角按钮；与仓库内 `index.html` / `专家系统_单文件网页版.html` 为同一份自包含页面，同样断网可用（下载后本地打开即可）。
+旧版回退入口：https://4uys.github.io/Mathematician/flash/ （Flash v0.0.1 preview）。
+
+发布说明见 [RELEASE_v0.3.0-alpha_Snapshot.md](RELEASE_v0.3.0-alpha_Snapshot.md)。
 
 ## 快速开始
 
 ### 网页版（推荐，离线可用）
 
-直接用浏览器打开 [`专家系统_单文件网页版.html`](专家系统_单文件网页版.html)：一个 HTML 文件，内嵌 720 字节 WebAssembly 精确有理数内核、168 条数量关系规则、推理与排版引擎及 238 题自检题库，无外链、无 fetch、断网可用。
+浏览器打开 [`index.html`](index.html)：一个 HTML 文件，内嵌 WebAssembly 精确有理数内核、
+500 条数量关系规则、Pro 语义层、M1 条件 IR v2 观测、M3 剪枝规格、拍题面板，以及
+Sketch 0.1 解析器与 Motion 0.1 GIF 编码器。无外链、无 fetch。
 
-内置示例按钮、自动/脱式/分步列式/列方程切换、只看答句、复制下载、规则库搜索与「一键自检」。
+内置示例按钮、自动/分步列式/列方程切换、只看答句、复制下载、规则库搜索、结构化报告、
+「一键自检」以及 **AI 拍题** 面板。
+
+### AI 拍题 → Sketch + Motion
+
+1. 页面「AI 拍题」面板用相册或摄像头取图（**图片只留在本机，不上传**）
+2. 点「复制提示词包」，把根目录 [`prompt.md`](prompt.md) 连同照片发给任意支持图片输入的 AI
+3. 把 AI 返回的 `<sketch>` + `<motion>`（或 `<supplement>`）粘回输入框
+4. 点「解析并生成」→ SVG 预览 + 无隐含条件 GIF 动图；可一键把规范化题干送进求解链路
+
+条件不足时只输出「请补充条件」+ 具体缺项；注入未声明数值或 derive 帧缺「标注来源」时动图编译器直接拒绝。
+`prompt.md` 是提示词唯一真源，构建时内嵌进单文件 HTML。
 
 ### Python 单文件版
 
 ```bash
-python 专家系统_单文件版.py                          # input() 交互输入自定义题目
-python 专家系统_单文件版.py -q "一个圆的半径是3厘米，它的周长是多少厘米？"
-python 专家系统_单文件版.py -q "题目" --answer-only
-python 专家系统_单文件版.py serve                   # 网页界面 :8765
-python 专家系统_单文件版.py -q "题目" --trace       # 打印命中槽位与数字使用记录
+python Mathematician_Pro_v0.2.0-beta.py -q "一个圆的半径是3厘米，它的周长是多少厘米？"
+python Mathematician_Pro_v0.2.0-beta.py                 # input() 交互
+python Mathematician_Pro_v0.2.0-beta.py --version       # 版本/manifest 摘要
+python 专家系统_单文件版.py serve                       # 旧基座网页界面 :8765
 ```
 
 依赖：`sympy`；其余均为 Python 标准库。
@@ -35,52 +49,55 @@ python 专家系统_单文件版.py -q "题目" --trace       # 打印命中槽�
 | 能力 | 说明 |
 |---|---|
 | 答句 | 每题必有「答：……。」（含单位、冒号句号收尾）；`--answer-only` / 网页「只看答句」 |
-| π 策略 | 默认保留 π（`6π`、`16π`、`154π`）；题目写明「π取3.14」「保留两位小数」「约是多少」才代入近似值并按需用 `≈` |
-| 书写规范 | 脱式计算等号对齐每行一步；分步列式求独立中间量；列方程写「解：设…为 x」；单位名称加括号 |
-| 解比例 | 按六上《比和比例》五步板书：设 → 比例式（∶）→ 乘积相等 → 化简 → `x=…÷…` → 代入检验 → 答 |
-| 分小问 | 十余种序号识别（（1）/①②/A./第1问/问题1：…）、无序号多问句、省略主语追问；自动剥离无关情景；答句按序号汇总 |
-| 数值内核 | WASM 精确有理数四则/乘方/比较，避免浮点误差；规则与排版在 JS 层 |
+| π 策略 | 默认保留 π（`6π`、`16π`）；写明「π取3.14」「精确到十分位」「得数保留整数」才取近似值，ROUND_HALF_UP |
+| 书写规范 | 脱式等号对齐每行一步；分步列式求独立中间量；列方程写「解：设…为 x」；单位名称加括号 |
+| 解比例 | 六上《比和比例》五步板书：设 → 比例式（∶）→ 乘积相等 → 化简 → `x=…÷…` → 代入检验 → 答 |
+| 分小问 | 十余种序号识别、无序号多问句、省略主语追问；自动剥离无关情景；答句按序号汇总 |
+| 数值内核 | WASM 精确有理数四则/乘方/比较；π 符号多项式在 JS 层 |
+| 拍题 | Sketch 0.1 声明图形 + Motion 0.1 动图（辅助语言，关系类似 HTML/JavaScript） |
+| 受控性 | 守卫 A/B（数字用尽 / 所求一致）、守卫 C（所求语义）、守卫 D（小学结果合理性）；错答必须为 0 |
 
-规则库 **168 条**，覆盖加减乘除基本模型、圆的周长面积圆环半圆、圆柱圆锥、比和比例与比例尺、分数百分数、行程工程归一、鸡兔同笼、长方形正方形等。
+规则库 **500 条**（基础 176 + 扩展 324）；另有 50 条 Relation Spec、8 条布尔剪枝、29 条故障注入用例。
+
+## 验收
+
+```
+CI ALL PASS       M1/M2/M3 门 · 浏览器端 Pro CI · Python 版 CI · 扩展用例 · 项目包 Pro CI
+CI 1000 PASS      1000 道独立编题：错答 0，答句格式 0 问题
+SNAPSHOT TEST PASS 23 项
+VERIFY OMNI PASS  8 个模型 / 71 份档案，自检 8/8
+```
+
+千道题按教材数量关系人工编制句式、固定种子参数、`fractions.Fraction` 独立精确核算；
+出题过程不读取规则库。报告见 [docs/千题验收报告.json](docs/千题验收报告.json)，
+试题见 [docs/千道独立试题.json](docs/千道独立试题.json)。
+
+**硬指标**：错答必须为 0，宁可输出「暂未覆盖」。未覆盖题作为后续迁移批次输入。
 
 ## 目录结构
 
 ```
-├── 专家系统_单文件网页版.html      WASM 内嵌单文件网页版（Flash）
-├── 专家系统_单文件版.py            Python 单文件版（Flash）
+├── index.html                      发布版单文件网页（Pro v0.3.0 alpha + Snapshot 0.1）
+├── prompt.md                       AI 拍题提示词唯一真源
+├── RELEASE_v0.3.0-alpha_Snapshot.md
+├── flash/index.html                旧 Flash 回退入口
+├── 专家系统_单文件网页版.html       旧 Flash 原件
+├── Mathematician_Pro_v0.2.0-beta.py  Pro 单文件 Python 版（文件名按规范保持稳定）
+├── 专家系统_单文件版.py            Python 基座
 ├── Mathematician_命名规范.md       品牌/版本/通道命名规范
+├── Sketch_语言规范_0.1.md          图形描述语言规范
 ├── WASM单文件网页版说明.md         网页版架构与验证
-├── 第六轮bug修复说明.md            最后一轮 bug 修复记录
-├── docs/                          一至六年级全学段课件研读笔记（5 份）
-└── sujiao_math_expert/             完整源码与工具
+├── docs/                          研读笔记、差异表、千题验收、拍题测试
+├── build/                         构建器 / CI / 守卫 / 规则库 / 协议单一真源
+└── sujiao_math_expert/            完整源码与工具
     ├── app.py / math_expert.py     网页服务 / 专家系统源码
-    ├── test_cases.py              36 项单元测试
-    ├── testset_50/                题库、检测与扰动脚本、各轮报告
-    └── web_build/                 WASM WAT 源码、JS 引擎、构建与回归脚本
+    ├── pro_py.py                  Pro Python 层
+    └── test_cases.py              单元测试
 ```
 
-## 一键验证
+## 已知边界
 
-```bash
-python 专家系统_单文件版.py --self-test   # 36 项单元测试
-python 专家系统_单文件版.py --detect      # 50 道网络题，覆盖率 100%
-python 专家系统_单文件版.py --mutate      # 50 道数字扰动题
-python 专家系统_单文件版.py --custom      # 32 道第二轮自定义题
-python 专家系统_单文件版.py --custom3     # 31 道解比例/特殊排版专题
-python 专家系统_单文件版.py --custom4     # 24 道分小问式答题
-python 专家系统_单文件版.py --custom5     # 24 道风险清单针对性检测
-python 专家系统_单文件版.py --custom8     # 50 道人工独立编制题（不贴合业务逻辑）
-python 专家系统_单文件版.py --custom9     # 27 道复杂题（多人行程 / 鸡兔同笼变式）
-```
-
-当前状态：36 项单测、238 题浏览器端与 Python 版逐题比对 0 差异、50 道人工独立编制题 50/50、27 道复杂题 27/27、137 题书写规范 0 问题、数字扰动 50/50、jsdom 交互断言全通过。
-
-## 口径说明
-
-- 教材编排中圆的应用题一般取 3.14，本项目按需求**覆盖为默认保留 π**。
-- 六下《正比例和反比例》教材只要求判断，不要求用正反比例解应用题；反比例题给算术解法并在说明中标注教材口径。
-- 系统是规则驱动的：未覆盖题型会给出按新课标「数量关系」思路的分析提示，**不猜测条件作答**。
-
-## 版本
-
-当前 `Mathematician Flash v0.0.1 preview`；正常版 `Flash`、高级版 `Pro`、隐藏版 `Next`。完整规则见 [Mathematician_命名规范.md](Mathematician_命名规范.md)。
+- 网页不内嵌大模型、不发外部请求；AI 输出需人工粘贴回来
+- SVG 是数量关系示意，不做像素还原；无 canvas 环境 GIF 走纯 JS 栅格降级
+- B 轨（Relation Spec / 8 剪枝）尚未接管输出，线上求解仍走 legacy 500 条路径
+- `gold_cases` 160 条仍为槽位规格，人工独立核算在后续批次逐批补

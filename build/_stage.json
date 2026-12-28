@@ -1,0 +1,76 @@
+{
+ "schema": "mathematician.stage/0.1",
+ "stage": "M3",
+ "version": "Mathematician Pro v0.3.0 alpha",
+ "codename": "Axiom",
+ "legacy_enabled": true,
+ "answer_freeze": true,
+ "fallback_enabled": false,
+ "hard_rule": "错答必须为 0，宁可输出「暂未覆盖」",
+ "decisions": {
+  "D1_operator_boundary": "采纳推荐：ceil_div / sum 作为 E1 提议宏，无损降级到 E0 13 算子；eval_ir.json 协议 0.1 不动",
+  "D2_search_bounds": "锁定 N_max=12 / d(grade)=2·3·4 / K_max=32；标注重标定为 M3 事项，本轮先冻结可回归",
+  "D3_spec_selection": "按命中用例数取前 50 簇代表（确定性、无主观打分）；实测累计命中覆盖 30.0%，不虚设 ≥60% 门槛，覆盖缺口池归档交 M3",
+  "D4_recompute_and_rollback": "确认第 7 环不回溯直接 E_RECOMPUTE；回退默认 spec_id 级 + 簇/grade + 全量三档",
+  "M3_Q1_nmax": "采纳推荐口径：按册 max_observed+1 取全局 max（可回归、不被极端题绑架）；实测 617 用例 |IR.q| max=10 / P99=7 / 19 题零条件量，grade 字段全空故无法按册切分 → 观测值 11 ≤ M2 冻结 12，本轮不调，留痕 calibration",
+  "M3_Q2_d_grade": "确认 12 册映射表一律 ≤4；超顶须单列 gold 仲裁提案，不允许个别册直接上调",
+  "M3_Q3_kmax": "确认「先补剪枝/补 Spec，不调 K_max」，超限即 NC_BOUND 拒答；不因 gold 仲裁小幅上调",
+  "M3_Q4_path_V": "确认取存量 Python 端 sympy 式有理数实现作 V、与 P 的 WASM 内核形成不同代码路径、同 E0 语义；eval_ir.json 0.1 不动，不另起全新实现",
+  "M3_Q5_gold": "确认 gold_cases 最小 160 条（50×3 骨架 + 10 口径补集），172 条为目标态；132 缺口池不并入最小规模，作 M3 批次增量输入；FI-F 共模例外写进 M3 报告显式声明"
+ },
+ "m2_gate": "双轨差异 0，不切流；线上仍 A 轨，B 轨不接管输出",
+ "m3_gate": "8 剪枝单调收缩 + no_candidate 出口 + FI 29 条 + gold 骨架口径 + 三档回退就绪；A 轨输出逐字不变",
+ "spec_set": 50,
+ "search_bounds": {
+  "N_max": 12,
+  "d_grade": {
+   "低": 2,
+   "中": 3,
+   "高": 4
+  },
+  "d_max": 4,
+  "K_max": 32
+ },
+ "calibration": [
+  {
+   "常数": "N_max",
+   "旧值": 12,
+   "新值": 12,
+   "观测": "617 用例 |IR.q| max=10、P99=7、零条件量 19",
+   "依据_gold_ids": [],
+   "仲裁来源": "M1 观测层统计（非 gold）",
+   "结论": "观测值 11 ≤ 12，无 gold 支撑，不调；按册切分待 grade 回填",
+   "日期": "2026-12-27"
+  },
+  {
+   "常数": "d_grade",
+   "旧值": "2·3·4",
+   "新值": "2·3·4",
+   "观测": "硬顶 4；12 册 DAG 深度表待 gold_cases 按册支撑",
+   "依据_gold_ids": [],
+   "仲裁来源": "教材研读笔记（非 gold）",
+   "结论": "三段式保持，12 册细化表版本化后整体替换",
+   "日期": "2026-12-27"
+  },
+  {
+   "常数": "K_max",
+   "旧值": 32,
+   "新值": 32,
+   "观测": "B 轨尚未执行 S0–S7 全链路，无真实剪枝收缩日志",
+   "依据_gold_ids": [],
+   "仲裁来源": "无",
+   "结论": "P99 分布待执行级日志；超限一律 NC_BOUND",
+   "日期": "2026-12-27"
+  }
+ ],
+ "common_mode_exception": "P 与 V 共享 E0 协议语义、精确数编码、口径表、量纲表、M0 口径；污染落在共享层时第 7 环拦不住，由协议哈希 / wasm_sha256 / rules_all_sha256 / answer_fields_sha256 / manifest 14 键 / 三端 0 差异 / ci_m1 快照不可变作外层防线。FI-F 显式标注例外，不伪装成全拦截。",
+ "gold_cases_min": 160,
+ "gold_cases_target": 172,
+ "fi_total": 29,
+ "excluded_from_nmax": [
+  "序号数字",
+  "π 近似值",
+  "比例尺前项 1",
+  "1台1小时等定义性常数"
+ ]
+}

@@ -1,0 +1,4315 @@
+{
+ "schema": "mathematician.relations/0.1",
+ "version": "0.1",
+ "status": "M2 双轨：前 50 条最高频 Relation Spec 已登记，B 轨只读比对，不接管输出",
+ "total": 50,
+ "spec_fields": {
+  "id": "关系唯一标识",
+  "grade": "学段册次",
+  "requires": "[{slot,role,dim}]",
+  "ask_tags": "所求语义标签",
+  "relation": "新课标数量关系式文字",
+  "plan": "[{op,...}] E0 算子序列",
+  "render": "{kind,grade,answer,unit}",
+  "guards": "规划器约束名",
+  "legacy_pattern": "双轨对照用（M4 后删除）",
+  "dim_signature": "量纲签名",
+  "evidence_template": "证据模板",
+  "variants": "变式簇信息",
+  "gold_cases": "人工独立核算用例",
+  "hit_count": "命中用例数"
+ },
+ "relation_count": 50,
+ "admission": {
+  "E0_frozen": [
+   "add",
+   "assume",
+   "compare",
+   "convert",
+   "div",
+   "mul",
+   "neg",
+   "pow",
+   "proportion",
+   "ratio",
+   "reduce",
+   "solve",
+   "sub"
+  ],
+  "E1_macros": {
+   "ceil_div": [
+    "div",
+    "compare",
+    "add"
+   ],
+   "sum": [
+    "add"
+   ]
+  },
+  "search_bounds": {
+   "N_max": 12,
+   "d_grade": {
+    "低": 2,
+    "中": 3,
+    "高": 4
+   },
+   "K_max": 32
+  },
+  "select_order": [
+   "命中用例数 desc",
+   "覆盖 grade 数 desc",
+   "变式簇大小 desc",
+   "id 字典序"
+  ],
+  "case_source": "253 题回归 dump + 364 条扩展用例 hit = 617 条可统计用例"
+ },
+ "rules": [
+  {
+   "id": "rel_circle_C_from_r",
+   "grade": "六上·圆",
+   "requires": [
+    {
+     "slot": "r",
+     "role": "other",
+     "dim": "L"
+    }
+   ],
+   "ask_tags": [
+    "周长"
+   ],
+   "relation": "圆的周长 = 圆周率 × 直径（C = πd），或 C = 2πr",
+   "plan": [
+    {
+     "op": "mul",
+     "args": 2
+    },
+    {
+     "op": "mul",
+     "args": 2
+    },
+    {
+     "op": "reduce",
+     "args": 1
+    }
+   ],
+   "render": {
+    "kind": "answer",
+    "grade": "六上·圆",
+    "answer": "它的周长是{result}{unit}。",
+    "unit": "",
+    "no_unit": false
+   },
+   "guards": [
+    "all_digits_used",
+    "ask_match",
+    "dim_consistent",
+    "grade_allowed",
+    "pi_policy",
+    "role_binding",
+    "rate_not_amount",
+    "no_implicit_value"
+   ],
+   "legacy_pattern": "(?:半径|r)\\D{0,6}(?P<r>\\d+(?:\\.\\d+)?)\\D{0,16}(?:周长|一圈|一周|绕.*?走|围.*?一圈)",
+   "dim_signature": [
+    "L"
+   ],
+   "evidence_template": {
+    "clause": "condition",
+    "slots": [
+     "r"
+    ],
+    "anchor": "model"
+   },
+   "variants": {
+    "cluster_size": 2,
+    "same_model_siblings": [
+     "circle_C_from_d"
+    ]
+   },
+   "gold_cases": [
+    {
+     "q": "一个圆的半径是3厘米，它的周长是多少厘米？",
+     "expect_result": null
+    },
+    {
+     "q": "一个圆的半径是3厘米，它的周长是多少厘米？π取3.14",
+     "expect_result": null
+    },
+    {
+     "q": "学校组织春游，为了美观，园艺师准备给花坛围一圈栅栏。① 一个圆的半径是3厘米，它的周长是多少厘米？② 一个圆的半径是3厘米，它的面积是多少平方厘米？",
+     "expect_result": null
+    }
+   ],
+   "hit_count": 10,
+   "legacy_rule_id": "circle_C_from_r"
+  },
+  {
+   "id": "rel_circle_S_from_r",
+   "grade": "六上·圆",
+   "requires": [
+    {
+     "slot": "r",
+     "role": "other",
+     "dim": "L2"
+    }
+   ],
+   "ask_tags": [
+    "面积"
+   ],
+   "relation": "圆的面积 = 圆周率 × 半径²（S = πr²）",
+   "plan": [
+    {
+     "op": "mul",
+     "args": 2
+    },
+    {
+     "op": "mul",
+     "args": 2
+    },
+    {
+     "op": "mul",
+     "args": 2
+    },
+    {
+     "op": "pow",
+     "args": 2
+    },
+    {
+     "op": "reduce",
+     "args": 1
+    }
+   ],
+   "render": {
+    "kind": "answer",
+    "grade": "六上·圆",
+    "answer": "它的面积是{result}{unit}。",
+    "unit": "",
+    "no_unit": false
+   },
+   "guards": [
+    "all_digits_used",
+    "ask_match",
+    "dim_consistent",
+    "grade_allowed",
+    "pi_policy",
+    "role_binding",
+    "rate_not_amount",
+    "no_implicit_value"
+   ],
+   "legacy_pattern": "(?:半径|r)\\D{0,6}(?P<r>\\d+(?:\\.\\d+)?).{0,40}(?:面积|占地|铺|覆盖|草坪)",
+   "dim_signature": [
+    "L2"
+   ],
+   "evidence_template": {
+    "clause": "condition",
+    "slots": [
+     "r"
+    ],
+    "anchor": "model"
+   },
+   "variants": {
+    "cluster_size": 1,
+    "same_model_siblings": []
+   },
+   "gold_cases": [
+    {
+     "q": "一个圆的半径是4厘米，它的面积是多少平方厘米？",
+     "expect_result": null
+    },
+    {
+     "q": "一个圆的半径是3厘米，它的面积是多少平方厘米？结果保留两位小数",
+     "expect_result": null
+    },
+    {
+     "q": "学校组织春游，为了美观，园艺师准备给花坛围一圈栅栏。① 一个圆的半径是3厘米，它的周长是多少厘米？② 一个圆的半径是3厘米，它的面积是多少平方厘米？",
+     "expect_result": null
+    }
+   ],
+   "hit_count": 9,
+   "legacy_rule_id": "circle_S_from_r"
+  },
+  {
+   "id": "rel_prop_solve_direct",
+   "grade": "六上·比和比例（比例的基本性质与解比例）",
+   "requires": [
+    {
+     "slot": "t1",
+     "role": "other",
+     "dim": "N"
+    },
+    {
+     "slot": "t2",
+     "role": "other",
+     "dim": "N"
+    },
+    {
+     "slot": "t3",
+     "role": "other",
+     "dim": "N"
+    },
+    {
+     "slot": "t4",
+     "role": "other",
+     "dim": "N"
+    }
+   ],
+   "ask_tags": [
+    "其他"
+   ],
+   "relation": "比例的基本性质：在比例里，两个外项的积等于两个内项的积（a∶b=c∶d ⇒ ad=bc）",
+   "plan": [
+    {
+     "op": "proportion",
+     "args": 2
+    }
+   ],
+   "render": {
+    "kind": "answer",
+    "grade": "六上·比和比例（比例的基本性质与解比例）",
+    "answer": "x的值是{result}。",
+    "unit": "",
+    "no_unit": false
+   },
+   "guards": [
+    "all_digits_used",
+    "ask_match",
+    "dim_consistent",
+    "grade_allowed",
+    "pi_policy",
+    "role_binding",
+    "rate_not_amount",
+    "no_implicit_value"
+   ],
+   "legacy_pattern": "解比例\\D{0,8}(?P<t1>x|(?:\\d+(?:\\.\\d+)?))\\s*[:∶]\\s*(?P<t2>x|(?:\\d+(?:\\.\\d+)?))\\s*=\\s*(?P<t3>x|(?:\\d+(?:\\.\\d+)?))\\s*[:∶]\\s*(?P<t4>x|(?:\\d+(?:\\.\\d+)?))",
+   "dim_signature": [
+    "N"
+   ],
+   "evidence_template": {
+    "clause": "condition",
+    "slots": [
+     "t1",
+     "t2",
+     "t3",
+     "t4"
+    ],
+    "anchor": "model"
+   },
+   "variants": {
+    "cluster_size": 1,
+    "same_model_siblings": []
+   },
+   "gold_cases": [
+    {
+     "q": "解比例 x∶6 = 12∶18",
+     "expect_result": null
+    },
+    {
+     "q": "解比例 0.4∶x = 0.8∶10",
+     "expect_result": null
+    },
+    {
+     "q": "解比例 3∶x = 12∶16",
+     "expect_result": null
+    }
+   ],
+   "hit_count": 8,
+   "legacy_rule_id": "prop_solve_direct"
+  },
+  {
+   "id": "rel_fraction_occupy",
+   "grade": "六上·分数乘法",
+   "requires": [
+    {
+     "slot": "a",
+     "role": "other",
+     "dim": "N"
+    },
+    {
+     "slot": "d",
+     "role": "other",
+     "dim": "N"
+    },
+    {
+     "slot": "n",
+     "role": "other",
+     "dim": "N"
+    }
+   ],
+   "ask_tags": [
+    "其他"
+   ],
+   "relation": "所求量 = 总量 × 分率（总量 × 分子 ÷ 分母）",
+   "plan": [
+    {
+     "op": "mul",
+     "args": 2
+    },
+    {
+     "op": "div",
+     "args": 2
+    }
+   ],
+   "render": {
+    "kind": "answer",
+    "grade": "六上·分数乘法",
+    "answer": "所求的数量是{result}{unit}。",
+    "unit": "",
+    "no_unit": false
+   },
+   "guards": [
+    "all_digits_used",
+    "ask_match",
+    "dim_consistent",
+    "grade_allowed",
+    "pi_policy",
+    "role_binding",
+    "rate_not_amount",
+    "no_implicit_value"
+   ],
+   "legacy_pattern": "(?P<a>\\d+(?:\\.\\d+)?)\\D{0,20}(?:占|的)\\s*(?P<n>\\d+)\\s*/\\s*(?P<d>\\d+)\\D{0,30}(?:多少|几)",
+   "dim_signature": [
+    "N"
+   ],
+   "evidence_template": {
+    "clause": "condition",
+    "slots": [
+     "a",
+     "d",
+     "n"
+    ],
+    "anchor": "model"
+   },
+   "variants": {
+    "cluster_size": 1,
+    "same_model_siblings": []
+   },
+   "gold_cases": [
+    {
+     "q": "一桶油20升，用去它的3/4，用去多少升？",
+     "expect_result": null
+    },
+    {
+     "q": "小明有80元零花钱，买文具用去它的3/4，用去多少元？",
+     "expect_result": null
+    },
+    {
+     "q": "学校图书馆有故事书和科技书共600本，其中科技书占4/5，科技书有多少本？",
+     "expect_result": null
+    }
+   ],
+   "hit_count": 6,
+   "legacy_rule_id": "fraction_occupy"
+  },
+  {
+   "id": "rel_g5_frac_remain_rate_rev",
+   "grade": "六上·分数除法",
+   "requires": [
+    {
+     "slot": "d1",
+     "role": "other",
+     "dim": "N"
+    },
+    {
+     "slot": "n1",
+     "role": "other",
+     "dim": "N"
+    },
+    {
+     "slot": "r",
+     "role": "other",
+     "dim": "N"
+    }
+   ],
+   "ask_tags": [
+    "其他"
+   ],
+   "relation": "总量 = 剩余量 ÷ (1 - 用去分率)",
+   "plan": [
+    {
+     "op": "div",
+     "args": 2
+    },
+    {
+     "op": "sub",
+     "args": 2
+    },
+    {
+     "op": "div",
+     "args": 2
+    }
+   ],
+   "render": {
+    "kind": "answer",
+    "grade": "六上·分数除法",
+    "answer": "原来有{result}{unit}。",
+    "unit": "米",
+    "no_unit": false
+   },
+   "guards": [
+    "all_digits_used",
+    "ask_match",
+    "dim_consistent",
+    "grade_allowed",
+    "pi_policy",
+    "role_binding",
+    "rate_not_amount",
+    "no_implicit_value"
+   ],
+   "legacy_pattern": "(?:用去|吃了|看了|卖出|修了|运走)\\D{0,6}(?P<n1>\\d+)\\s*/\\s*(?P<d1>\\d+)\\D{0,16}(?:后|以后)?\\D{0,6}(?:还剩|剩下|还有|余下)\\D{0,6}(?P<r>\\d+(?:\\.\\d+)?)\\s*(?:千克|吨|米|元|页|本|个|人|棵|只|升)\\D{0,20}(?:原来|原来有|总数|一共|这根|这堆)\\D{0,4}(?:多少|几)",
+   "dim_signature": [
+    "N"
+   ],
+   "evidence_template": {
+    "clause": "condition",
+    "slots": [
+     "d1",
+     "n1",
+     "r"
+    ],
+    "anchor": "model"
+   },
+   "variants": {
+    "cluster_size": 1,
+    "same_model_siblings": []
+   },
+   "gold_cases": [
+    {
+     "q": "一袋大米，吃了3/5，还剩12千克，这袋大米原来有多少千克？",
+     "expect_result": null
+    },
+    {
+     "q": "放学后小红留在教室写作业。一本书共120页，第一天看了全书的1/4，第二天看了剩下的1/3，第二天看了多少页？另一题：一袋大米，吃了3/5，还剩12千克，这袋大米原来有多少千克？",
+     "expect_result": null
+    },
+    {
+     "q": "小明看一本书，第一天看了全书的1/4，第二天看了剩下的1/3。① 一本书共120页，第二天看了多少页？ ② 一袋大米，吃了3/5，还剩12千克，这袋大米原来有多少千克？",
+     "expect_result": null
+    }
+   ],
+   "hit_count": 6,
+   "legacy_rule_id": "g5_frac_remain_rate_rev"
+  },
+  {
+   "id": "rel_chicken_rabbit_v2",
+   "grade": "六上·解决问题的策略",
+   "requires": [
+    {
+     "slot": "f",
+     "role": "other",
+     "dim": "N"
+    },
+    {
+     "slot": "h",
+     "role": "other",
+     "dim": "N"
+    }
+   ],
+   "ask_tags": [
+    "其他"
+   ],
+   "relation": "兔数 =（总脚数 − 2 × 总头数）÷ 2；鸡数 = 总头数 − 兔数",
+   "plan": [
+    {
+     "op": "sub",
+     "args": 2
+    },
+    {
+     "op": "mul",
+     "args": 2
+    },
+    {
+     "op": "div",
+     "args": 2
+    },
+    {
+     "op": "reduce",
+     "args": 1
+    }
+   ],
+   "render": {
+    "kind": "answer",
+    "grade": "六上·解决问题的策略",
+    "answer": "兔有{result}只，鸡有{r2}只。",
+    "unit": "",
+    "no_unit": false
+   },
+   "guards": [
+    "all_digits_used",
+    "ask_match",
+    "dim_consistent",
+    "grade_allowed",
+    "pi_policy",
+    "role_binding",
+    "rate_not_amount",
+    "no_implicit_value"
+   ],
+   "legacy_pattern": "(?:鸡兔|共(?:有)?)\\D{0,12}(?P<h>\\d+(?:\\.\\d+)?)\\s*(?:个头|只|个|头)\\D{0,12}(?P<f>\\d+(?:\\.\\d+)?)\\s*(?:只脚|条腿|脚|腿)",
+   "dim_signature": [
+    "N"
+   ],
+   "evidence_template": {
+    "clause": "condition",
+    "slots": [
+     "f",
+     "h"
+    ],
+    "anchor": "model"
+   },
+   "variants": {
+    "cluster_size": 2,
+    "same_model_siblings": [
+     "chicken_rabbit_v3"
+    ]
+   },
+   "gold_cases": [
+    {
+     "q": "鸡兔同笼，共有35只头，一共有94只脚，鸡和兔各有多少只？",
+     "expect_result": null
+    },
+    {
+     "q": "鸡兔同笼，共有30个头，88只脚，鸡和兔各有多少只？",
+     "expect_result": null
+    },
+    {
+     "q": "鸡兔同笼，共有35个头，94只脚，鸡和兔各有多少只？",
+     "expect_result": null
+    }
+   ],
+   "hit_count": 5,
+   "legacy_rule_id": "chicken_rabbit_v2"
+  },
+  {
+   "id": "rel_circle_S_from_d",
+   "grade": "六上·圆",
+   "requires": [
+    {
+     "slot": "d",
+     "role": "other",
+     "dim": "L2"
+    }
+   ],
+   "ask_tags": [
+    "面积"
+   ],
+   "relation": "圆的面积 = 圆周率 × 半径²（S = πr²），半径 = 直径 ÷ 2",
+   "plan": [
+    {
+     "op": "mul",
+     "args": 2
+    },
+    {
+     "op": "div",
+     "args": 2
+    },
+    {
+     "op": "mul",
+     "args": 2
+    },
+    {
+     "op": "mul",
+     "args": 2
+    },
+    {
+     "op": "pow",
+     "args": 2
+    },
+    {
+     "op": "reduce",
+     "args": 1
+    }
+   ],
+   "render": {
+    "kind": "answer",
+    "grade": "六上·圆",
+    "answer": "它的面积是{result}{unit}。",
+    "unit": "",
+    "no_unit": false
+   },
+   "guards": [
+    "all_digits_used",
+    "ask_match",
+    "dim_consistent",
+    "grade_allowed",
+    "pi_policy",
+    "role_binding",
+    "rate_not_amount",
+    "no_implicit_value"
+   ],
+   "legacy_pattern": "(?:直径|d)\\D{0,6}(?P<d>\\d+(?:\\.\\d+)?).{0,40}(?:面积|占地|铺|覆盖)",
+   "dim_signature": [
+    "L2"
+   ],
+   "evidence_template": {
+    "clause": "condition",
+    "slots": [
+     "d"
+    ],
+    "anchor": "model"
+   },
+   "variants": {
+    "cluster_size": 1,
+    "same_model_siblings": []
+   },
+   "gold_cases": [
+    {
+     "q": "一个圆形花坛的直径是8米，这个花坛的占地面积是多少平方米？",
+     "expect_result": null
+    },
+    {
+     "q": "一个圆的直径是6厘米，π取3.14，它的面积是多少平方厘米？",
+     "expect_result": null
+    },
+    {
+     "q": "（1）3支钢笔12元，照这样计算，买8支钢笔需要多少元？（2）埃菲尔铁塔高320米，模型高度与原塔高度的比是1:10，模型高多少米？（3）一个圆的直径是6厘米，π取3.14，它的面积是多少平方厘米？",
+     "expect_result": null
+    }
+   ],
+   "hit_count": 5,
+   "legacy_rule_id": "circle_S_from_d"
+  },
+  {
+   "id": "rel_cube_surface",
+   "grade": "六上·长方体和正方体",
+   "requires": [
+    {
+     "slot": "a",
+     "role": "other",
+     "dim": "L2"
+    }
+   ],
+   "ask_tags": [
+    "面积",
+    "表面积"
+   ],
+   "relation": "正方体的表面积 = 棱长 × 棱长 × 6",
+   "plan": [
+    {
+     "op": "mul",
+     "args": 2
+    },
+    {
+     "op": "mul",
+     "args": 2
+    },
+    {
+     "op": "mul",
+     "args": 2
+    },
+    {
+     "op": "pow",
+     "args": 2
+    }
+   ],
+   "render": {
+    "kind": "answer",
+    "grade": "六上·长方体和正方体",
+    "answer": "它的表面积是{result}{unit}。",
+    "unit": "",
+    "no_unit": false
+   },
+   "guards": [
+    "all_digits_used",
+    "ask_match",
+    "dim_consistent",
+    "grade_allowed",
+    "pi_policy",
+    "role_binding",
+    "rate_not_amount",
+    "no_implicit_value"
+   ],
+   "legacy_pattern": "(?:正方体的?)?棱长\\D{0,6}(?P<a>\\d+(?:\\.\\d+)?)\\D{0,40}表面积",
+   "dim_signature": [
+    "L2"
+   ],
+   "evidence_template": {
+    "clause": "condition",
+    "slots": [
+     "a"
+    ],
+    "anchor": "model"
+   },
+   "variants": {
+    "cluster_size": 1,
+    "same_model_siblings": []
+   },
+   "gold_cases": [
+    {
+     "q": "一个正方体的棱长是5厘米，它的表面积是多少平方厘米？",
+     "expect_result": null
+    },
+    {
+     "q": "一、一个正方体的棱长是5厘米，它的表面积是多少平方厘米？ 二、一个正方体的棱长是5厘米，它的体积是多少立方厘米？",
+     "expect_result": null
+    },
+    {
+     "q": "第一问 一个正方体的棱长是5厘米，它的表面积是多少平方厘米？ 第二问 一个正方体的棱长是5厘米，它的体积是多少立方厘米？",
+     "expect_result": null
+    }
+   ],
+   "hit_count": 5,
+   "legacy_rule_id": "cube_surface"
+  },
+  {
+   "id": "rel_discount",
+   "grade": "六上·百分数",
+   "requires": [
+    {
+     "slot": "a",
+     "role": "other",
+     "dim": "C"
+    },
+    {
+     "slot": "z",
+     "role": "other",
+     "dim": "C"
+    }
+   ],
+   "ask_tags": [
+    "其他"
+   ],
+   "relation": "现价 = 原价 × 折扣",
+   "plan": [
+    {
+     "op": "mul",
+     "args": 2
+    },
+    {
+     "op": "div",
+     "args": 2
+    }
+   ],
+   "render": {
+    "kind": "answer",
+    "grade": "六上·百分数",
+    "answer": "现价是{result}{unit}。",
+    "unit": "元",
+    "no_unit": false
+   },
+   "guards": [
+    "all_digits_used",
+    "ask_match",
+    "dim_consistent",
+    "grade_allowed",
+    "pi_policy",
+    "role_binding",
+    "rate_not_amount",
+    "no_implicit_value"
+   ],
+   "legacy_pattern": "原价\\D{0,8}(?P<a>\\d+(?:\\.\\d+)?)\\D{0,12}(?:打|折)\\D{0,4}(?P<z>\\d|[一二三四五六七八九])\\s*折",
+   "dim_signature": [
+    "C"
+   ],
+   "evidence_template": {
+    "clause": "condition",
+    "slots": [
+     "a",
+     "z"
+    ],
+    "anchor": "model"
+   },
+   "variants": {
+    "cluster_size": 1,
+    "same_model_siblings": []
+   },
+   "gold_cases": [
+    {
+     "q": "一本书原价80元，打八折出售，现价多少元？",
+     "expect_result": null
+    },
+    {
+     "q": "某商品原价1500元，打8折出售，售价是多少元？",
+     "expect_result": null
+    },
+    {
+     "q": "一件商品原价250元，打七折出售，现价多少元？",
+     "expect_result": null
+    }
+   ],
+   "hit_count": 5,
+   "legacy_rule_id": "discount"
+  },
+  {
+   "id": "rel_g4_dec_time_from_speed",
+   "grade": "五上·小数乘法和除法",
+   "requires": [
+    {
+     "slot": "s",
+     "role": "other",
+     "dim": "N"
+    },
+    {
+     "slot": "v",
+     "role": "other",
+     "dim": "N"
+    }
+   ],
+   "ask_tags": [
+    "速度"
+   ],
+   "relation": "时间 = 路程 ÷ 速度",
+   "plan": [
+    {
+     "op": "div",
+     "args": 2
+    }
+   ],
+   "render": {
+    "kind": "answer",
+    "grade": "五上·小数乘法和除法",
+    "answer": "需要{result}小时。",
+    "unit": "小时",
+    "no_unit": false
+   },
+   "guards": [
+    "all_digits_used",
+    "ask_match",
+    "dim_consistent",
+    "grade_allowed",
+    "pi_policy",
+    "role_binding",
+    "rate_not_amount",
+    "no_implicit_value"
+   ],
+   "legacy_pattern": "(?:路程|两地相距|相距|全长)\\D{0,6}(?P<s>\\d+(?:\\.\\d+)?)\\s*千米\\D{0,16}每小时(?:行|走|行驶)?\\D{0,4}(?P<v>\\d+(?:\\.\\d+)?)\\s*千米\\D{0,16}(?:需要|要|共需)?\\D{0,6}(?:多少|几)\\D{0,4}小时",
+   "dim_signature": [
+    "N"
+   ],
+   "evidence_template": {
+    "clause": "condition",
+    "slots": [
+     "s",
+     "v"
+    ],
+    "anchor": "model"
+   },
+   "variants": {
+    "cluster_size": 1,
+    "same_model_siblings": []
+   },
+   "gold_cases": [
+    {
+     "q": "甲乙两地相距240千米，一辆汽车每小时行60千米，几小时可以到达？",
+     "expect_result": null
+    },
+    {
+     "q": "a) 甲乙两地相距240千米，一辆汽车每小时行60千米，几小时可以到达？ b) 一辆汽车每小时行60千米，从甲地到乙地行了3小时，甲乙两地相距多少千米？",
+     "expect_result": null
+    },
+    {
+     "q": "I. 甲乙两地相距240千米，一辆汽车每小时行60千米，几小时可以到达？ II. 一件商品原价250元，打七折出售，现价多少元？",
+     "expect_result": null
+    }
+   ],
+   "hit_count": 5,
+   "legacy_rule_id": "g4_dec_time_from_speed"
+  },
+  {
+   "id": "rel_meet",
+   "grade": "四下·行程问题",
+   "requires": [
+    {
+     "slot": "s",
+     "role": "other",
+     "dim": "N"
+    },
+    {
+     "slot": "v1",
+     "role": "other",
+     "dim": "N"
+    },
+    {
+     "slot": "v2",
+     "role": "other",
+     "dim": "N"
+    }
+   ],
+   "ask_tags": [
+    "速度"
+   ],
+   "relation": "相遇时间 = 总路程 ÷ 速度和；速度和 = 甲速度 + 乙速度",
+   "plan": [
+    {
+     "op": "div",
+     "args": 2
+    },
+    {
+     "op": "add",
+     "args": 2
+    }
+   ],
+   "render": {
+    "kind": "answer",
+    "grade": "四下·行程问题",
+    "answer": "经过{result}{unit}相遇。",
+    "unit": "小时",
+    "no_unit": false
+   },
+   "guards": [
+    "all_digits_used",
+    "ask_match",
+    "dim_consistent",
+    "grade_allowed",
+    "pi_policy",
+    "role_binding",
+    "rate_not_amount",
+    "no_implicit_value"
+   ],
+   "legacy_pattern": "相距\\D{0,8}(?P<s>\\d+(?:\\.\\d+)?)\\D{0,20}(?P<v1>\\d+(?:\\.\\d+)?)\\D{0,12}(?P<v2>\\d+(?:\\.\\d+)?)\\D{0,12}(?:相遇|相向)",
+   "dim_signature": [
+    "N"
+   ],
+   "evidence_template": {
+    "clause": "condition",
+    "slots": [
+     "s",
+     "v1",
+     "v2"
+    ],
+    "anchor": "model"
+   },
+   "variants": {
+    "cluster_size": 1,
+    "same_model_siblings": []
+   },
+   "gold_cases": [
+    {
+     "q": "甲乙两人从相距120千米的两地相向而行，甲的速度为40千米/小时，乙的速度为20千米/小时，多少小时相遇？",
+     "expect_result": null
+    },
+    {
+     "q": "甲、乙两车从相距480千米的两地相对开出，甲车每小时行70千米，乙车每小时行50千米，几小时后相遇？",
+     "expect_result": null
+    },
+    {
+     "q": "甲乙两车同时从相距360千米的两地相向而行，甲车每小时行50千米，乙车每小时行40千米，几小时相遇？",
+     "expect_result": null
+    }
+   ],
+   "hit_count": 5,
+   "legacy_rule_id": "meet"
+  },
+  {
+   "id": "rel_mul_model",
+   "grade": "",
+   "requires": [
+    {
+     "slot": "a",
+     "role": "other",
+     "dim": "N"
+    },
+    {
+     "slot": "b",
+     "role": "other",
+     "dim": "N"
+    }
+   ],
+   "ask_tags": [
+    "总量",
+    "速度",
+    "单价"
+   ],
+   "relation": "总量 = 单一量 × 数量（总价 = 单价 × 数量；路程 = 速度 × 时间）",
+   "plan": [
+    {
+     "op": "mul",
+     "args": 2
+    }
+   ],
+   "render": {
+    "kind": "answer",
+    "grade": "",
+    "answer": "一共有{result}{unit}。",
+    "unit": "",
+    "no_unit": false
+   },
+   "guards": [
+    "all_digits_used",
+    "ask_match",
+    "dim_consistent",
+    "grade_allowed",
+    "pi_policy",
+    "role_binding",
+    "rate_not_amount",
+    "no_implicit_value"
+   ],
+   "legacy_pattern": "(?:每|单价|速度|每天|每小时|每人)\\D{0,10}(?P<a>\\d+(?:\\.\\d+)?)\\D{0,16}(?P<b>\\d+(?:\\.\\d+)?)\\s*(?:个|人|天|时|小时|件|本|箱|次|份|千克|米|元|千米)?\\D{0,10}(?:一共|共|多少|需要|能|可以)",
+   "dim_signature": [
+    "N"
+   ],
+   "evidence_template": {
+    "clause": "condition",
+    "slots": [
+     "a",
+     "b"
+    ],
+    "anchor": "model"
+   },
+   "variants": {
+    "cluster_size": 1,
+    "same_model_siblings": []
+   },
+   "gold_cases": [
+    {
+     "q": "一辆汽车每小时行60千米，从甲地到乙地行了3小时，甲乙两地相距多少千米？",
+     "expect_result": null
+    },
+    {
+     "q": "A. 每盒6个，4盒一共多少个？ B. 把一根12米长的绳子平均分成4段，每段长多少米？",
+     "expect_result": null
+    },
+    {
+     "q": "a) 甲乙两地相距240千米，一辆汽车每小时行60千米，几小时可以到达？ b) 一辆汽车每小时行60千米，从甲地到乙地行了3小时，甲乙两地相距多少千米？",
+     "expect_result": null
+    }
+   ],
+   "hit_count": 5,
+   "legacy_rule_id": "mul_model"
+  },
+  {
+   "id": "rel_prop_pen",
+   "grade": "六上·比和比例（正比例应用）",
+   "requires": [
+    {
+     "slot": "a",
+     "role": "other",
+     "dim": "N"
+    },
+    {
+     "slot": "b",
+     "role": "other",
+     "dim": "N"
+    },
+    {
+     "slot": "c",
+     "role": "other",
+     "dim": "N"
+    }
+   ],
+   "ask_tags": [
+    "单价"
+   ],
+   "relation": "单价一定，总价和数量成正比例；总价∶数量 = 单价（一定）",
+   "plan": [
+    {
+     "op": "mul",
+     "args": 2
+    },
+    {
+     "op": "div",
+     "args": 2
+    },
+    {
+     "op": "proportion",
+     "args": 2
+    }
+   ],
+   "render": {
+    "kind": "answer",
+    "grade": "六上·比和比例（正比例应用）",
+    "answer": "买{c}支钢笔需要{result}{unit}。",
+    "unit": "",
+    "no_unit": false
+   },
+   "guards": [
+    "all_digits_used",
+    "ask_match",
+    "dim_consistent",
+    "grade_allowed",
+    "pi_policy",
+    "role_binding",
+    "rate_not_amount",
+    "no_implicit_value"
+   ],
+   "legacy_pattern": "(?P<b>\\d+(?:\\.\\d+)?)\\s*(?:支|本|个|件|千克|米|盒|箱|包)\\D{0,20}(?P<a>\\d+(?:\\.\\d+)?)\\s*元\\D{0,40}照这样计算\\D{0,30}(?P<c>\\d+(?:\\.\\d+)?)\\s*(?:支|本|个|件|千克|米|盒|箱|包)",
+   "dim_signature": [
+    "N"
+   ],
+   "evidence_template": {
+    "clause": "condition",
+    "slots": [
+     "a",
+     "b",
+     "c"
+    ],
+    "anchor": "model"
+   },
+   "variants": {
+    "cluster_size": 1,
+    "same_model_siblings": []
+   },
+   "gold_cases": [
+    {
+     "q": "3支钢笔12元，照这样计算，买8支钢笔需要多少元？",
+     "expect_result": null
+    },
+    {
+     "q": "小明去文具店，看到3支钢笔12元，照这样计算。（1）买8支钢笔需要多少元？（2）每支钢笔多少元？",
+     "expect_result": null
+    },
+    {
+     "q": "（1）3支钢笔12元，照这样计算，买8支钢笔需要多少元？（2）埃菲尔铁塔高320米，模型高度与原塔高度的比是1:10，模型高多少米？（3）一个圆的直径是6厘米，π取3.14，它的面积是多少平方厘米？",
+     "expect_result": null
+    }
+   ],
+   "hit_count": 5,
+   "legacy_rule_id": "prop_pen"
+  },
+  {
+   "id": "rel_scale_map_inv",
+   "grade": "六上·比例尺",
+   "requires": [
+    {
+     "slot": "a",
+     "role": "other",
+     "dim": "N"
+    },
+    {
+     "slot": "k",
+     "role": "other",
+     "dim": "N"
+    },
+    {
+     "slot": "u",
+     "role": "other",
+     "dim": "N"
+    }
+   ],
+   "ask_tags": [
+    "比例尺"
+   ],
+   "relation": "图上距离 = 实际距离 × 比例尺（先统一成厘米）",
+   "plan": [
+    {
+     "op": "mul",
+     "args": 2
+    },
+    {
+     "op": "div",
+     "args": 2
+    },
+    {
+     "op": "div",
+     "args": 2
+    }
+   ],
+   "render": {
+    "kind": "answer",
+    "grade": "六上·比例尺",
+    "answer": "图上距离是{result}{unit}。",
+    "unit": "厘米",
+    "no_unit": false
+   },
+   "guards": [
+    "all_digits_used",
+    "ask_match",
+    "dim_consistent",
+    "grade_allowed",
+    "pi_policy",
+    "role_binding",
+    "rate_not_amount",
+    "no_implicit_value"
+   ],
+   "legacy_pattern": "比例尺\\s*1\\s*[:∶]\\s*(?P<k>\\d+(?:\\.\\d+)?)\\D{0,40}(?:实际距离|实际)\\D{0,10}(?P<a>\\d+(?:\\.\\d+)?)\\s*(?P<u>米|千米|厘米)\\D{0,40}(?:图上距离|图上)",
+   "dim_signature": [
+    "N"
+   ],
+   "evidence_template": {
+    "clause": "condition",
+    "slots": [
+     "a",
+     "k",
+     "u"
+    ],
+    "anchor": "model"
+   },
+   "variants": {
+    "cluster_size": 1,
+    "same_model_siblings": []
+   },
+   "gold_cases": [
+    {
+     "q": "比例尺1:1000，实际距离50米，图上距离多少厘米？",
+     "expect_result": null
+    },
+    {
+     "q": "问题1：一幅地图的比例尺是1:500000，图上距离是4厘米，实际距离是多少千米？ 问题2：比例尺1:1000，实际距离50米，图上距离多少厘米？",
+     "expect_result": null
+    },
+    {
+     "q": "① 一幅地图的比例尺是1:500000，图上距离是4厘米，实际距离是多少千米？② 比例尺1:1000，实际距离50米，图上距离多少厘米？③ 一个正方体的棱长是5厘米，它的表面积是多少平方厘米？",
+     "expect_result": null
+    }
+   ],
+   "hit_count": 5,
+   "legacy_rule_id": "scale_map_inv"
+  },
+  {
+   "id": "rel_two_step_remain_div",
+   "grade": "三上·混合运算与数量关系（一）",
+   "requires": [
+    {
+     "slot": "a",
+     "role": "other",
+     "dim": "N"
+    },
+    {
+     "slot": "b",
+     "role": "other",
+     "dim": "N"
+    },
+    {
+     "slot": "c",
+     "role": "other",
+     "dim": "N"
+    }
+   ],
+   "ask_tags": [
+    "其他"
+   ],
+   "relation": "每份数（每天工作量）=（总量 − 已用量）÷ 份数（天数）",
+   "plan": [
+    {
+     "op": "sub",
+     "args": 2
+    },
+    {
+     "op": "div",
+     "args": 2
+    }
+   ],
+   "render": {
+    "kind": "answer",
+    "grade": "三上·混合运算与数量关系（一）",
+    "answer": "所求的数量是{result}{unit}。",
+    "unit": "",
+    "no_unit": false
+   },
+   "guards": [
+    "all_digits_used",
+    "ask_match",
+    "dim_consistent",
+    "grade_allowed",
+    "pi_policy",
+    "role_binding",
+    "rate_not_amount",
+    "no_implicit_value"
+   ],
+   "legacy_pattern": "(?P<a>\\d+(?:\\.\\d+)?)\\D{0,14}(?:自己吃了|吃了|第一天读了|读了|已修|已看|用了|已经看了|看了)\\D{0,8}(?P<b>\\d+(?:\\.\\d+)?)\\D{0,30}(?:平均|每天|要)\\D{0,10}(?P<c>\\d+(?:\\.\\d+)?)",
+   "dim_signature": [
+    "N"
+   ],
+   "evidence_template": {
+    "clause": "condition",
+    "slots": [
+     "a",
+     "b",
+     "c"
+    ],
+    "anchor": "model"
+   },
+   "variants": {
+    "cluster_size": 1,
+    "same_model_siblings": []
+   },
+   "gold_cases": [
+    {
+     "q": "修一条850米的路，已修400米，剩下的平均3天修完，平均每天要修多少米？",
+     "expect_result": null
+    },
+    {
+     "q": "鸡妈妈捉了39条虫子，自己吃了12条，剩下的平均分给3只小鸡，每只小鸡可以分到多少条虫子？",
+     "expect_result": null
+    },
+    {
+     "q": "小林读一本156页的故事书，第一天读了36页，剩下的要3天读完，剩下的平均每天要读多少页？",
+     "expect_result": null
+    }
+   ],
+   "hit_count": 5,
+   "legacy_rule_id": "two_step_remain_div"
+  },
+  {
+   "id": "rel_fraction_reverse",
+   "grade": "六上·分数除法",
+   "requires": [
+    {
+     "slot": "a",
+     "role": "other",
+     "dim": "N"
+    },
+    {
+     "slot": "a2",
+     "role": "other",
+     "dim": "N"
+    },
+    {
+     "slot": "d",
+     "role": "other",
+     "dim": "N"
+    },
+    {
+     "slot": "d2",
+     "role": "other",
+     "dim": "N"
+    },
+    {
+     "slot": "n",
+     "role": "other",
+     "dim": "N"
+    },
+    {
+     "slot": "n2",
+     "role": "other",
+     "dim": "N"
+    }
+   ],
+   "ask_tags": [
+    "其他"
+   ],
+   "relation": "单位「1」的量 = 已知量 ÷ 分率（已知量 × 分母 ÷ 分子）",
+   "plan": [
+    {
+     "op": "mul",
+     "args": 2
+    },
+    {
+     "op": "div",
+     "args": 2
+    }
+   ],
+   "render": {
+    "kind": "answer",
+    "grade": "六上·分数除法",
+    "answer": "单位「1」的量是{result}{unit}。",
+    "unit": "",
+    "no_unit": false
+   },
+   "guards": [
+    "all_digits_used",
+    "ask_match",
+    "dim_consistent",
+    "grade_allowed",
+    "pi_policy",
+    "role_binding",
+    "rate_not_amount",
+    "no_implicit_value"
+   ],
+   "legacy_pattern": "(?P<a>\\d+(?:\\.\\d+)?)\\D{0,20}是\\D{0,20}的\\s*(?P<n>\\d+)\\s*/\\s*(?P<d>\\d+)\\D{0,30}(?:多少|几)|(?P<n2>\\d+)\\s*/\\s*(?P<d2>\\d+)\\D{0,30}(?:正好|一共|共)?(?:用去|有|是)\\D{0,8}(?P<a2>\\d+(?:\\.\\d+)?)\\D{0,30}(?:原来|原有|一共|共)",
+   "dim_signature": [
+    "N"
+   ],
+   "evidence_template": {
+    "clause": "condition",
+    "slots": [
+     "a",
+     "a2",
+     "d",
+     "d2",
+     "n",
+     "n2"
+    ],
+    "anchor": "model"
+   },
+   "variants": {
+    "cluster_size": 1,
+    "same_model_siblings": []
+   },
+   "gold_cases": [
+    {
+     "q": "小明有60元零花钱，是小红的3/4，小红有多少元？",
+     "expect_result": null
+    },
+    {
+     "q": "一桶油用去它的3/4，正好用去15升，这桶油原来有多少升？",
+     "expect_result": null
+    },
+    {
+     "q": "一本书，已经看了全书的3/5，正好是90页，这本书共多少页？",
+     "expect_result": null
+    }
+   ],
+   "hit_count": 4,
+   "legacy_rule_id": "fraction_reverse"
+  },
+  {
+   "id": "rel_prop_model",
+   "grade": "六上·比和比例（比例的应用）",
+   "requires": [
+    {
+     "slot": "A",
+     "role": "other",
+     "dim": "N"
+    },
+    {
+     "slot": "a",
+     "role": "other",
+     "dim": "N"
+    },
+    {
+     "slot": "b",
+     "role": "other",
+     "dim": "N"
+    },
+    {
+     "slot": "ufrom",
+     "role": "other",
+     "dim": "N"
+    }
+   ],
+   "ask_tags": [
+    "其他"
+   ],
+   "relation": "模型高度∶实际高度 = 给定的比（对应量要对齐）",
+   "plan": [
+    {
+     "op": "mul",
+     "args": 2
+    },
+    {
+     "op": "div",
+     "args": 2
+    },
+    {
+     "op": "proportion",
+     "args": 2
+    },
+    {
+     "op": "convert",
+     "args": 2
+    }
+   ],
+   "render": {
+    "kind": "answer",
+    "grade": "六上·比和比例（比例的应用）",
+    "answer": "模型的高度是{result}{unit}。",
+    "unit": "",
+    "no_unit": false
+   },
+   "guards": [
+    "all_digits_used",
+    "ask_match",
+    "dim_consistent",
+    "grade_allowed",
+    "pi_policy",
+    "role_binding",
+    "rate_not_amount",
+    "no_implicit_value"
+   ],
+   "legacy_pattern": "(?P<A>\\d+(?:\\.\\d+)?)\\s*(?P<ufrom>米|厘米|千米|分米|m|cm|km)\\D{0,60}比是\\s*(?P<a>\\d+(?:\\.\\d+)?)\\s*[:∶]\\s*(?P<b>\\d+(?:\\.\\d+)?)",
+   "dim_signature": [
+    "N"
+   ],
+   "evidence_template": {
+    "clause": "condition",
+    "slots": [
+     "A",
+     "a",
+     "b",
+     "ufrom"
+    ],
+    "anchor": "model"
+   },
+   "variants": {
+    "cluster_size": 1,
+    "same_model_siblings": []
+   },
+   "gold_cases": [
+    {
+     "q": "埃菲尔铁塔高320米，模型高度与原塔高度的比是1:10，模型高多少米？",
+     "expect_result": null
+    },
+    {
+     "q": "（1）3支钢笔12元，照这样计算，买8支钢笔需要多少元？（2）埃菲尔铁塔高320米，模型高度与原塔高度的比是1:10，模型高多少米？（3）一个圆的直径是6厘米，π取3.14，它的面积是多少平方厘米？",
+     "expect_result": null
+    },
+    {
+     "q": "大楼高60米，模型高度与实际高度的比是1:100，模型高多少厘米？",
+     "expect_result": null
+    }
+   ],
+   "hit_count": 4,
+   "legacy_rule_id": "prop_model"
+  },
+  {
+   "id": "rel_scale_map",
+   "grade": "六上·比例尺",
+   "requires": [
+    {
+     "slot": "a",
+     "role": "other",
+     "dim": "N"
+    },
+    {
+     "slot": "k",
+     "role": "other",
+     "dim": "N"
+    },
+    {
+     "slot": "ufrom",
+     "role": "other",
+     "dim": "N"
+    }
+   ],
+   "ask_tags": [
+    "比例尺"
+   ],
+   "relation": "图上距离∶实际距离 = 比例尺；实际距离 = 图上距离 ÷ 比例尺（注意单位换算）",
+   "plan": [
+    {
+     "op": "mul",
+     "args": 2
+    },
+    {
+     "op": "div",
+     "args": 2
+    }
+   ],
+   "render": {
+    "kind": "answer",
+    "grade": "六上·比例尺",
+    "answer": "实际距离是{result}{unit}。",
+    "unit": "千米",
+    "no_unit": false
+   },
+   "guards": [
+    "all_digits_used",
+    "ask_match",
+    "dim_consistent",
+    "grade_allowed",
+    "pi_policy",
+    "role_binding",
+    "rate_not_amount",
+    "no_implicit_value"
+   ],
+   "legacy_pattern": "比例尺\\D{0,10}1\\s*[:∶]\\s*(?P<k>\\d+(?:\\.\\d+)?)\\D{0,40}(?:图上距离|图上)\\D{0,10}(?P<a>\\d+(?:\\.\\d+)?)\\s*(?P<ufrom>厘米|米|千米)\\D{0,40}(?:实际距离|实际)",
+   "dim_signature": [
+    "N"
+   ],
+   "evidence_template": {
+    "clause": "condition",
+    "slots": [
+     "a",
+     "k",
+     "ufrom"
+    ],
+    "anchor": "model"
+   },
+   "variants": {
+    "cluster_size": 1,
+    "same_model_siblings": []
+   },
+   "gold_cases": [
+    {
+     "q": "一幅地图的比例尺是1:500000，图上距离是4厘米，实际距离是多少千米？",
+     "expect_result": null
+    },
+    {
+     "q": "问题1：一幅地图的比例尺是1:500000，图上距离是4厘米，实际距离是多少千米？ 问题2：比例尺1:1000，实际距离50米，图上距离多少厘米？",
+     "expect_result": null
+    },
+    {
+     "q": "① 一幅地图的比例尺是1:500000，图上距离是4厘米，实际距离是多少千米？② 比例尺1:1000，实际距离50米，图上距离多少厘米？③ 一个正方体的棱长是5厘米，它的表面积是多少平方厘米？",
+     "expect_result": null
+    }
+   ],
+   "hit_count": 4,
+   "legacy_rule_id": "scale_map"
+  },
+  {
+   "id": "rel_semicircle_S",
+   "grade": "六上·圆",
+   "requires": [
+    {
+     "slot": "r",
+     "role": "other",
+     "dim": "L2"
+    }
+   ],
+   "ask_tags": [
+    "面积"
+   ],
+   "relation": "半圆面积 = 圆面积 ÷ 2 = πr² ÷ 2",
+   "plan": [
+    {
+     "op": "mul",
+     "args": 2
+    },
+    {
+     "op": "mul",
+     "args": 2
+    },
+    {
+     "op": "mul",
+     "args": 2
+    },
+    {
+     "op": "div",
+     "args": 2
+    },
+    {
+     "op": "pow",
+     "args": 2
+    }
+   ],
+   "render": {
+    "kind": "answer",
+    "grade": "六上·圆",
+    "answer": "这个半圆的面积是{result}{unit}。",
+    "unit": "",
+    "no_unit": false
+   },
+   "guards": [
+    "all_digits_used",
+    "ask_match",
+    "dim_consistent",
+    "grade_allowed",
+    "pi_policy",
+    "role_binding",
+    "rate_not_amount",
+    "no_implicit_value"
+   ],
+   "legacy_pattern": "半圆\\D{0,20}(?:半径|r)\\D{0,6}(?P<r>\\d+(?:\\.\\d+)?)\\D{0,16}面积",
+   "dim_signature": [
+    "L2"
+   ],
+   "evidence_template": {
+    "clause": "condition",
+    "slots": [
+     "r"
+    ],
+    "anchor": "model"
+   },
+   "variants": {
+    "cluster_size": 1,
+    "same_model_siblings": []
+   },
+   "gold_cases": [
+    {
+     "q": "一个半圆形木板的半径是4厘米，它的面积是多少平方厘米？",
+     "expect_result": null
+    },
+    {
+     "q": "一个半圆的半径是4厘米，它的面积是多少平方厘米？",
+     "expect_result": null
+    },
+    {
+     "q": "① 一个半圆的半径是4厘米，它的面积是多少平方厘米？ ② 一个圆环，外直径8厘米，内半径3厘米，这个圆环的面积是多少平方厘米？",
+     "expect_result": null
+    }
+   ],
+   "hit_count": 4,
+   "legacy_rule_id": "semicircle_S"
+  },
+  {
+   "id": "rel_g12_work_pair_delta",
+   "grade": "六上·工程问题变式",
+   "requires": [
+    {
+     "slot": "a",
+     "role": "other",
+     "dim": "N"
+    },
+    {
+     "slot": "t",
+     "role": "other",
+     "dim": "N"
+    }
+   ],
+   "ask_tags": [
+    "其他"
+   ],
+   "relation": "合作时间 = 总量1 ÷ 效率和",
+   "plan": [
+    {
+     "op": "div",
+     "args": 2
+    },
+    {
+     "op": "div",
+     "args": 2
+    },
+    {
+     "op": "sub",
+     "args": 2
+    },
+    {
+     "op": "div",
+     "args": 2
+    }
+   ],
+   "render": {
+    "kind": "answer",
+    "grade": "六上·工程问题变式",
+    "answer": "乙单独做要{result}天。",
+    "unit": "天",
+    "no_unit": false
+   },
+   "guards": [
+    "all_digits_used",
+    "ask_match",
+    "dim_consistent",
+    "grade_allowed",
+    "pi_policy",
+    "role_binding",
+    "rate_not_amount",
+    "no_implicit_value"
+   ],
+   "legacy_pattern": "甲\\D{0,8}单独\\D{0,4}(?P<a>\\d+(?:\\.\\d+)?)\\s*天\\D{0,20}两队合作\\D{0,10}只要\\D{0,4}(?P<t>\\d+(?:\\.\\d+)?)\\s*天\\D{0,30}乙单独做要多少天",
+   "dim_signature": [
+    "N"
+   ],
+   "evidence_template": {
+    "clause": "condition",
+    "slots": [
+     "a",
+     "t"
+    ],
+    "anchor": "model"
+   },
+   "variants": {
+    "cluster_size": 3,
+    "same_model_siblings": [
+     "g12_work_equal_solo",
+     "g12_work_rate_mult"
+    ]
+   },
+   "gold_cases": [
+    {
+     "q": "一项工程，甲单独做要10天完成，两队合作只要6天完成，乙单独做要多少天？",
+     "expect_result": "15"
+    }
+   ],
+   "hit_count": 3,
+   "legacy_rule_id": "g12_work_pair_delta"
+  },
+  {
+   "id": "rel_unit_price",
+   "grade": "四上·乘法数量关系（乘法模型的逆）",
+   "requires": [
+    {
+     "slot": "n",
+     "role": "other",
+     "dim": "C"
+    },
+    {
+     "slot": "t",
+     "role": "other",
+     "dim": "C"
+    }
+   ],
+   "ask_tags": [
+    "单价"
+   ],
+   "relation": "单价 = 总价 ÷ 数量",
+   "plan": [
+    {
+     "op": "div",
+     "args": 2
+    }
+   ],
+   "render": {
+    "kind": "answer",
+    "grade": "四上·乘法数量关系（乘法模型的逆）",
+    "answer": "每份是{result}{unit}。",
+    "unit": "元",
+    "no_unit": false
+   },
+   "guards": [
+    "all_digits_used",
+    "ask_match",
+    "dim_consistent",
+    "grade_allowed",
+    "pi_policy",
+    "role_binding",
+    "rate_not_amount",
+    "no_implicit_value"
+   ],
+   "legacy_pattern": "(?P<n>\\d+(?:\\.\\d+)?)\\s*(?:支|本|个|件|千克|米|盒|箱|包|瓶|块|张)\\D{0,12}(?P<t>\\d+(?:\\.\\d+)?)\\s*元\\D{0,50}(?:每|单价)\\D{0,12}(?:多少元|几元|多少钱|多少|单价)",
+   "dim_signature": [
+    "C"
+   ],
+   "evidence_template": {
+    "clause": "condition",
+    "slots": [
+     "n",
+     "t"
+    ],
+    "anchor": "model"
+   },
+   "variants": {
+    "cluster_size": 3,
+    "same_model_siblings": [
+     "g4_dec_unit_price",
+     "g5_frac_div_int_unitprice"
+    ]
+   },
+   "gold_cases": [
+    {
+     "q": "小明去文具店，看到3支钢笔12元，照这样计算。（1）买8支钢笔需要多少元？（2）每支钢笔多少元？",
+     "expect_result": null
+    }
+   ],
+   "hit_count": 3,
+   "legacy_rule_id": "unit_price"
+  },
+  {
+   "id": "rel_compare_diff",
+   "grade": "三下·加法数量关系（加法模型的逆）",
+   "requires": [
+    {
+     "slot": "a",
+     "role": "other",
+     "dim": "N"
+    },
+    {
+     "slot": "a2",
+     "role": "other",
+     "dim": "N"
+    },
+    {
+     "slot": "b",
+     "role": "other",
+     "dim": "N"
+    },
+    {
+     "slot": "b2",
+     "role": "other",
+     "dim": "N"
+    }
+   ],
+   "ask_tags": [
+    "相差"
+   ],
+   "relation": "相差数 = 较大数 − 较小数",
+   "plan": [
+    {
+     "op": "sub",
+     "args": 2
+    }
+   ],
+   "render": {
+    "kind": "answer",
+    "grade": "三下·加法数量关系（加法模型的逆）",
+    "answer": "相差{result}{unit}。",
+    "unit": "",
+    "no_unit": false
+   },
+   "guards": [
+    "all_digits_used",
+    "ask_match",
+    "dim_consistent",
+    "grade_allowed",
+    "pi_policy",
+    "role_binding",
+    "rate_not_amount",
+    "no_implicit_value"
+   ],
+   "legacy_pattern": "(?P<a>\\d+(?:\\.\\d+)?)\\s*比\\s*(?P<b>\\d+(?:\\.\\d+)?)\\D{0,10}(?:多|少)\\D{0,8}(?:多少|几)|(?P<a2>\\d+(?:\\.\\d+)?)\\D{0,10}与\\D{0,6}(?P<b2>\\d+(?:\\.\\d+)?)\\D{0,10}(?:相差|相差多少|相差几)",
+   "dim_signature": [
+    "N"
+   ],
+   "evidence_template": {
+    "clause": "condition",
+    "slots": [
+     "a",
+     "a2",
+     "b",
+     "b2"
+    ],
+    "anchor": "model"
+   },
+   "variants": {
+    "cluster_size": 2,
+    "same_model_siblings": [
+     "price_gap"
+    ]
+   },
+   "gold_cases": [
+    {
+     "q": "5 比 3 多多少？",
+     "expect_result": null
+    },
+    {
+     "q": "5 比 3 少多少？",
+     "expect_result": null
+    }
+   ],
+   "hit_count": 3,
+   "legacy_rule_id": "compare_diff"
+  },
+  {
+   "id": "rel_compare_reverse_more",
+   "grade": "三下·加法数量关系（加法模型的逆）",
+   "requires": [
+    {
+     "slot": "a",
+     "role": "other",
+     "dim": "N"
+    },
+    {
+     "slot": "b",
+     "role": "other",
+     "dim": "N"
+    }
+   ],
+   "ask_tags": [
+    "相差"
+   ],
+   "relation": "较小数 = 较大数 − 相差数",
+   "plan": [
+    {
+     "op": "sub",
+     "args": 2
+    }
+   ],
+   "render": {
+    "kind": "answer",
+    "grade": "三下·加法数量关系（加法模型的逆）",
+    "answer": "较小的数是{result}{unit}。",
+    "unit": "",
+    "no_unit": false
+   },
+   "guards": [
+    "all_digits_used",
+    "ask_match",
+    "dim_consistent",
+    "grade_allowed",
+    "pi_policy",
+    "role_binding",
+    "rate_not_amount",
+    "no_implicit_value"
+   ],
+   "legacy_pattern": "(?P<a>\\d+(?:\\.\\d+)?)\\D{0,14}，\\s*比\\D{1,12}多\\D{0,6}(?P<b>\\d+(?:\\.\\d+)?)",
+   "dim_signature": [
+    "N"
+   ],
+   "evidence_template": {
+    "clause": "condition",
+    "slots": [
+     "a",
+     "b"
+    ],
+    "anchor": "model"
+   },
+   "variants": {
+    "cluster_size": 2,
+    "same_model_siblings": [
+     "compare_less"
+    ]
+   },
+   "gold_cases": [
+    {
+     "q": "果园里有梨树120棵，比桃树多30棵，桃树有多少棵？",
+     "expect_result": null
+    }
+   ],
+   "hit_count": 3,
+   "legacy_rule_id": "compare_reverse_more"
+  },
+  {
+   "id": "rel_frac_two_day",
+   "grade": "六上·分数乘法",
+   "requires": [
+    {
+     "slot": "T",
+     "role": "other",
+     "dim": "N"
+    },
+    {
+     "slot": "d",
+     "role": "other",
+     "dim": "N"
+    },
+    {
+     "slot": "d2",
+     "role": "other",
+     "dim": "N"
+    },
+    {
+     "slot": "n",
+     "role": "other",
+     "dim": "N"
+    },
+    {
+     "slot": "n2",
+     "role": "other",
+     "dim": "N"
+    }
+   ],
+   "ask_tags": [
+    "其他"
+   ],
+   "relation": "第二天看的页数 =（总页数 − 总页数 × 第一天分率）× 第二天分率",
+   "plan": [
+    {
+     "op": "sub",
+     "args": 2
+    },
+    {
+     "op": "mul",
+     "args": 2
+    },
+    {
+     "op": "div",
+     "args": 2
+    },
+    {
+     "op": "mul",
+     "args": 2
+    },
+    {
+     "op": "div",
+     "args": 2
+    }
+   ],
+   "render": {
+    "kind": "answer",
+    "grade": "六上·分数乘法",
+    "answer": "第二天看了{result}{unit}。",
+    "unit": "",
+    "no_unit": false
+   },
+   "guards": [
+    "all_digits_used",
+    "ask_match",
+    "dim_consistent",
+    "grade_allowed",
+    "pi_policy",
+    "role_binding",
+    "rate_not_amount",
+    "no_implicit_value"
+   ],
+   "legacy_pattern": "(?:共|一共)?\\D{0,6}(?P<T>\\d+(?:\\.\\d+)?)\\s*页\\D{0,50}(?P<n>\\d+(?:\\.\\d+)?)\\s*/\\s*(?P<d>\\d+(?:\\.\\d+)?)\\D{0,60}剩下的\\D{0,20}(?P<n2>\\d+(?:\\.\\d+)?)\\s*/\\s*(?P<d2>\\d+(?:\\.\\d+)?)",
+   "dim_signature": [
+    "N"
+   ],
+   "evidence_template": {
+    "clause": "condition",
+    "slots": [
+     "T",
+     "d",
+     "d2",
+     "n",
+     "n2"
+    ],
+    "anchor": "model"
+   },
+   "variants": {
+    "cluster_size": 2,
+    "same_model_siblings": [
+     "frac_two_day_rev"
+    ]
+   },
+   "gold_cases": [
+    {
+     "q": "一本书共120页，第一天看了全书的1/4，第二天看了剩下的1/3，第二天看了多少页？",
+     "expect_result": null
+    },
+    {
+     "q": "放学后小红留在教室写作业。一本书共120页，第一天看了全书的1/4，第二天看了剩下的1/3，第二天看了多少页？另一题：一袋大米，吃了3/5，还剩12千克，这袋大米原来有多少千克？",
+     "expect_result": null
+    }
+   ],
+   "hit_count": 3,
+   "legacy_rule_id": "frac_two_day"
+  },
+  {
+   "id": "rel_g5_frac_add_diff_denom",
+   "grade": "五下·分数加减法",
+   "requires": [
+    {
+     "slot": "d1",
+     "role": "other",
+     "dim": "N"
+    },
+    {
+     "slot": "d2",
+     "role": "other",
+     "dim": "N"
+    },
+    {
+     "slot": "n1",
+     "role": "other",
+     "dim": "N"
+    },
+    {
+     "slot": "n2",
+     "role": "other",
+     "dim": "N"
+    }
+   ],
+   "ask_tags": [
+    "总量"
+   ],
+   "relation": "总量 = 部分量 + 部分量",
+   "plan": [
+    {
+     "op": "div",
+     "args": 2
+    },
+    {
+     "op": "add",
+     "args": 2
+    },
+    {
+     "op": "div",
+     "args": 2
+    }
+   ],
+   "render": {
+    "kind": "answer",
+    "grade": "五下·分数加减法",
+    "answer": "一共是{result}{unit}。",
+    "unit": "米",
+    "no_unit": false
+   },
+   "guards": [
+    "all_digits_used",
+    "ask_match",
+    "dim_consistent",
+    "grade_allowed",
+    "pi_policy",
+    "role_binding",
+    "rate_not_amount",
+    "no_implicit_value"
+   ],
+   "legacy_pattern": "(?:用去|运来|吃了|看了|修了|买了|做了)\\D{0,6}(?P<n1>\\d+)\\s*/\\s*(?P<d1>\\d+)\\s*(?:米|千克|吨|元|升|公顷)\\D{0,10}又?\\D{0,8}(?P<n2>\\d+)\\s*/\\s*(?P<d2>\\d+)\\s*(?:米|千克|吨|元|升|公顷)\\D{0,30}(?:一共|共|总共)\\D{0,6}(?:多少|几)",
+   "dim_signature": [
+    "N"
+   ],
+   "evidence_template": {
+    "clause": "condition",
+    "slots": [
+     "d1",
+     "d2",
+     "n1",
+     "n2"
+    ],
+    "anchor": "model"
+   },
+   "variants": {
+    "cluster_size": 2,
+    "same_model_siblings": [
+     "g5_frac_add_same_denom"
+    ]
+   },
+   "gold_cases": [
+    {
+     "q": "修一条路，第一天修了1/3米，第二天又修了1/4米，两天一共修了多少米？",
+     "expect_result": "7/12"
+    },
+    {
+     "q": "妈妈买来一些苹果，第一天吃了1/2千克，第二天吃了1/5千克，两天一共吃了多少千克？",
+     "expect_result": "7/10"
+    }
+   ],
+   "hit_count": 3,
+   "legacy_rule_id": "g5_frac_add_diff_denom"
+  },
+  {
+   "id": "rel_g5_frac_mul_int",
+   "grade": "五下·分数乘法",
+   "requires": [
+    {
+     "slot": "d1",
+     "role": "other",
+     "dim": "N"
+    },
+    {
+     "slot": "n1",
+     "role": "other",
+     "dim": "N"
+    },
+    {
+     "slot": "t",
+     "role": "other",
+     "dim": "N"
+    }
+   ],
+   "ask_tags": [
+    "总量"
+   ],
+   "relation": "总量 = 每份量 × 份数",
+   "plan": [
+    {
+     "op": "div",
+     "args": 2
+    },
+    {
+     "op": "mul",
+     "args": 2
+    }
+   ],
+   "render": {
+    "kind": "answer",
+    "grade": "五下·分数乘法",
+    "answer": "一共是{result}{unit}。",
+    "unit": "米",
+    "no_unit": false
+   },
+   "guards": [
+    "all_digits_used",
+    "ask_match",
+    "dim_consistent",
+    "grade_allowed",
+    "pi_policy",
+    "role_binding",
+    "rate_not_amount",
+    "no_implicit_value"
+   ],
+   "legacy_pattern": "每\\D{0,3}(?:根|个|袋|条|块|瓶|台|张|本|只|棵|段)?\\D{0,4}(?P<n1>\\d+)\\s*/\\s*(?P<d1>\\d+)\\s*(?:米|千克|吨|元|升|公顷|千米)\\D{0,14}(?:的)?\\D{0,4}(?P<t>\\d+)\\s*(?:个|天|次|包|箱|袋|桶|块|瓶|张|根|条|段)\\D{0,26}(?:一共|共|总共)?\\D{0,6}(?:多少|几)",
+   "dim_signature": [
+    "N"
+   ],
+   "evidence_template": {
+    "clause": "condition",
+    "slots": [
+     "d1",
+     "n1",
+     "t"
+    ],
+    "anchor": "model"
+   },
+   "variants": {
+    "cluster_size": 2,
+    "same_model_siblings": [
+     "g5_frac_int_times_unit"
+    ]
+   },
+   "gold_cases": [
+    {
+     "q": "每根彩带长2/5米，做3根这样的彩带一共需要多少米？",
+     "expect_result": "6/5"
+    },
+    {
+     "q": "每个瓶子装1/4升饮料，6个这样的瓶子一共装多少升？",
+     "expect_result": "3/2"
+    }
+   ],
+   "hit_count": 3,
+   "legacy_rule_id": "g5_frac_mul_int"
+  },
+  {
+   "id": "rel_cube_volume",
+   "grade": "六上·长方体和正方体",
+   "requires": [
+    {
+     "slot": "a",
+     "role": "other",
+     "dim": "L3"
+    }
+   ],
+   "ask_tags": [
+    "体积"
+   ],
+   "relation": "正方体的体积 = 棱长 × 棱长 × 棱长",
+   "plan": [
+    {
+     "op": "mul",
+     "args": 2
+    },
+    {
+     "op": "mul",
+     "args": 2
+    },
+    {
+     "op": "pow",
+     "args": 2
+    }
+   ],
+   "render": {
+    "kind": "answer",
+    "grade": "六上·长方体和正方体",
+    "answer": "它的体积是{result}{unit}。",
+    "unit": "",
+    "no_unit": false
+   },
+   "guards": [
+    "all_digits_used",
+    "ask_match",
+    "dim_consistent",
+    "grade_allowed",
+    "pi_policy",
+    "role_binding",
+    "rate_not_amount",
+    "no_implicit_value"
+   ],
+   "legacy_pattern": "(?:正方体的?)?棱长\\D{0,6}(?P<a>\\d+(?:\\.\\d+)?)\\D{0,40}体积",
+   "dim_signature": [
+    "L3"
+   ],
+   "evidence_template": {
+    "clause": "condition",
+    "slots": [
+     "a"
+    ],
+    "anchor": "model"
+   },
+   "variants": {
+    "cluster_size": 1,
+    "same_model_siblings": []
+   },
+   "gold_cases": [
+    {
+     "q": "一个正方体的棱长是5厘米，它的体积是多少立方厘米？",
+     "expect_result": null
+    },
+    {
+     "q": "一、一个正方体的棱长是5厘米，它的表面积是多少平方厘米？ 二、一个正方体的棱长是5厘米，它的体积是多少立方厘米？",
+     "expect_result": null
+    },
+    {
+     "q": "第一问 一个正方体的棱长是5厘米，它的表面积是多少平方厘米？ 第二问 一个正方体的棱长是5厘米，它的体积是多少立方厘米？",
+     "expect_result": null
+    }
+   ],
+   "hit_count": 3,
+   "legacy_rule_id": "cube_volume"
+  },
+  {
+   "id": "rel_discount_reverse",
+   "grade": "六上·百分数",
+   "requires": [
+    {
+     "slot": "p",
+     "role": "other",
+     "dim": "C"
+    },
+    {
+     "slot": "z",
+     "role": "other",
+     "dim": "C"
+    }
+   ],
+   "ask_tags": [
+    "其他"
+   ],
+   "relation": "原价 = 现价 ÷ 折扣",
+   "plan": [
+    {
+     "op": "mul",
+     "args": 2
+    },
+    {
+     "op": "div",
+     "args": 2
+    }
+   ],
+   "render": {
+    "kind": "answer",
+    "grade": "六上·百分数",
+    "answer": "原价是{result}{unit}。",
+    "unit": "元",
+    "no_unit": false
+   },
+   "guards": [
+    "all_digits_used",
+    "ask_match",
+    "dim_consistent",
+    "grade_allowed",
+    "pi_policy",
+    "role_binding",
+    "rate_not_amount",
+    "no_implicit_value"
+   ],
+   "legacy_pattern": "打(?P<z>[\\d一二三四五六七八九]{1,3})\\s*折\\D{0,20}(?:售价|现价|卖|是)\\D{0,8}(?P<p>\\d+(?:\\.\\d+)?)\\D{0,30}(?:原价|原来)",
+   "dim_signature": [
+    "C"
+   ],
+   "evidence_template": {
+    "clause": "condition",
+    "slots": [
+     "p",
+     "z"
+    ],
+    "anchor": "model"
+   },
+   "variants": {
+    "cluster_size": 1,
+    "same_model_siblings": []
+   },
+   "gold_cases": [
+    {
+     "q": "一件衣服打八折后售价160元，这件衣服原价多少元？",
+     "expect_result": null
+    },
+    {
+     "q": "【1】一件商品原价250元，打七折出售，现价多少元？【2】一件衣服打八折后售价160元，原价多少元？",
+     "expect_result": null
+    },
+    {
+     "q": "一本书打七五折后售价45元，原价多少元？",
+     "expect_result": null
+    }
+   ],
+   "hit_count": 3,
+   "legacy_rule_id": "discount_reverse"
+  },
+  {
+   "id": "rel_div_per",
+   "grade": "",
+   "requires": [
+    {
+     "slot": "a",
+     "role": "other",
+     "dim": "N"
+    },
+    {
+     "slot": "b",
+     "role": "other",
+     "dim": "N"
+    }
+   ],
+   "ask_tags": [
+    "其他"
+   ],
+   "relation": "每份数 = 总数 ÷ 份数",
+   "plan": [
+    {
+     "op": "div",
+     "args": 2
+    }
+   ],
+   "render": {
+    "kind": "answer",
+    "grade": "",
+    "answer": "每份是{result}{unit}。",
+    "unit": "",
+    "no_unit": false
+   },
+   "guards": [
+    "all_digits_used",
+    "ask_match",
+    "dim_consistent",
+    "grade_allowed",
+    "pi_policy",
+    "role_binding",
+    "rate_not_amount",
+    "no_implicit_value"
+   ],
+   "legacy_pattern": "(?P<a>\\d+(?:\\.\\d+)?)\\D{0,14}(?:平均分成|平均分给|平均分)\\D{0,8}(?P<b>\\d+(?:\\.\\d+)?)",
+   "dim_signature": [
+    "N"
+   ],
+   "evidence_template": {
+    "clause": "condition",
+    "slots": [
+     "a",
+     "b"
+    ],
+    "anchor": "model"
+   },
+   "variants": {
+    "cluster_size": 1,
+    "same_model_siblings": []
+   },
+   "gold_cases": [
+    {
+     "q": "把一根12米长的绳子平均分成4段，每段长多少米？",
+     "expect_result": null
+    },
+    {
+     "q": "A. 每盒6个，4盒一共多少个？ B. 把一根12米长的绳子平均分成4段，每段长多少米？",
+     "expect_result": null
+    },
+    {
+     "q": "放学后，小明在家写作业。\n（1）每盒6个，4盒一共多少个？\n（2）把一根12米长的绳子平均分成4段，每段长多少米？",
+     "expect_result": null
+    }
+   ],
+   "hit_count": 3,
+   "legacy_rule_id": "div_per"
+  },
+  {
+   "id": "rel_ext_geom2_cuboid_capacity_L",
+   "grade": "六上·长方体和正方体",
+   "requires": [
+    {
+     "slot": "a",
+     "role": "other",
+     "dim": "L3"
+    },
+    {
+     "slot": "b",
+     "role": "other",
+     "dim": "L3"
+    },
+    {
+     "slot": "c",
+     "role": "other",
+     "dim": "L3"
+    }
+   ],
+   "ask_tags": [
+    "体积"
+   ],
+   "relation": "容积=长×宽×高；1立方分米=1升，1立方厘米=0.001升，1立方米=1000升",
+   "plan": [
+    {
+     "op": "mul",
+     "args": 2
+    },
+    {
+     "op": "mul",
+     "args": 2
+    },
+    {
+     "op": "div",
+     "args": 2
+    },
+    {
+     "op": "reduce",
+     "args": 1
+    }
+   ],
+   "render": {
+    "kind": "answer",
+    "grade": "六上·长方体和正方体",
+    "answer": "这个容器的容积是{result}升。",
+    "unit": "升",
+    "no_unit": false
+   },
+   "guards": [
+    "all_digits_used",
+    "ask_match",
+    "dim_consistent",
+    "grade_allowed",
+    "pi_policy",
+    "role_binding",
+    "rate_not_amount",
+    "no_implicit_value"
+   ],
+   "legacy_pattern": "(?:油箱|水箱|水池|水槽|容器|盒子|桶|鱼缸).{0,10}?从里面量.{0,14}?长(?:是|为|：|:)?(?P<a>\\d+(?:\\.\\d+)?)\\s*(?:厘米|分米|米).{0,12}?宽(?:是|为|：|:)?(?P<b>\\d+(?:\\.\\d+)?)\\s*(?:厘米|分米|米).{0,12}?高(?:是|为|：|:)?(?P<c>\\d+(?:\\.\\d+)?)\\s*(?:厘米|分米|米).{0,20}?容积.{0,10}?升",
+   "dim_signature": [
+    "L3"
+   ],
+   "evidence_template": {
+    "clause": "condition",
+    "slots": [
+     "a",
+     "b",
+     "c"
+    ],
+    "anchor": "model"
+   },
+   "variants": {
+    "cluster_size": 1,
+    "same_model_siblings": []
+   },
+   "gold_cases": [
+    {
+     "q": "一个长方体油箱，从里面量长5分米、宽4分米、高3分米，这个油箱的容积是多少升？",
+     "expect_result": "60"
+    },
+    {
+     "q": "一个长方体水槽从里面量长是40厘米，宽是25厘米，高是20厘米，它的容积是多少升？",
+     "expect_result": "20"
+    },
+    {
+     "q": "一个长方体油箱从里面量长是5分米、宽是4分米、高是3分米，容积是多少升？",
+     "expect_result": "60"
+    }
+   ],
+   "hit_count": 3,
+   "legacy_rule_id": "ext_geom2_cuboid_capacity_L"
+  },
+  {
+   "id": "rel_ext_word_plant_closed",
+   "grade": "四上·解决问题的策略",
+   "requires": [
+    {
+     "slot": "L",
+     "role": "other",
+     "dim": "N"
+    },
+    {
+     "slot": "d",
+     "role": "other",
+     "dim": "N"
+    }
+   ],
+   "ask_tags": [
+    "周长",
+    "总量"
+   ],
+   "relation": "封闭图形一圈：棵数 = 间隔数 = 周长 ÷ 间隔长（不加 1 也不减 1）",
+   "plan": [
+    {
+     "op": "div",
+     "args": 2
+    },
+    {
+     "op": "reduce",
+     "args": 1
+    }
+   ],
+   "render": {
+    "kind": "answer",
+    "grade": "四上·解决问题的策略",
+    "answer": "一共要{result}{unit}。",
+    "unit": "棵",
+    "no_unit": false
+   },
+   "guards": [
+    "all_digits_used",
+    "ask_match",
+    "dim_consistent",
+    "grade_allowed",
+    "pi_policy",
+    "role_binding",
+    "rate_not_amount",
+    "no_implicit_value"
+   ],
+   "legacy_pattern": "(?:圆形|正方形|长方形|环形|池塘|花坛|湖|水池|操场|围栏?)\\D{0,12}(?:一周|一圈|周长|周围|四周|沿边)\\D{0,30}(?:长|周长)?\\D{0,4}(?P<L>\\d+(?:\\.\\d+)?)\\s*米\\D{0,30}每隔\\D{0,4}(?P<d>\\d+(?:\\.\\d+)?)\\s*米\\D{0,30}(?:栽|种|植|插|放|装)(?:一?(?:棵|株|根|面|盏|个))?",
+   "dim_signature": [
+    "N"
+   ],
+   "evidence_template": {
+    "clause": "condition",
+    "slots": [
+     "L",
+     "d"
+    ],
+    "anchor": "model"
+   },
+   "variants": {
+    "cluster_size": 1,
+    "same_model_siblings": []
+   },
+   "gold_cases": [
+    {
+     "q": "一个圆形池塘周长 60 米，沿池塘一周每隔 3 米栽一棵柳树，一共要栽多少棵？",
+     "expect_result": "20"
+    },
+    {
+     "q": "正方形花坛一周长 48 米，沿着四周每隔 4 米摆一盆花，一共要摆多少盆？",
+     "expect_result": "12"
+    },
+    {
+     "q": "一个圆形花坛周长 100 米，每隔 5 米装一盏地灯，一共要装多少盏？",
+     "expect_result": "20"
+    }
+   ],
+   "hit_count": 3,
+   "legacy_rule_id": "ext_word_plant_closed"
+  },
+  {
+   "id": "rel_interest",
+   "grade": "六上·百分数",
+   "requires": [
+    {
+     "slot": "a",
+     "role": "other",
+     "dim": "C"
+    },
+    {
+     "slot": "n",
+     "role": "other",
+     "dim": "C"
+    },
+    {
+     "slot": "p",
+     "role": "other",
+     "dim": "C"
+    }
+   ],
+   "ask_tags": [
+    "利息"
+   ],
+   "relation": "利息 = 本金 × 年利率 × 存期",
+   "plan": [
+    {
+     "op": "mul",
+     "args": 2
+    },
+    {
+     "op": "div",
+     "args": 2
+    },
+    {
+     "op": "mul",
+     "args": 2
+    }
+   ],
+   "render": {
+    "kind": "answer",
+    "grade": "六上·百分数",
+    "answer": "利息是{result}{unit}。",
+    "unit": "",
+    "no_unit": false
+   },
+   "guards": [
+    "all_digits_used",
+    "ask_match",
+    "dim_consistent",
+    "grade_allowed",
+    "pi_policy",
+    "role_binding",
+    "rate_not_amount",
+    "no_implicit_value"
+   ],
+   "legacy_pattern": "(?:本金|存入|存了|把)\\D{0,8}(?P<a>\\d+(?:\\.\\d+)?)\\D{0,40}(?:年利率|利率)\\D{0,8}(?P<p>\\d+(?:\\.\\d+)?)%\\D{0,30}(?:存|存期|定期)\\D{0,8}(?P<n>\\d+)\\s*年",
+   "dim_signature": [
+    "C"
+   ],
+   "evidence_template": {
+    "clause": "condition",
+    "slots": [
+     "a",
+     "n",
+     "p"
+    ],
+    "anchor": "model"
+   },
+   "variants": {
+    "cluster_size": 1,
+    "same_model_siblings": []
+   },
+   "gold_cases": [
+    {
+     "q": "小明把2000元存入银行，年利率2.25%，存3年，到期可得利息多少元？",
+     "expect_result": null
+    },
+    {
+     "q": "小明把5000元存入银行，年利率2.75%，存3年，到期可得利息多少元？",
+     "expect_result": null
+    },
+    {
+     "q": "王叔叔把8000元存入银行，定期2年，年利率2.25%，到期可得利息多少元？",
+     "expect_result": null
+    }
+   ],
+   "hit_count": 3,
+   "legacy_rule_id": "interest"
+  },
+  {
+   "id": "rel_prop_disinfect",
+   "grade": "六上·比和比例（按比例分配）",
+   "requires": [
+    {
+     "slot": "T",
+     "role": "other",
+     "dim": "N"
+    },
+    {
+     "slot": "a",
+     "role": "other",
+     "dim": "N"
+    },
+    {
+     "slot": "b",
+     "role": "other",
+     "dim": "N"
+    }
+   ],
+   "ask_tags": [
+    "其他"
+   ],
+   "relation": "消毒水∶消毒液 = 1∶(1+10)；部分量 = 总量 × 部分份数 ÷ 总份数",
+   "plan": [
+    {
+     "op": "mul",
+     "args": 2
+    },
+    {
+     "op": "div",
+     "args": 2
+    },
+    {
+     "op": "add",
+     "args": 2
+    },
+    {
+     "op": "proportion",
+     "args": 2
+    }
+   ],
+   "render": {
+    "kind": "answer",
+    "grade": "六上·比和比例（按比例分配）",
+    "answer": "需要消毒水{result}{unit}。",
+    "unit": "",
+    "no_unit": false
+   },
+   "guards": [
+    "all_digits_used",
+    "ask_match",
+    "dim_consistent",
+    "grade_allowed",
+    "pi_policy",
+    "role_binding",
+    "rate_not_amount",
+    "no_implicit_value"
+   ],
+   "legacy_pattern": "比是\\s*(?P<a>\\d+(?:\\.\\d+)?)\\s*[:∶]\\s*(?P<b>\\d+(?:\\.\\d+)?)\\D{0,50}(?:配制|共|一共)\\D{0,8}(?P<T>\\d+(?:\\.\\d+)?)",
+   "dim_signature": [
+    "N"
+   ],
+   "evidence_template": {
+    "clause": "condition",
+    "slots": [
+     "T",
+     "a",
+     "b"
+    ],
+    "anchor": "model"
+   },
+   "variants": {
+    "cluster_size": 1,
+    "same_model_siblings": []
+   },
+   "gold_cases": [
+    {
+     "q": "学校配制消毒液，消毒水和水的比是1:10，要配制1100毫升，需要消毒水多少毫升？",
+     "expect_result": null
+    },
+    {
+     "q": "Q1: 某班男生和女生人数比是4:5，全班45人，男生有多少人？ Q2: 学校配制消毒液，消毒水和水的比是1:10，要配制1100毫升，需要消毒水多少毫升？",
+     "expect_result": null
+    },
+    {
+     "q": "学校配制消毒液，消毒水和水的比是1:10，要配制1100毫升，需要水多少毫升？",
+     "expect_result": null
+    }
+   ],
+   "hit_count": 3,
+   "legacy_rule_id": "prop_disinfect"
+  },
+  {
+   "id": "rel_ratio_share",
+   "grade": "六上·比的基本性质",
+   "requires": [
+    {
+     "slot": "m",
+     "role": "other",
+     "dim": "N"
+    },
+    {
+     "slot": "m2",
+     "role": "other",
+     "dim": "N"
+    },
+    {
+     "slot": "n",
+     "role": "other",
+     "dim": "N"
+    },
+    {
+     "slot": "n2",
+     "role": "other",
+     "dim": "N"
+    },
+    {
+     "slot": "t",
+     "role": "other",
+     "dim": "N"
+    },
+    {
+     "slot": "t2",
+     "role": "other",
+     "dim": "N"
+    }
+   ],
+   "ask_tags": [
+    "各量"
+   ],
+   "relation": "总份数 = 各项之比的和；各部分量 = 总量 × 该项份数 ÷ 总份数",
+   "plan": [
+    {
+     "op": "mul",
+     "args": 2
+    },
+    {
+     "op": "div",
+     "args": 2
+    },
+    {
+     "op": "add",
+     "args": 2
+    },
+    {
+     "op": "reduce",
+     "args": 1
+    }
+   ],
+   "render": {
+    "kind": "answer",
+    "grade": "六上·比的基本性质",
+    "answer": "两部分分别是{result}{unit}和{r2}{unit}。",
+    "unit": "",
+    "no_unit": false
+   },
+   "guards": [
+    "all_digits_used",
+    "ask_match",
+    "dim_consistent",
+    "grade_allowed",
+    "pi_policy",
+    "role_binding",
+    "rate_not_amount",
+    "no_implicit_value"
+   ],
+   "legacy_pattern": "(?:按|以)\\D{0,6}(?P<m>\\d+)\\s*[:：比]\\s*(?P<n>\\d+)\\D{0,16}(?:分配|分给|分成)\\D{0,12}(?P<t>\\d+(?:\\.\\d+)?)|(?P<t2>\\d+(?:\\.\\d+)?)\\D{0,12}按\\D{0,4}(?P<m2>\\d+)\\s*[:：]\\s*(?P<n2>\\d+)\\D{0,8}(?:分配|分)",
+   "dim_signature": [
+    "N"
+   ],
+   "evidence_template": {
+    "clause": "condition",
+    "slots": [
+     "m",
+     "m2",
+     "n",
+     "n2",
+     "t",
+     "t2"
+    ],
+    "anchor": "model"
+   },
+   "variants": {
+    "cluster_size": 1,
+    "same_model_siblings": []
+   },
+   "gold_cases": [
+    {
+     "q": "把60本书按2:3分配给两个班，两个班各分得多少本？",
+     "expect_result": null
+    },
+    {
+     "q": "把60本书按2:3分配给两个班，二班分得多少本？",
+     "expect_result": null
+    },
+    {
+     "q": "学校把270棵树按4:5分给五、六年级，六年级分得多少棵？",
+     "expect_result": null
+    }
+   ],
+   "hit_count": 3,
+   "legacy_rule_id": "ratio_share"
+  },
+  {
+   "id": "rel_ratio_share_total",
+   "grade": "六上·比和比例（按比例分配）",
+   "requires": [
+    {
+     "slot": "T",
+     "role": "other",
+     "dim": "N"
+    },
+    {
+     "slot": "a",
+     "role": "other",
+     "dim": "N"
+    },
+    {
+     "slot": "b",
+     "role": "other",
+     "dim": "N"
+    }
+   ],
+   "ask_tags": [
+    "其他"
+   ],
+   "relation": "某部分量 = 总量 × 该部分份数 ÷ 总份数",
+   "plan": [
+    {
+     "op": "mul",
+     "args": 2
+    },
+    {
+     "op": "div",
+     "args": 2
+    },
+    {
+     "op": "add",
+     "args": 2
+    }
+   ],
+   "render": {
+    "kind": "answer",
+    "grade": "六上·比和比例（按比例分配）",
+    "answer": "所求的部分是{result}{unit}。",
+    "unit": "",
+    "no_unit": false
+   },
+   "guards": [
+    "all_digits_used",
+    "ask_match",
+    "dim_consistent",
+    "grade_allowed",
+    "pi_policy",
+    "role_binding",
+    "rate_not_amount",
+    "no_implicit_value"
+   ],
+   "legacy_pattern": "比是\\s*(?P<a>\\d+(?:\\.\\d+)?)\\s*[:∶]\\s*(?P<b>\\d+(?:\\.\\d+)?)\\D{0,40}(?:全班|共|一共|总数)\\D{0,8}(?P<T>\\d+(?:\\.\\d+)?)",
+   "dim_signature": [
+    "N"
+   ],
+   "evidence_template": {
+    "clause": "condition",
+    "slots": [
+     "T",
+     "a",
+     "b"
+    ],
+    "anchor": "model"
+   },
+   "variants": {
+    "cluster_size": 1,
+    "same_model_siblings": []
+   },
+   "gold_cases": [
+    {
+     "q": "某班男生和女生人数比是4:5，全班45人，男生有多少人？",
+     "expect_result": null
+    },
+    {
+     "q": "Q1: 某班男生和女生人数比是4:5，全班45人，男生有多少人？ Q2: 学校配制消毒液，消毒水和水的比是1:10，要配制1100毫升，需要消毒水多少毫升？",
+     "expect_result": null
+    },
+    {
+     "q": "某班男生和女生人数比是4:5，全班45人，女生有多少人？",
+     "expect_result": null
+    }
+   ],
+   "hit_count": 3,
+   "legacy_rule_id": "ratio_share_total"
+  },
+  {
+   "id": "rel_semicircle_C",
+   "grade": "六上·圆",
+   "requires": [
+    {
+     "slot": "r",
+     "role": "other",
+     "dim": "L"
+    }
+   ],
+   "ask_tags": [
+    "周长"
+   ],
+   "relation": "半圆周长 = 圆周长的一半 + 直径 = πr + 2r",
+   "plan": [
+    {
+     "op": "mul",
+     "args": 2
+    },
+    {
+     "op": "add",
+     "args": 2
+    },
+    {
+     "op": "mul",
+     "args": 2
+    }
+   ],
+   "render": {
+    "kind": "answer",
+    "grade": "六上·圆",
+    "answer": "这个半圆的周长是{result}{unit}。",
+    "unit": "",
+    "no_unit": false
+   },
+   "guards": [
+    "all_digits_used",
+    "ask_match",
+    "dim_consistent",
+    "grade_allowed",
+    "pi_policy",
+    "role_binding",
+    "rate_not_amount",
+    "no_implicit_value"
+   ],
+   "legacy_pattern": "半圆\\D{0,20}(?:半径|r)\\D{0,6}(?P<r>\\d+(?:\\.\\d+)?)\\D{0,16}周长",
+   "dim_signature": [
+    "L"
+   ],
+   "evidence_template": {
+    "clause": "condition",
+    "slots": [
+     "r"
+    ],
+    "anchor": "model"
+   },
+   "variants": {
+    "cluster_size": 1,
+    "same_model_siblings": []
+   },
+   "gold_cases": [
+    {
+     "q": "一个半圆形花坛的半径是3米，它的周长是多少米？",
+     "expect_result": null
+    },
+    {
+     "q": "一个半圆形零件，半径2厘米，它的周长是多少厘米？",
+     "expect_result": null
+    },
+    {
+     "q": "一个半圆半径2厘米，求半圆的周长。",
+     "expect_result": null
+    }
+   ],
+   "hit_count": 3,
+   "legacy_rule_id": "semicircle_C"
+  },
+  {
+   "id": "rel_trapezoid_area",
+   "grade": "五上",
+   "requires": [
+    {
+     "slot": "a",
+     "role": "other",
+     "dim": "L2"
+    },
+    {
+     "slot": "b",
+     "role": "other",
+     "dim": "L2"
+    },
+    {
+     "slot": "h",
+     "role": "other",
+     "dim": "L2"
+    }
+   ],
+   "ask_tags": [
+    "面积"
+   ],
+   "relation": "梯形的面积 =（上底 + 下底）× 高 ÷ 2",
+   "plan": [
+    {
+     "op": "add",
+     "args": 2
+    },
+    {
+     "op": "mul",
+     "args": 2
+    },
+    {
+     "op": "div",
+     "args": 2
+    }
+   ],
+   "render": {
+    "kind": "answer",
+    "grade": "五上",
+    "answer": "它的面积是{result}{unit}。",
+    "unit": "",
+    "no_unit": false
+   },
+   "guards": [
+    "all_digits_used",
+    "ask_match",
+    "dim_consistent",
+    "grade_allowed",
+    "pi_policy",
+    "role_binding",
+    "rate_not_amount",
+    "no_implicit_value"
+   ],
+   "legacy_pattern": "上底\\D{0,6}(?P<a>\\d+(?:\\.\\d+)?)\\D{0,12}下底\\D{0,6}(?P<b>\\d+(?:\\.\\d+)?)\\D{0,12}高\\D{0,6}(?P<h>\\d+(?:\\.\\d+)?)\\D{0,12}面积",
+   "dim_signature": [
+    "L2"
+   ],
+   "evidence_template": {
+    "clause": "condition",
+    "slots": [
+     "a",
+     "b",
+     "h"
+    ],
+    "anchor": "model"
+   },
+   "variants": {
+    "cluster_size": 1,
+    "same_model_siblings": []
+   },
+   "gold_cases": [
+    {
+     "q": "一个梯形的上底是3厘米，下底是5厘米，高是4厘米，它的面积是多少平方厘米？",
+     "expect_result": null
+    },
+    {
+     "q": "一个梯形的上底是2厘米，下底是6厘米，高是5厘米，面积是多少平方厘米？",
+     "expect_result": null
+    },
+    {
+     "q": "一个梯形上底4厘米、下底6厘米、高5厘米，求梯形的面积。",
+     "expect_result": null
+    }
+   ],
+   "hit_count": 3,
+   "legacy_rule_id": "trapezoid_area"
+  },
+  {
+   "id": "rel_triangle_area",
+   "grade": "五上",
+   "requires": [
+    {
+     "slot": "a",
+     "role": "other",
+     "dim": "L2"
+    },
+    {
+     "slot": "a2",
+     "role": "other",
+     "dim": "L2"
+    },
+    {
+     "slot": "h",
+     "role": "other",
+     "dim": "L2"
+    },
+    {
+     "slot": "h2",
+     "role": "other",
+     "dim": "L2"
+    }
+   ],
+   "ask_tags": [
+    "面积"
+   ],
+   "relation": "三角形的面积 = 底 × 高 ÷ 2",
+   "plan": [
+    {
+     "op": "mul",
+     "args": 2
+    },
+    {
+     "op": "div",
+     "args": 2
+    }
+   ],
+   "render": {
+    "kind": "answer",
+    "grade": "五上",
+    "answer": "它的面积是{result}{unit}。",
+    "unit": "",
+    "no_unit": false
+   },
+   "guards": [
+    "all_digits_used",
+    "ask_match",
+    "dim_consistent",
+    "grade_allowed",
+    "pi_policy",
+    "role_binding",
+    "rate_not_amount",
+    "no_implicit_value"
+   ],
+   "legacy_pattern": "底\\D{0,6}(?P<a>\\d+(?:\\.\\d+)?)\\D{0,12}高\\D{0,6}(?P<h>\\d+(?:\\.\\d+)?)\\D{0,20}三角形\\D{0,8}面积|三角形\\D{0,12}底\\D{0,6}(?P<a2>\\d+(?:\\.\\d+)?)\\D{0,12}高\\D{0,6}(?P<h2>\\d+(?:\\.\\d+)?)\\D{0,12}面积",
+   "dim_signature": [
+    "L2"
+   ],
+   "evidence_template": {
+    "clause": "condition",
+    "slots": [
+     "a",
+     "a2",
+     "h",
+     "h2"
+    ],
+    "anchor": "model"
+   },
+   "variants": {
+    "cluster_size": 1,
+    "same_model_siblings": []
+   },
+   "gold_cases": [
+    {
+     "q": "一个三角形的底是8厘米，高是5厘米，它的面积是多少平方厘米？",
+     "expect_result": null
+    },
+    {
+     "q": "一个三角形的底是10厘米，高是6厘米，它的面积是多少平方厘米？",
+     "expect_result": null
+    },
+    {
+     "q": "星期天，学校组织同学们去公园植树，大家干得很开心。① 一个三角形的底是10厘米，高是6厘米，它的面积是多少平方厘米？ ② 一个平行四边形的底是8厘米，高是5厘米，它的面积是多少平方厘米？",
+     "expect_result": null
+    }
+   ],
+   "hit_count": 3,
+   "legacy_rule_id": "triangle_area"
+  },
+  {
+   "id": "rel_g11_trav_chase_speed_diff",
+   "grade": "四下·行程问题",
+   "requires": [
+    {
+     "slot": "tm",
+     "role": "other",
+     "dim": "N"
+    },
+    {
+     "slot": "v1",
+     "role": "other",
+     "dim": "N"
+    },
+    {
+     "slot": "v2",
+     "role": "other",
+     "dim": "N"
+    }
+   ],
+   "ask_tags": [
+    "速度"
+   ],
+   "relation": "相距 = 速度差 × 时间",
+   "plan": [
+    {
+     "op": "sub",
+     "args": 2
+    },
+    {
+     "op": "mul",
+     "args": 2
+    }
+   ],
+   "render": {
+    "kind": "answer",
+    "grade": "四下·行程问题",
+    "answer": "两人相距{result}米。",
+    "unit": "米",
+    "no_unit": false
+   },
+   "guards": [
+    "all_digits_used",
+    "ask_match",
+    "dim_consistent",
+    "grade_allowed",
+    "pi_policy",
+    "role_binding",
+    "rate_not_amount",
+    "no_implicit_value"
+   ],
+   "legacy_pattern": "同时同地同向\\D{0,20}每秒跑\\D{0,4}(?P<v1>\\d+(?:\\.\\d+)?)\\s*米\\D{0,30}每秒跑\\D{0,4}(?P<v2>\\d+(?:\\.\\d+)?)\\s*米\\D{0,30}(?P<tm>\\d+(?:\\.\\d+)?)\\s*秒后\\D{0,20}两人相距",
+   "dim_signature": [
+    "N"
+   ],
+   "evidence_template": {
+    "clause": "condition",
+    "slots": [
+     "tm",
+     "v1",
+     "v2"
+    ],
+    "anchor": "model"
+   },
+   "variants": {
+    "cluster_size": 2,
+    "same_model_siblings": [
+     "g11_trav_three_diff_dist"
+    ]
+   },
+   "gold_cases": [
+    {
+     "q": "两人同时同地同向出发，甲每秒跑4米，乙每秒跑6米，20秒后两人相距多少米？",
+     "expect_result": "40"
+    }
+   ],
+   "hit_count": 2,
+   "legacy_rule_id": "g11_trav_chase_speed_diff"
+  },
+  {
+   "id": "rel_g11_trav_speed_compare_time",
+   "grade": "五下·行程问题变式",
+   "requires": [
+    {
+     "slot": "dd",
+     "role": "other",
+     "dim": "N"
+    },
+    {
+     "slot": "sd",
+     "role": "other",
+     "dim": "N"
+    },
+    {
+     "slot": "tm1",
+     "role": "other",
+     "dim": "N"
+    }
+   ],
+   "ask_tags": [
+    "速度"
+   ],
+   "relation": "速度 = 路程 ÷ 时间",
+   "plan": [
+    {
+     "op": "div",
+     "args": 2
+    },
+    {
+     "op": "add",
+     "args": 2
+    }
+   ],
+   "render": {
+    "kind": "answer",
+    "grade": "五下·行程问题变式",
+    "answer": "乙每小时行{result}千米。",
+    "unit": "千米",
+    "no_unit": false
+   },
+   "guards": [
+    "all_digits_used",
+    "ask_match",
+    "dim_consistent",
+    "grade_allowed",
+    "pi_policy",
+    "role_binding",
+    "rate_not_amount",
+    "no_implicit_value"
+   ],
+   "legacy_pattern": "路程是\\D{0,4}(?P<sd>\\d+(?:\\.\\d+)?)\\s*千米\\D{0,30}甲用\\D{0,4}(?P<tm1>\\d+(?:\\.\\d+)?)\\s*小时\\D{0,20}乙比甲多用\\D{0,4}(?P<dd>\\d+(?:\\.\\d+)?)\\s*小时\\D{0,30}乙每小时行",
+   "dim_signature": [
+    "N"
+   ],
+   "evidence_template": {
+    "clause": "condition",
+    "slots": [
+     "dd",
+     "sd",
+     "tm1"
+    ],
+    "anchor": "model"
+   },
+   "variants": {
+    "cluster_size": 2,
+    "same_model_siblings": [
+     "g5_frac_div_int_speed"
+    ]
+   },
+   "gold_cases": [
+    {
+     "q": "一段路程是240千米，甲用4小时行完，乙比甲多用2小时，乙每小时行多少千米？",
+     "expect_result": "40"
+    }
+   ],
+   "hit_count": 2,
+   "legacy_rule_id": "g11_trav_speed_compare_time"
+  },
+  {
+   "id": "rel_g14_word_substitute_fruit",
+   "grade": "五上·解决问题的策略",
+   "requires": [
+    {
+     "slot": "a",
+     "role": "other",
+     "dim": "C"
+    },
+    {
+     "slot": "b",
+     "role": "other",
+     "dim": "C"
+    },
+    {
+     "slot": "c",
+     "role": "other",
+     "dim": "C"
+    },
+    {
+     "slot": "d",
+     "role": "other",
+     "dim": "C"
+    },
+    {
+     "slot": "t1",
+     "role": "other",
+     "dim": "C"
+    },
+    {
+     "slot": "t2",
+     "role": "other",
+     "dim": "C"
+    },
+    {
+     "slot": "xn",
+     "role": "other",
+     "dim": "C"
+    },
+    {
+     "slot": "xn2",
+     "role": "other",
+     "dim": "C"
+    },
+    {
+     "slot": "yn",
+     "role": "other",
+     "dim": "C"
+    },
+    {
+     "slot": "yn2",
+     "role": "other",
+     "dim": "C"
+    }
+   ],
+   "ask_tags": [
+    "单价"
+   ],
+   "relation": "代换消元",
+   "plan": [
+    {
+     "op": "sub",
+     "args": 2
+    },
+    {
+     "op": "div",
+     "args": 2
+    },
+    {
+     "op": "sub",
+     "args": 2
+    }
+   ],
+   "render": {
+    "kind": "answer",
+    "grade": "五上·解决问题的策略",
+    "answer": "苹果的单价是每单位{result}元。",
+    "unit": "元",
+    "no_unit": false
+   },
+   "guards": [
+    "all_digits_used",
+    "ask_match",
+    "dim_consistent",
+    "grade_allowed",
+    "pi_policy",
+    "role_binding",
+    "rate_not_amount",
+    "no_implicit_value"
+   ],
+   "legacy_pattern": "(?P<a>\\d+(?:\\.\\d+)?)\\s*(?:千克|个)[^。？！]{0,4}?(?P<xn>苹果|梨|橘子|橙子|香蕉)[^。？！]{0,6}?和[^。？！]{0,4}?(?P<b>\\d+(?:\\.\\d+)?)\\s*(?:千克|个)?[^。？！]{0,4}?(?P<yn>苹果|梨|橘子|橙子|香蕉)[^。？！]{0,6}?共(?P<t1>\\d+(?:\\.\\d+)?)\\s*元[^。？！]{0,16}?(?P<c>\\d+(?:\\.\\d+)?)\\s*(?:千克|个)?[^。？！]{0,4}?(?P<xn2>苹果|梨|橘子|橙子|香蕉)[^。？！]{0,6}?和[^。？！]{0,4}?(?P<d>\\d+(?:\\.\\d+)?)\\s*(?:千克|个)?[^。？！]{0,4}?(?P<yn2>苹果|梨|橘子|橙子|香蕉)[^。？！]{0,6}?共(?P<t2>\\d+(?:\\.\\d+)?)\\s*元",
+   "dim_signature": [
+    "C"
+   ],
+   "evidence_template": {
+    "clause": "condition",
+    "slots": [
+     "a",
+     "b",
+     "c",
+     "d",
+     "t1",
+     "t2",
+     "xn",
+     "xn2",
+     "yn",
+     "yn2"
+    ],
+    "anchor": "model"
+   },
+   "variants": {
+    "cluster_size": 2,
+    "same_model_siblings": [
+     "g14_word_substitute_box"
+    ]
+   },
+   "gold_cases": [
+    {
+     "q": "3千克苹果和2千克梨共24元，5千克苹果和2千克梨共36元，苹果单价多少元？",
+     "expect_result": "6"
+    }
+   ],
+   "hit_count": 2,
+   "legacy_rule_id": "g14_word_substitute_fruit"
+  },
+  {
+   "id": "rel_g16_unit_cap_l_ml",
+   "grade": "四下·升和毫升",
+   "requires": [
+    {
+     "slot": "x",
+     "role": "other",
+     "dim": "N"
+    }
+   ],
+   "ask_tags": [
+    "其他"
+   ],
+   "relation": "1升=1000毫升",
+   "plan": [
+    {
+     "op": "mul",
+     "args": 2
+    }
+   ],
+   "render": {
+    "kind": "answer",
+    "grade": "四下·升和毫升",
+    "answer": "{result}毫升。",
+    "unit": "毫升",
+    "no_unit": false
+   },
+   "guards": [
+    "all_digits_used",
+    "ask_match",
+    "dim_consistent",
+    "grade_allowed",
+    "pi_policy",
+    "role_binding",
+    "rate_not_amount",
+    "no_implicit_value"
+   ],
+   "legacy_pattern": "(?P<x>\\d+(?:\\.\\d+)?)升\\D{0,10}合\\D{0,4}多少毫升",
+   "dim_signature": [
+    "N"
+   ],
+   "evidence_template": {
+    "clause": "condition",
+    "slots": [
+     "x"
+    ],
+    "anchor": "model"
+   },
+   "variants": {
+    "cluster_size": 2,
+    "same_model_siblings": [
+     "g9_solid_unit_volume_l_to_ml"
+    ]
+   },
+   "gold_cases": [
+    {
+     "q": "一瓶饮料有2升，合多少毫升？",
+     "expect_result": "2000"
+    }
+   ],
+   "hit_count": 2,
+   "legacy_rule_id": "g16_unit_cap_l_ml"
+  },
+  {
+   "id": "rel_g16_unit_len_m_km",
+   "grade": "三下·测量",
+   "requires": [
+    {
+     "slot": "x",
+     "role": "other",
+     "dim": "N"
+    }
+   ],
+   "ask_tags": [
+    "其他"
+   ],
+   "relation": "1千米=1000米",
+   "plan": [
+    {
+     "op": "div",
+     "args": 2
+    }
+   ],
+   "render": {
+    "kind": "answer",
+    "grade": "三下·测量",
+    "answer": "{result}千米。",
+    "unit": "千米",
+    "no_unit": false
+   },
+   "guards": [
+    "all_digits_used",
+    "ask_match",
+    "dim_consistent",
+    "grade_allowed",
+    "pi_policy",
+    "role_binding",
+    "rate_not_amount",
+    "no_implicit_value"
+   ],
+   "legacy_pattern": "(?P<x>\\d+(?:\\.\\d+)?)米\\D{0,10}合\\D{0,4}多少千米",
+   "dim_signature": [
+    "N"
+   ],
+   "evidence_template": {
+    "clause": "condition",
+    "slots": [
+     "x"
+    ],
+    "anchor": "model"
+   },
+   "variants": {
+    "cluster_size": 2,
+    "same_model_siblings": [
+     "g16_unit_len_km_m"
+    ]
+   },
+   "gold_cases": [
+    {
+     "q": "学校跑道一圈长2500米，合多少千米？",
+     "expect_result": "2.5"
+    }
+   ],
+   "hit_count": 2,
+   "legacy_rule_id": "g16_unit_len_m_km"
+  },
+  {
+   "id": "rel_g16_unit_time_hms",
+   "grade": "三上·时、分、秒",
+   "requires": [
+    {
+     "slot": "h",
+     "role": "other",
+     "dim": "N"
+    },
+    {
+     "slot": "m",
+     "role": "other",
+     "dim": "N"
+    },
+    {
+     "slot": "s",
+     "role": "other",
+     "dim": "N"
+    }
+   ],
+   "ask_tags": [
+    "其他"
+   ],
+   "relation": "1时=60分，1分=60秒",
+   "plan": [
+    {
+     "op": "mul",
+     "args": 2
+    },
+    {
+     "op": "add",
+     "args": 2
+    },
+    {
+     "op": "mul",
+     "args": 2
+    },
+    {
+     "op": "add",
+     "args": 2
+    }
+   ],
+   "render": {
+    "kind": "answer",
+    "grade": "三上·时、分、秒",
+    "answer": "{result}秒。",
+    "unit": "秒",
+    "no_unit": false
+   },
+   "guards": [
+    "all_digits_used",
+    "ask_match",
+    "dim_consistent",
+    "grade_allowed",
+    "pi_policy",
+    "role_binding",
+    "rate_not_amount",
+    "no_implicit_value"
+   ],
+   "legacy_pattern": "(?P<h>\\d+(?:\\.\\d+)?)时(?P<m>\\d+(?:\\.\\d+)?)分(?P<s>\\d+(?:\\.\\d+)?)秒\\D{0,10}合\\D{0,4}多少秒",
+   "dim_signature": [
+    "N"
+   ],
+   "evidence_template": {
+    "clause": "condition",
+    "slots": [
+     "h",
+     "m",
+     "s"
+    ],
+    "anchor": "model"
+   },
+   "variants": {
+    "cluster_size": 2,
+    "same_model_siblings": [
+     "g16_unit_time_min_h"
+    ]
+   },
+   "gold_cases": [
+    {
+     "q": "一场电影放映1时30分20秒，合多少秒？",
+     "expect_result": "5420"
+    }
+   ],
+   "hit_count": 2,
+   "legacy_rule_id": "g16_unit_time_hms"
+  },
+  {
+   "id": "rel_g16_unit_vol_m3_dm3",
+   "grade": "五下·长方体和正方体",
+   "requires": [
+    {
+     "slot": "x",
+     "role": "other",
+     "dim": "L3"
+    }
+   ],
+   "ask_tags": [
+    "其他"
+   ],
+   "relation": "1立方米=1000立方分米",
+   "plan": [
+    {
+     "op": "mul",
+     "args": 2
+    }
+   ],
+   "render": {
+    "kind": "answer",
+    "grade": "五下·长方体和正方体",
+    "answer": "{result}立方分米。",
+    "unit": "立方分米",
+    "no_unit": false
+   },
+   "guards": [
+    "all_digits_used",
+    "ask_match",
+    "dim_consistent",
+    "grade_allowed",
+    "pi_policy",
+    "role_binding",
+    "rate_not_amount",
+    "no_implicit_value"
+   ],
+   "legacy_pattern": "(?P<x>\\d+(?:\\.\\d+)?)立方米\\D{0,10}合\\D{0,4}多少立方分米",
+   "dim_signature": [
+    "L3"
+   ],
+   "evidence_template": {
+    "clause": "condition",
+    "slots": [
+     "x"
+    ],
+    "anchor": "model"
+   },
+   "variants": {
+    "cluster_size": 2,
+    "same_model_siblings": [
+     "g9_solid_unit_volume_m3_to_dm3"
+    ]
+   },
+   "gold_cases": [
+    {
+     "q": "一堆沙的体积是3立方米，合多少立方分米？",
+     "expect_result": "3000"
+    }
+   ],
+   "hit_count": 2,
+   "legacy_rule_id": "g16_unit_vol_m3_dm3"
+  },
+  {
+   "id": "rel_change_back",
+   "grade": "三上·混合运算与数量关系（一）",
+   "requires": [
+    {
+     "slot": "a",
+     "role": "other",
+     "dim": "C"
+    },
+    {
+     "slot": "b",
+     "role": "other",
+     "dim": "C"
+    },
+    {
+     "slot": "pay",
+     "role": "other",
+     "dim": "C"
+    }
+   ],
+   "ask_tags": [
+    "单价"
+   ],
+   "relation": "找回的钱 = 付出的钱 − 单价 × 数量",
+   "plan": [
+    {
+     "op": "sub",
+     "args": 2
+    },
+    {
+     "op": "mul",
+     "args": 2
+    }
+   ],
+   "render": {
+    "kind": "answer",
+    "grade": "三上·混合运算与数量关系（一）",
+    "answer": "应找回{result}{unit}。",
+    "unit": "元",
+    "no_unit": false
+   },
+   "guards": [
+    "all_digits_used",
+    "ask_match",
+    "dim_consistent",
+    "grade_allowed",
+    "pi_policy",
+    "role_binding",
+    "rate_not_amount",
+    "no_implicit_value"
+   ],
+   "legacy_pattern": "(?P<a>\\d+(?:\\.\\d+)?)\\s*元\\D{0,12}(?:买|买了)\\D{0,6}(?P<b>\\d+(?:\\.\\d+)?)\\D{0,50}(?:付了|付给|拿出)\\D{0,8}(?P<pay>\\d+(?:\\.\\d+)?)\\D{0,40}(?:应找回|找回|还剩)",
+   "dim_signature": [
+    "C"
+   ],
+   "evidence_template": {
+    "clause": "condition",
+    "slots": [
+     "a",
+     "b",
+     "pay"
+    ],
+    "anchor": "model"
+   },
+   "variants": {
+    "cluster_size": 1,
+    "same_model_siblings": []
+   },
+   "gold_cases": [
+    {
+     "q": "一支铅笔3元，买5支，付了20元，应找回多少元？",
+     "expect_result": null
+    },
+    {
+     "q": "1. 一支铅笔3元，买5支，付了20元，应找回多少元？ 2. 一本书80页，已经看了32页，剩下的要4天看完，平均每天看多少页？",
+     "expect_result": null
+    }
+   ],
+   "hit_count": 2,
+   "legacy_rule_id": "change_back"
+  },
+  {
+   "id": "rel_chicken_rabbit_foot_diff",
+   "grade": "六上·解决问题的策略",
+   "requires": [
+    {
+     "slot": "f",
+     "role": "other",
+     "dim": "N"
+    },
+    {
+     "slot": "h",
+     "role": "other",
+     "dim": "N"
+    }
+   ],
+   "ask_tags": [
+    "其他"
+   ],
+   "relation": "鸡数 =（4 × 总只数 + 鸡脚比兔脚多的只数）÷（4 + 2）；兔数 = 总只数 − 鸡数",
+   "plan": [
+    {
+     "op": "mul",
+     "args": 2
+    },
+    {
+     "op": "add",
+     "args": 2
+    },
+    {
+     "op": "div",
+     "args": 2
+    },
+    {
+     "op": "reduce",
+     "args": 1
+    }
+   ],
+   "render": {
+    "kind": "answer",
+    "grade": "六上·解决问题的策略",
+    "answer": "鸡有{result}只，兔有{r2}只。",
+    "unit": "",
+    "no_unit": false
+   },
+   "guards": [
+    "all_digits_used",
+    "ask_match",
+    "dim_consistent",
+    "grade_allowed",
+    "pi_policy",
+    "role_binding",
+    "rate_not_amount",
+    "no_implicit_value"
+   ],
+   "legacy_pattern": "鸡兔\\D{0,20}(?:共|共有)\\D{0,8}(?P<h>\\d+(?:\\.\\d+)?)\\D{0,40}(?:鸡的脚比兔的脚多|鸡脚比兔脚多|脚比兔多)\\D{0,8}(?P<f>\\d+(?:\\.\\d+)?)",
+   "dim_signature": [
+    "N"
+   ],
+   "evidence_template": {
+    "clause": "condition",
+    "slots": [
+     "f",
+     "h"
+    ],
+    "anchor": "model"
+   },
+   "variants": {
+    "cluster_size": 1,
+    "same_model_siblings": []
+   },
+   "gold_cases": [
+    {
+     "q": "鸡兔同笼，鸡兔共有100只，鸡的脚比兔的脚多80只，鸡有多少只？",
+     "expect_result": null
+    },
+    {
+     "q": "鸡兔同笼共30只，鸡的脚比兔的脚多12只，鸡和兔各多少只？",
+     "expect_result": null
+    }
+   ],
+   "hit_count": 2,
+   "legacy_rule_id": "chicken_rabbit_foot_diff"
+  },
+  {
+   "id": "rel_compare_more",
+   "grade": "三上·混合运算与数量关系（一）",
+   "requires": [
+    {
+     "slot": "a",
+     "role": "other",
+     "dim": "N"
+    },
+    {
+     "slot": "b",
+     "role": "other",
+     "dim": "N"
+    }
+   ],
+   "ask_tags": [
+    "相差"
+   ],
+   "relation": "较大数 = 较小数 + 相差数",
+   "plan": [
+    {
+     "op": "add",
+     "args": 2
+    }
+   ],
+   "render": {
+    "kind": "answer",
+    "grade": "三上·混合运算与数量关系（一）",
+    "answer": "较大的数是{result}{unit}。",
+    "unit": "",
+    "no_unit": false
+   },
+   "guards": [
+    "all_digits_used",
+    "ask_match",
+    "dim_consistent",
+    "grade_allowed",
+    "pi_policy",
+    "role_binding",
+    "rate_not_amount",
+    "no_implicit_value"
+   ],
+   "legacy_pattern": "(?P<a>\\d+(?:\\.\\d+)?)\\D{0,14}，\\D{1,12}比\\D{1,12}多\\D{0,6}(?P<b>\\d+(?:\\.\\d+)?)",
+   "dim_signature": [
+    "N"
+   ],
+   "evidence_template": {
+    "clause": "condition",
+    "slots": [
+     "a",
+     "b"
+    ],
+    "anchor": "model"
+   },
+   "variants": {
+    "cluster_size": 1,
+    "same_model_siblings": []
+   },
+   "gold_cases": [
+    {
+     "q": "果园里有梨树120棵，桃树比梨树多30棵，桃树有多少棵？",
+     "expect_result": null
+    },
+    {
+     "q": "小明有15张邮票，小华比小明多5张，小华有多少张？",
+     "expect_result": null
+    }
+   ],
+   "hit_count": 2,
+   "legacy_rule_id": "compare_more"
+  },
+  {
+   "id": "rel_cone_V",
+   "grade": "六上·圆",
+   "requires": [
+    {
+     "slot": "h",
+     "role": "other",
+     "dim": "L3"
+    },
+    {
+     "slot": "r",
+     "role": "other",
+     "dim": "L3"
+    }
+   ],
+   "ask_tags": [
+    "面积",
+    "体积"
+   ],
+   "relation": "圆锥的体积 = 底面积 × 高 ÷ 3 = πr²h ÷ 3",
+   "plan": [
+    {
+     "op": "mul",
+     "args": 2
+    },
+    {
+     "op": "mul",
+     "args": 2
+    },
+    {
+     "op": "mul",
+     "args": 2
+    },
+    {
+     "op": "mul",
+     "args": 2
+    },
+    {
+     "op": "div",
+     "args": 2
+    },
+    {
+     "op": "pow",
+     "args": 2
+    }
+   ],
+   "render": {
+    "kind": "answer",
+    "grade": "六上·圆",
+    "answer": "这个圆锥的体积是{result}{unit}。",
+    "unit": "",
+    "no_unit": false
+   },
+   "guards": [
+    "all_digits_used",
+    "ask_match",
+    "dim_consistent",
+    "grade_allowed",
+    "pi_policy",
+    "role_binding",
+    "rate_not_amount",
+    "no_implicit_value"
+   ],
+   "legacy_pattern": "圆锥\\D{0,30}(?:半径|r)\\D{0,6}(?P<r>\\d+(?:\\.\\d+)?)\\D{0,20}(?:高|h)\\D{0,6}(?P<h>\\d+(?:\\.\\d+)?)\\D{0,20}体积",
+   "dim_signature": [
+    "L3"
+   ],
+   "evidence_template": {
+    "clause": "condition",
+    "slots": [
+     "h",
+     "r"
+    ],
+    "anchor": "model"
+   },
+   "variants": {
+    "cluster_size": 1,
+    "same_model_siblings": []
+   },
+   "gold_cases": [
+    {
+     "q": "一个圆锥的底面半径是4厘米，高是21厘米，它的体积是多少立方厘米？",
+     "expect_result": null
+    },
+    {
+     "q": "π取3.14，一个圆锥底面半径3厘米、高4厘米，求圆锥的体积。",
+     "expect_result": null
+    }
+   ],
+   "hit_count": 2,
+   "legacy_rule_id": "cone_V"
+  },
+  {
+   "id": "rel_cone_base_S_from_C",
+   "grade": "六上·圆",
+   "requires": [
+    {
+     "slot": "C",
+     "role": "other",
+     "dim": "L2"
+    },
+    {
+     "slot": "h",
+     "role": "other",
+     "dim": "L2"
+    }
+   ],
+   "ask_tags": [
+    "周长",
+    "面积"
+   ],
+   "relation": "圆锥的占地面积 = 底面积 = π × (底面周长 ÷ π ÷ 2)²",
+   "plan": [
+    {
+     "op": "mul",
+     "args": 2
+    },
+    {
+     "op": "div",
+     "args": 2
+    },
+    {
+     "op": "div",
+     "args": 2
+    },
+    {
+     "op": "mul",
+     "args": 2
+    },
+    {
+     "op": "mul",
+     "args": 2
+    },
+    {
+     "op": "pow",
+     "args": 2
+    }
+   ],
+   "render": {
+    "kind": "answer",
+    "grade": "六上·圆",
+    "answer": "占地面积是{result}{unit}。",
+    "unit": "",
+    "no_unit": false
+   },
+   "guards": [
+    "all_digits_used",
+    "ask_match",
+    "dim_consistent",
+    "grade_allowed",
+    "pi_policy",
+    "role_binding",
+    "rate_not_amount",
+    "no_implicit_value"
+   ],
+   "legacy_pattern": "底面周长\\D{0,8}(?P<C>\\d+(?:\\.\\d+)?)\\D{0,20}(?:高|h)\\D{0,6}(?P<h>\\d+(?:\\.\\d+)?).{0,80}(?:占地面积|占地多少|底面积|占地)",
+   "dim_signature": [
+    "L2"
+   ],
+   "evidence_template": {
+    "clause": "condition",
+    "slots": [
+     "C",
+     "h"
+    ],
+    "anchor": "model"
+   },
+   "variants": {
+    "cluster_size": 1,
+    "same_model_siblings": []
+   },
+   "gold_cases": [
+    {
+     "q": "秋天到了，小明家收割了一堆稻谷，堆成了一个近似圆锥形。爸爸用卷尺量了量，这堆稻谷的底面周长是 12.56 米，高是 1.5 米。（1）这堆稻谷的占地面积是多少平方米？（2）如果要在稻谷堆的表面盖上一层防雨布（底面不盖），至少需要多少平方米的防雨布？（得数保留整数）（3）如果每立方米稻谷重 600 千克，这堆稻谷大约重多少千克？",
+     "expect_result": null
+    },
+    {
+     "q": "一种圆锥形沙堆，底面周长12.56米，高1.5米（π取3.14）。（1）沙堆的占地面积是多少平方米？（2）沙堆的体积是多少立方米？（3）每立方米沙重1.4吨，这堆沙重多少吨？",
+     "expect_result": null
+    }
+   ],
+   "hit_count": 2,
+   "legacy_rule_id": "cone_base_S_from_C"
+  }
+ ],
+ "spec_set_sha256": "7a1d36833b0b788a"
+}

@@ -156,10 +156,14 @@ def _fmt(expr) -> str:
         if "π" in rest_s:
             if coeff == 1:
                 return rest_s
+            if coeff == -1:          # 不写「−1π」，小学只写「−π」
+                return "-" + rest_s
             c = sp.sympify(coeff)
             if c.is_Rational and not c.is_Integer:
-                pre = "" if int(c.p) == 1 else str(int(c.p))
-                return f"{pre}π/{int(c.q)}"
+                sign = "-" if c < 0 else ""
+                p, q = abs(int(c.p)), int(c.q)
+                pre = "" if p == 1 else str(p)
+                return f"{sign}{pre}π/{q}" if pre else f"{sign}π/{q}"
             return f"{_fmt(c)}{rest_s}"
         if not rest_s:
             return num_str(coeff)
@@ -627,6 +631,63 @@ def build_rules() -> list[Rule]:
           pattern=rf"长\D{{0,4}}(?P<L>{NUM})\s*米\D{{0,20}}在两边\D{{0,20}}每隔\D{{0,4}}(?P<d>{NUM})\s*米\D{{0,30}}(?:两端都栽|两端都种)",
           expr="({L}/{d}+1)*2", answer="一共要栽{result}{unit}。", unit="棵",
           steps="一边的间隔数:{L}÷{d};一边的棵数:{L}÷{d}+1;两边的棵数:({L}÷{d}+1)×2"),
+    ]
+
+    # ============ Sketch 0.1：图形描述 → 数量关系（看图题的文字接口）============
+    # 由 Sketch 解析器生成规范化题干后命中；每条按「数量关系」定义，不按某道题措辞。
+    def Z(**kw):
+        kw.setdefault("priority", 140)
+        return R(**kw)
+    U = r"(?:厘米|米|分米|毫米)"
+    rules += [
+        Z(id="sketch_shade_square_circle", name="正方形内最大圆求阴影面积", grade="六上·圆",
+          model="阴影面积 = 正方形面积 − 最大圆面积 = 边长² − π×(边长÷2)²",
+          pattern=rf"正方形边长(?P<a>{NUM})\s*{U}\D{{0,24}}里面有一个最大的圆\D{{0,40}}正方形与圆之间阴影部分的面积",
+          expr="{a}**2-pi*({a}/2)**2", pi_related=True, unit_kind="area",
+          answer="阴影部分的面积是{result}{unit}。",
+          steps="正方形面积:{a}×{a};圆的半径:{a}÷2;圆的面积:π×({a}÷2)²;阴影面积:{a}×{a}−π×({a}÷2)²"),
+        Z(id="sketch_shade_rect_circle", name="长方形内最大圆求阴影面积", grade="六上·圆",
+          model="阴影面积 = 长方形面积 − 最大圆面积 = 长×宽 − π×(短边÷2)²",
+          pattern=rf"长方形长(?P<w>{NUM})\s*{U}、宽(?P<h>{NUM})\s*{U}\D{{0,24}}里面有一个最大的圆\D{{0,40}}长方形与圆之间阴影部分的面积",
+          expr="{w}*{h}-pi*({h}/2)**2", pi_related=True, unit_kind="area",
+          answer="阴影部分的面积是{result}{unit}。",
+          steps="长方形面积:{w}×{h};圆的直径取短边:{h};圆的面积:π×({h}÷2)²;阴影面积:{w}×{h}−π×({h}÷2)²"),
+        Z(id="sketch_shade_circle_square", name="圆内最大正方形求阴影面积", grade="六上·圆",
+          model="阴影面积 = 圆面积 − 圆内最大正方形面积 = πr² − 2r²（正方形对角线 = 2r）",
+          pattern=rf"圆半径(?P<r>{NUM})\s*{U}\D{{0,24}}里面有一个最大的正方形\D{{0,40}}圆与正方形之间阴影部分的面积",
+          expr="pi*{r}**2-2*{r}**2", pi_related=True, unit_kind="area",
+          answer="阴影部分的面积是{result}{unit}。",
+          steps="圆的面积:π×{r}²;正方形面积(对角线为2r):2×{r}²;阴影面积:π×{r}²−2×{r}²"),
+        Z(id="sketch_sector_area", name="扇形面积（圆心角给定）", grade="六上·圆",
+          model="扇形面积 = πr² × 圆心角 ÷ 360",
+          pattern=rf"扇形半径(?P<r>{NUM})\s*{U}、圆心角(?P<ang>{NUM})\s*度\D{{0,30}}求扇形的面积",
+          expr="pi*{r}**2*{ang}/360", pi_related=True, unit_kind="area",
+          answer="扇形的面积是{result}{unit}。",
+          steps="整圆面积:π×{r}²;圆心角占比:{ang}÷360;扇形面积:π×{r}²×{ang}÷360"),
+        Z(id="sketch_cylinder_nogap", name="无盖圆柱表面积（一个底面 + 侧面）", grade="六下·圆柱和圆锥",
+          model="无盖圆柱表面积 = πr² + 2πrh",
+          pattern=rf"无盖\D{{0,8}}圆柱底面半径(?P<r>{NUM})\s*{U}、高(?P<h>{NUM})\s*{U}\D{{0,30}}求圆柱的表面积",
+          expr="pi*{r}**2+2*pi*{r}*{h}", pi_related=True, unit_kind="area",
+          answer="至少需要{result}{unit}的材料。",
+          steps="一个底面:π×{r}²;侧面:2×π×{r}×{h};无盖表面积:π×{r}²+2×π×{r}×{h}"),
+        Z(id="sketch_net_side_length", name="圆柱侧面展开长方形的长", grade="六下·圆柱和圆锥",
+          model="圆柱侧面展开成长方形，长 = 底面周长 = 2πr",
+          pattern=rf"侧面展开\D{{0,10}}圆柱底面半径(?P<r>{NUM})\s*{U}\D{{0,30}}求侧面展开长方形的长",
+          expr="2*pi*{r}", pi_related=True,
+          answer="侧面展开长方形的长是{result}{unit}。",
+          steps="底面周长(即展开长):2×π×{r}"),
+        Z(id="sketch_bar_times_sum", name="线段图：已知一份数与倍数求总数", grade="三上·解决问题的策略",
+          model="总数 = 一份数 × (1 + 倍数)",
+          pattern=rf"小红(?P<a>{NUM})\s*张\D{{0,16}}小明是小红的(?P<k>{NUM})\s*倍\D{{0,20}}两人一共多少张",
+          expr="{a}*(1+{k})",
+          answer="两人一共{result}张。",
+          steps="小明的张数:{a}×{k};两人一共:{a}+{a}×{k}"),
+        Z(id="sketch_chart_sum", name="条形统计图：求各项合计", grade="四上·统计表和条形统计图",
+          model="合计 = 各项数量之和",
+          pattern=rf"条形统计图：周一(?P<a>{NUM})\s*本、周二(?P<b>{NUM})\s*本、周三(?P<c>{NUM})\s*本\D{{0,20}}一共多少本",
+          expr="{a}+{b}+{c}",
+          answer="一共{result}本。",
+          steps="三天合计:{a}+{b}+{c}"),
     ]
 
     # ============ 第八轮：通用题型（真实教材表述，按数量关系归类）============
@@ -1454,6 +1515,9 @@ ASK_TAG = {
     "interest": "interest", "percent_rate_before": "unit_one",
     "cone_base_S_from_C": "circle_area", "cone_side_S_from_C_h": "side_area",
     "cone_weight_from_C": "weight",
+    "sketch_cylinder_nogap": "surface_area",
+    "sketch_bar_times_sum": "total",
+    "sketch_chart_sum": "total",
 }
 
 # 问句所求类型：按优先级从后往前判定，取题干最后一段问话
@@ -1841,8 +1905,8 @@ def stepwise(expr) -> list[str]:
             break
         # 由「÷整数」化简出的倒数系数会显示成「×0.1 / ×0.5」，
         # 苏教版递等式不这样写；跳过该中间行，继续算到下一步
-        if ("×" in s and re.search(r"×\d*\.\d", s)
-                and "÷" in chain[-1] and "×" not in chain[-1]):
+        if (re.search(r"×\d*\.\d", s)
+                and not re.search(r"×\d*\.\d", chain[-1])):
             continue
         chain.append(s)
     return chain

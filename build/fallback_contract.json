@@ -1,0 +1,56 @@
+{
+  "schema": "mathematician.fallback_contract/0.1",
+  "version": "0.1",
+  "name": "GuessedRelationProvider（受约束假设式兜底）",
+  "status": "M1 立契约，默认关闭；M2 规划器成型后启用裁决链，M4 正式接入",
+  "enabled": false,
+  "trigger": "仅在 legacy 500 条规则与已迁移 Relation Spec 全部 miss 时；命中规则不得触发",
+  "principle": "生成器只提议「结构」，不许给「答案」；所有数值由精确内核计算，所有答句由渲染层书写",
+  "hard_metric": "错答必须为 0，宁可输出「暂未覆盖」——启用后此指标不降低，只改变覆盖方式",
+  "proposal_schema": {
+    "relations": [
+      {
+        "relation": "新课标数量关系式文字，如 学生票总价 = 学生人数 × 学生票单价",
+        "op": "add|sub|mul|div|ceil_div|compare|sum|convert",
+        "operands": ["q1", "q2"],
+        "ask": "所求语义标签，与条件 IR 的 ask 对齐",
+        "unit": "由量纲推导，不写死进算式",
+        "source_digits": ["47", "8"],
+        "derived_from": ["显式声明本步用到的中间量 id，如 m1=50人"]
+      }
+    ],
+    "uses_all_digits": true,
+    "scene_dropped": ["不含数字/数量关系词的背景句"],
+    "grade": "学段册次",
+    "confidence": 0.0
+  },
+  "forbidden_for_generator": [
+    "直接给出数值答案或最终答句",
+    "引入题干中未出现的数字（含隐含常数，除非来自教材常数表并显式标注）",
+    "自行决定 π 取近似值或舍入位数",
+    "改写答句措辞（答句一律由 RenderSpec 出口生成）",
+    "跨小问偷用未声明的中间量",
+    "把百分率当普通量差、把序号数字当条件量"
+  ],
+  "adjudication_order": [
+    "L2 条件量对齐：source_digits 必须逐一落在题干显式数字上",
+    "数字守恒：题干每个显式数字被使用，或显式标记为无关情景",
+    "所求语义一致：relations[*].ask 与 IR.ask 相容",
+    "量纲一致：参与运算的量 dim 相容，不相容则插入 convert 算子",
+    "学段口径：grade 决定允许的解法（一上不用分数、六上才允许比例、六下正反比例只判断）",
+    "π 策略：默认保留 π；题目明确要求时 Decimal + ROUND_HALF_UP",
+    "EvalIR 精确内核复算：每个 op 走 WASM/sympy，结果必须与生成器自报值一致（不一致即 reject）",
+    "中间量显式声明：derived_from 可溯源，拒绝任何未标注的隐含值",
+    "答句 Lint：数量关系式 → 脱式/分步 → 答：……。 → 验算"
+  ],
+  "verdict": ["accept（推理解）", "reject（暂未覆盖 + 最接近规则与缺失条件）"],
+  "label": "推理解 · 非规则解 · 可复现（报告里显式标注，不伪装成规则命中）",
+  "provider_options": [
+    {"kind": "external_llm", "note": "CLI / 服务端可接，需要网络与授权；提议器是唯一入口"},
+    {"kind": "local_relation_enumerator", "note": "离线枚举算子组合当提议器，纯本地、无模型"},
+    {"kind": "none", "note": "默认。单文件 HTML 保持纯离线、无外链、无大模型"}
+  ],
+  "offline_guarantee": "单文件 HTML 不内嵌大模型、不发外部请求；启用外部提议器时页面必须显式提示该解答来自网络提议器",
+  "regression_rule": "253 题 + 364 用例 + 对抗 7 + 语序 6 逐题输出不得改变；fallback 只在 rule miss 路径生效",
+  "confidence_gate": "低于阈值的提议一律 reject；宁可暂未覆盖，不给低把握答案"
+}

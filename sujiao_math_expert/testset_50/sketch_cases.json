@@ -1,0 +1,98 @@
+{
+ "meta": {
+  "title": "Sketch 0.1 人工图形题（15道）",
+  "total": 15
+ },
+ "cases": [
+  {
+   "id": "G1",
+   "expect": "16−4π",
+   "xml": "<sketch version=\"0.1\" unit=\"cm\" pi=\"keep\">\n<title>正方形内最大的圆</title><problem>求阴影部分的面积。</problem>\n<scene><square id=\"sq\" side=\"4\"/><circle id=\"c\" inscribed-in=\"sq\"/><shade id=\"sh\" of=\"sq\" minus=\"c\"/></scene>\n<ask target=\"sh\" quantity=\"area\"/></sketch>",
+   "q": "一个正方形边长4厘米，里面有一个最大的圆，求正方形与圆之间阴影部分的面积。"
+  },
+  {
+   "id": "G2",
+   "expect": "3.44",
+   "xml": "<sketch version=\"0.1\" unit=\"cm\">\n<title>正方形内最大的圆（取3.14）</title><problem>π取3.14，求阴影部分的面积。</problem>\n<scene><square id=\"sq\" side=\"4\"/><circle id=\"c\" inscribed-in=\"sq\"/><shade id=\"sh\" of=\"sq\" minus=\"c\"/></scene>\n<ask target=\"sh\" quantity=\"area\"/></sketch>",
+   "q": "π取3.14，一个正方形边长4厘米，里面有一个最大的圆，求正方形与圆之间阴影部分的面积。"
+  },
+  {
+   "id": "G3",
+   "expect": "16π",
+   "xml": "<sketch version=\"0.1\" unit=\"m\">\n<title>圆环</title><problem>求圆环的面积。</problem>\n<scene><ring id=\"road\" r-outer=\"5\" r-inner=\"3\"/></scene>\n<ask target=\"road\" quantity=\"area\"/></sketch>",
+   "q": "一个圆环外圆半径5米、内圆半径3米，求圆环的面积。"
+  },
+  {
+   "id": "G4",
+   "expect": "2π+4",
+   "xml": "<sketch version=\"0.1\" unit=\"cm\">\n<title>半圆</title><problem>求这个半圆的周长。</problem>\n<scene><semicircle id=\"semi\" r=\"2\"/></scene>\n<ask target=\"semi\" quantity=\"perimeter\"/></sketch>",
+   "q": "一个半圆半径2厘米，求半圆的周长。"
+  },
+  {
+   "id": "G5",
+   "expect": "24−4π",
+   "xml": "<sketch version=\"0.1\" unit=\"cm\">\n<title>长方形内最大的圆</title><problem>求长方形与圆之间阴影部分的面积。</problem>\n<scene><rect id=\"rc\" w=\"6\" h=\"4\"/><circle id=\"c\" inscribed-in=\"rc\"/><shade id=\"sh\" of=\"rc\" minus=\"c\"/></scene>\n<ask target=\"sh\" quantity=\"area\"/></sketch>",
+   "q": "一个长方形长6厘米、宽4厘米，里面有一个最大的圆，求长方形与圆之间阴影部分的面积。"
+  },
+  {
+   "id": "G6",
+   "expect": "9π",
+   "xml": "<sketch version=\"0.1\" unit=\"cm\">\n<title>扇形</title><problem>求扇形的面积。</problem>\n<scene><sector id=\"sec\" r=\"6\" angle=\"90\"/></scene>\n<ask target=\"sec\" quantity=\"area\"/></sketch>",
+   "q": "一个扇形半径6厘米、圆心角90度，求扇形的面积。"
+  },
+  {
+   "id": "G7",
+   "expect": "69π",
+   "xml": "<sketch version=\"0.1\" unit=\"cm\">\n<title>无盖圆柱笔筒</title><problem>做一个无盖的圆柱形笔筒，至少需要多少平方厘米材料？</problem>\n<scene><cylinder id=\"cyl\" r=\"3\" h=\"10\"/></scene>\n<ask target=\"cyl\" quantity=\"surface-area\"/></sketch>",
+   "q": "无盖，一个圆柱底面半径3厘米、高10厘米，求圆柱的表面积。"
+  },
+  {
+   "id": "G8",
+   "expect": "8π",
+   "xml": "<sketch version=\"0.1\" unit=\"dm\">\n<title>圆柱削圆锥</title><problem>把圆柱削成一个最大的圆锥，圆锥的体积是多少？</problem>\n<scene><cylinder id=\"cyl\" r=\"2\" h=\"6\"/></scene>\n<ask target=\"cyl\" quantity=\"volume\"/></sketch>",
+   "q": "一个圆柱底面半径2分米、高6分米，削成一个最大的圆锥，求圆锥的体积。"
+  },
+  {
+   "id": "G9",
+   "expect": "18.84",
+   "xml": "<sketch version=\"0.1\" unit=\"cm\">\n<title>圆柱侧面展开图</title><problem>π取3.14，圆柱侧面展开成长方形，长方形的长是多少厘米？</problem>\n<scene><cylinder id=\"cyl\" r=\"3\" h=\"10\"/><net id=\"nt\" of=\"cyl\"/></scene>\n<ask target=\"nt\" quantity=\"value\"/></sketch>",
+   "q": "π取3.14，侧面展开，一个圆柱底面半径3厘米，求侧面展开长方形的长。"
+  },
+  {
+   "id": "G10",
+   "expect": "48",
+   "xml": "<sketch version=\"0.1\" unit=\"张\">\n<title>倍数线段图</title><problem>两人一共多少张邮票？</problem>\n<scene><bar-model id=\"bm\"><segment id=\"s1\" label=\"小红\" value=\"12\"/><segment id=\"s2\" label=\"小明\" of=\"s1\" times=\"3\"/><bracket id=\"all\" of=\"s1,s2\"/></bar-model></scene>\n<ask target=\"all\" quantity=\"value\"/></sketch>",
+   "q": "小红12张，小明是小红的3倍，两人一共多少张？"
+  },
+  {
+   "id": "G11",
+   "expect": "80",
+   "xml": "<sketch version=\"0.1\" unit=\"本\">\n<title>条形统计图</title><problem>三天一共多少本？</problem>\n<scene><chart id=\"ch\" type=\"bar\"><item label=\"周一\" value=\"20\"/><item label=\"周二\" value=\"35\"/><item label=\"周三\" value=\"25\"/><axis unit=\"本\"/></chart></scene>\n<ask target=\"ch\" quantity=\"value\"/></sketch>",
+   "q": "条形统计图：周一20本、周二35本、周三25本，一共多少本？"
+  },
+  {
+   "id": "G12",
+   "expect": "4π−8",
+   "xml": "<sketch version=\"0.1\" unit=\"cm\">\n<title>圆内最大的正方形</title><problem>求圆与正方形之间阴影部分的面积。</problem>\n<scene><circle id=\"c\" r=\"2\"/><square id=\"sq\" inscribed-in=\"c\"/><shade id=\"sh\" of=\"c\" minus=\"sq\"/></scene>\n<ask target=\"sh\" quantity=\"area\"/></sketch>",
+   "q": "一个圆半径2厘米，里面有一个最大的正方形，求圆与正方形之间阴影部分的面积。"
+  },
+  {
+   "id": "G13",
+   "expect": "25",
+   "xml": "<sketch version=\"0.1\" unit=\"cm\">\n<title>梯形</title><problem>求梯形的面积。</problem>\n<scene><trapezoid id=\"tz\" a=\"4\" b=\"6\" height=\"5\"/></scene>\n<ask target=\"tz\" quantity=\"area\"/></sketch>",
+   "q": "一个梯形上底4厘米、下底6厘米、高5厘米，求梯形的面积。"
+  },
+  {
+   "id": "G14",
+   "expect": "54",
+   "xml": "<sketch version=\"0.1\" unit=\"cm\">\n<title>正方体</title><problem>求正方体的表面积。</problem>\n<scene><cube id=\"cb\" side=\"3\"/></scene>\n<ask target=\"cb\" quantity=\"surface-area\"/></sketch>",
+   "q": "一个正方体棱长3厘米，求正方体的表面积。"
+  },
+  {
+   "id": "G15",
+   "expect": "37.68",
+   "xml": "<sketch version=\"0.1\" unit=\"cm\">\n<title>圆锥</title><problem>π取3.14，求圆锥的体积。</problem>\n<scene><cone id=\"co\" r=\"3\" h=\"4\"/></scene>\n<ask target=\"co\" quantity=\"volume\"/></sketch>",
+   "q": "π取3.14，一个圆锥底面半径3厘米、高4厘米，求圆锥的体积。"
+  }
+ ]
+}

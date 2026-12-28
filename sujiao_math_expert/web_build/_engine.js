@@ -402,6 +402,8 @@ const ASK_TAG = {
   prop_model:'model_len', prop_speed:'duration', two_step_bracket_mul:'total',
   add_model:'total', mul_model:'total', ratio_share:'both_parts',
   ratio_share_one:'first_part', interest:'interest', percent_rate_before:'unit_one',
+  sketch_cylinder_nogap:'surface_area',
+  sketch_bar_times_sum:'total', sketch_chart_sum:'total',
   cone_base_S_from_C:'circle_area', cone_side_S_from_C_h:'side_area',
   cone_weight_from_C:'weight'
 };
